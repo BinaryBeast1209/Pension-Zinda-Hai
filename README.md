@@ -13,7 +13,7 @@ Built for the Scaler × Wispr Flow hackathon, Round 2 (voice-first prototype).
 ## ▶️ Run it (no keys, no .env)
 
 ```bash
-git clone <this repo> && cd pension-zinda-hai
+git clone https://github.com/BinaryBeast1209/Pension-Zinda-Hai.git && cd Pension-Zinda-Hai
 docker compose up --build
 ```
 
