@@ -1,0 +1,96 @@
+# One command, no keys needed:
+#   docker compose up --build
+# (Optional) real phone calls / Wispr Flow / Gemini voice: cp .env.example .env and fill in keys.
+# Citizen portal  http://localhost:3000
+# Gov portal      http://localhost:3001
+# Bank (PDA)      http://localhost:3002
+# API + docs      http://localhost:8000/docs
+name: pension-zinda-hai
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: pzh
+      POSTGRES_USER: pzh
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pzh-local-only}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pzh -d pzh"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+
+  api:
+    build:
+      context: ./backend
+      args:
+        WITH_ML: ${WITH_ML:-0}
+    env_file:
+      - path: .env        # optional: real keys (Twilio, Gemini, Wispr Flow). Without it everything runs in demo mode.
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://pzh:${POSTGRES_PASSWORD:-pzh-local-only}@postgres:5432/pzh
+      REDIS_URL: redis://redis:6379/0
+      MEDIA_ROOT: /app/data/media
+    volumes: [apidata:/app/data]
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  dialer:
+    build:
+      context: ./backend
+      args:
+        WITH_ML: ${WITH_ML:-0}
+    command: ["python", "-m", "app.worker"]
+    healthcheck:
+      # background worker: no HTTP port — healthy while the process is alive
+      test: ["CMD", "python", "-c", "import os,sys; sys.exit(0 if any(b'app.worker' in open('/proc/%s/cmdline' % p,'rb').read() for p in os.listdir('/proc') if p.isdigit()) else 1)"]
+      interval: 30s
+      retries: 3
+    env_file:
+      - path: .env        # optional: real keys (Twilio, Gemini, Wispr Flow). Without it everything runs in demo mode.
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://pzh:${POSTGRES_PASSWORD:-pzh-local-only}@postgres:5432/pzh
+      DB_AUTO_CREATE: "false"
+      SEED_DEMO: "false"
+      MEDIA_ROOT: /app/data/media
+    volumes: [apidata:/app/data]
+    depends_on:
+      api: { condition: service_healthy }
+
+  citizen:
+    build:
+      context: .
+      dockerfile: apps/citizen/Dockerfile
+      args: { NEXT_PUBLIC_API_URL: "${PUBLIC_API_URL:-http://localhost:8000}" }
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+  gov:
+    build:
+      context: .
+      dockerfile: apps/gov/Dockerfile
+      args: { NEXT_PUBLIC_API_URL: "${PUBLIC_API_URL:-http://localhost:8000}" }
+    ports: ["3001:3001"]
+    depends_on: [api]
+
+  pda:
+    build:
+      context: .
+      dockerfile: apps/pda/Dockerfile
+      args: { NEXT_PUBLIC_API_URL: "${PUBLIC_API_URL:-http://localhost:8000}" }
+    ports: ["3002:3002"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  redisdata:
+  apidata:

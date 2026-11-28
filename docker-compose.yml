@@ -1,0 +1,11 @@
+# Pension Zinda Hai: one command, no keys and no .env needed.
+#   docker compose up --build
+# Citizen portal  http://localhost:3000   (main screen)
+# Gov portal      http://localhost:3001
+# Bank portal     http://localhost:3002
+# API + docs      http://localhost:8000/docs
+#
+# The full stack is defined in platform/docker-compose.yml. If your Docker Compose
+# is older than v2.20 (no `include` support), run: cd platform && docker compose up --build
+include:
+  - platform/docker-compose.yml

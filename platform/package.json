@@ -1,0 +1,20 @@
+{
+  "name": "pension-zinda-hai",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:citizen": "npm run dev -w @pzh/citizen",
+    "dev:gov": "npm run dev -w @pzh/gov",
+    "dev:pda": "npm run dev -w @pzh/pda",
+    "dev": "npm-run-all --parallel dev:citizen dev:gov dev:pda",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "npm-run-all": "^4.1.5"
+  }
+}

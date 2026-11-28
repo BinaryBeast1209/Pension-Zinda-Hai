@@ -1,0 +1,21 @@
+# secrets: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# local / generated
+_to_delete/
+node_modules/
+.next/
+out/
+platform/backend/data/
+**/backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
