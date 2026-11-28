@@ -1,0 +1,189 @@
+"use client";
+
+import { motion } from "framer-motion";
+import type { CaseStatus, Certificate, Decision, FactorScores, Language, PensionerStatus, ReviewCase } from "@pzh/api-client";
+import { REASON_LABELS } from "@pzh/api-client";
+import { Badge, type Tone } from "./ui";
+import { cn, LANGUAGE_LABEL, LANGUAGE_NATIVE } from "@/lib/utils";
+
+const PENSIONER_STATUS: Record<PensionerStatus, { tone: Tone; label: string }> = {
+  registered: { tone: "slate", label: "Registered" },
+  enrolled: { tone: "indigo", label: "Enrolled" },
+  verified: { tone: "emerald", label: "Verified" },
+  review: { tone: "amber", label: "In review" },
+  attention: { tone: "rose", label: "Needs attention" },
+  suspended: { tone: "violet", label: "Suspended" },
+  deceased: { tone: "neutral", label: "Deceased" },
+};
+
+export function PensionerStatusBadge({ status }: { status: PensionerStatus }) {
+  const s = PENSIONER_STATUS[status] ?? { tone: "neutral" as Tone, label: status };
+  return (
+    <Badge tone={s.tone} dot pulse={status === "review"}>
+      {s.label}
+    </Badge>
+  );
+}
+
+const DECISION: Record<Decision, { tone: Tone; label: string }> = {
+  verified: { tone: "emerald", label: "Verified" },
+  review: { tone: "amber", label: "Human review" },
+  retry: { tone: "cyan", label: "Retry" },
+  failed: { tone: "rose", label: "Not verified" },
+};
+
+export function DecisionBadge({ decision }: { decision?: Decision | null }) {
+  if (!decision) return <Badge tone="slate">In progress</Badge>;
+  const d = DECISION[decision];
+  return (
+    <Badge tone={d.tone} dot>
+      {d.label}
+    </Badge>
+  );
+}
+
+const CASE_STATUS: Record<CaseStatus, { tone: Tone; label: string }> = {
+  open: { tone: "amber", label: "Open" },
+  in_review: { tone: "indigo", label: "In review" },
+  awaiting_checker: { tone: "violet", label: "Awaiting checker" },
+  resolved: { tone: "emerald", label: "Resolved" },
+};
+
+export function CaseStatusBadge({ status }: { status: CaseStatus }) {
+  const c = CASE_STATUS[status];
+  return (
+    <Badge tone={c.tone} dot pulse={status === "open"}>
+      {c.label}
+    </Badge>
+  );
+}
+
+export function PriorityBadge({ priority }: { priority: ReviewCase["priority"] }) {
+  const tone: Tone = priority === "high" ? "rose" : priority === "normal" ? "indigo" : "slate";
+  return <Badge tone={tone}>{priority[0].toUpperCase() + priority.slice(1)}</Badge>;
+}
+
+export function CertificateStatusBadge({ status }: { status: Certificate["status"] }) {
+  const tone: Tone = status === "valid" ? "emerald" : status === "revoked" ? "rose" : "slate";
+  return (
+    <Badge tone={tone} dot>
+      {status[0].toUpperCase() + status.slice(1)}
+    </Badge>
+  );
+}
+
+export function LanguageBadge({ language }: { language: Language }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[11.5px] text-slate-300">
+      <span className="font-medium text-white">{LANGUAGE_NATIVE[language]}</span>
+      <span className="text-slate-500">{LANGUAGE_LABEL[language]}</span>
+    </span>
+  );
+}
+
+export function ReasonChips({ codes, className }: { codes: string[]; className?: string }) {
+  if (!codes?.length) return <span className="text-xs text-slate-500">—</span>;
+  return (
+    <div className={cn("flex flex-wrap gap-1.5", className)}>
+      {codes.map((c) => (
+        <Badge key={c} tone={c === "DEATH_REGISTRY_HIT" || c === "SPOOF_SUSPECTED" ? "rose" : "amber"} className="font-normal">
+          {REASON_LABELS[c] ?? c}
+        </Badge>
+      ))}
+    </div>
+  );
+}
+
+/* ---------------- Factor scores ---------------- */
+
+export const FACTOR_META: { key: keyof FactorScores; label: string; threshold: number; hint: string }[] = [
+  { key: "voice", label: "Voice match", threshold: 0.8, hint: "Calibrated speaker-verification score" },
+  { key: "antispoof", label: "Live human speech", threshold: 0.5, hint: "Probability the audio is bona fide (not replayed or synthetic)" },
+  { key: "liveness", label: "Challenge digits", threshold: 0.75, hint: "Random digits repeated correctly" },
+  { key: "knowledge", label: "Knowledge answer", threshold: 0.6, hint: "Optional — weak against family-member fraud" },
+  { key: "passive", label: "Passive life signals", threshold: 0.5, hint: "Bank activity, Aadhaar auth, hospital visits" },
+  { key: "combined", label: "Combined", threshold: 0.8, hint: "Weighted summary — every factor must clear its own bar" },
+];
+
+function scoreTone(v: number, t: number) {
+  if (v >= t) return "from-emerald-400 to-cyan-300";
+  if (v >= t - 0.15) return "from-amber-400 to-amber-300";
+  return "from-rose-500 to-rose-400";
+}
+
+export function ScoreBar({ label, value, threshold, hint, compact }: { label: string; value: number | null; threshold: number; hint?: string; compact?: boolean }) {
+  const v = value === null || value === undefined ? null : Math.max(0, Math.min(1, value));
+  return (
+    <div className={cn("group", compact ? "space-y-1" : "space-y-1.5")}>
+      <div className="flex items-baseline justify-between gap-2">
+        <span className={cn("text-slate-300", compact ? "text-xs" : "text-[13px] font-medium")} title={hint}>
+          {label}
+        </span>
+        <span className={cn("num", compact ? "text-xs" : "text-sm", v === null ? "text-slate-600" : v >= threshold ? "text-emerald-300" : v >= threshold - 0.15 ? "text-amber-300" : "text-rose-300")}>
+          {v === null ? "n/a" : (v * 100).toFixed(0)}
+        </span>
+      </div>
+      <div className={cn("relative w-full overflow-visible rounded-full bg-white/[0.06]", compact ? "h-1.5" : "h-2")}>
+        {v !== null && (
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: `${v * 100}%` }}
+            transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }}
+            className={cn("h-full rounded-full bg-gradient-to-r", scoreTone(v, threshold))}
+          />
+        )}
+        <div className="absolute -top-1 bottom-[-4px] w-px bg-white/50" style={{ left: `${threshold * 100}%` }} title={`Threshold ${(threshold * 100).toFixed(0)}`} />
+      </div>
+      {!compact && hint && <p className="text-[11.5px] text-slate-500 opacity-0 transition group-hover:opacity-100">{hint}</p>}
+    </div>
+  );
+}
+
+export function FactorScoreList({ scores, compact }: { scores: FactorScores; compact?: boolean }) {
+  return (
+    <div className={compact ? "space-y-2.5" : "space-y-4"}>
+      {FACTOR_META.map((f) => (
+        <ScoreBar key={f.key} label={f.label} value={scores?.[f.key] ?? null} threshold={f.threshold} hint={f.hint} compact={compact} />
+      ))}
+    </div>
+  );
+}
+
+export function ScoreRing({ value, size = 140, label = "Quality" }: { value: number; size?: number; label?: string }) {
+  const v = Math.max(0, Math.min(1, value || 0));
+  const stroke = 10;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className="relative" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.07)" strokeWidth={stroke} fill="none" />
+        <motion.circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke="url(#ring)"
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          fill="none"
+          strokeDasharray={c}
+          initial={{ strokeDashoffset: c }}
+          animate={{ strokeDashoffset: c * (1 - v) }}
+          transition={{ duration: 1.4, ease: [0.2, 0.7, 0.2, 1] }}
+        />
+        <defs>
+          <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#6366F1" />
+            <stop offset="100%" stopColor="#22D3EE" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <div className="absolute inset-0 grid place-items-center text-center">
+        <div>
+          <div className="num text-3xl font-semibold text-white">{Math.round(v * 100)}</div>
+          <div className="label mt-0.5">{label}</div>
+        </div>
+      </div>
+    </div>
+  );
+}

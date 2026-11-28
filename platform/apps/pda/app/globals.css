@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: rgba(16, 185, 129, 0.22);
+  }
+  *:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(5, 150, 105, 0.55);
+    border-radius: 8px;
+  }
+}
+
+@layer utilities {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  .mesh-emerald {
+    background-color: #f8fafc;
+    background-image:
+      radial-gradient(60rem 40rem at 10% -10%, rgba(16, 185, 129, 0.18), transparent 60%),
+      radial-gradient(50rem 36rem at 110% 10%, rgba(13, 148, 136, 0.16), transparent 60%),
+      radial-gradient(40rem 30rem at 50% 120%, rgba(4, 120, 87, 0.12), transparent 60%);
+  }
+  .grid-faint {
+    background-image:
+      linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .skeleton {
+    background: linear-gradient(90deg, #eef2f6 0px, #f6f8fb 160px, #eef2f6 320px);
+    background-size: 800px 100%;
+    @apply animate-shimmer rounded-md;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #e2e8f0;
+    border-radius: 999px;
+  }
+}

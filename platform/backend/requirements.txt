@@ -1,0 +1,27 @@
+# Core API
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+pydantic==2.10.4
+email-validator==2.2.0
+SQLAlchemy==2.0.36
+psycopg[binary]==3.2.3
+alembic==1.14.0
+redis==5.2.1
+tzdata>=2024.1
+
+# Security
+PyJWT==2.10.1
+cryptography==44.0.0
+
+# Voice + documents
+numpy==2.2.1
+scipy==1.14.1
+reportlab==4.2.5
+
+# Telephony / HTTP adapters
+httpx==0.28.1
+
+# Optional ML engines (install with: pip install -r requirements-ml.txt)
+#   speechbrain + torch  -> ECAPA-TDNN speaker verification
+#   faster-whisper       -> server-side speech-to-text
