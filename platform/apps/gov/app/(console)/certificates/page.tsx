@@ -54,7 +54,7 @@ export default function CertificatesPage() {
       <PageHeader
         eyebrow="Assurance"
         title="Life certificates"
-        description="Every certificate is signed with the directorate’s Ed25519 key and carries a QR code any bank can verify offline."
+        description="Every certificate is signed with the pension department’s Ed25519 key and carries a QR code any bank can verify offline."
         actions={
           <Badge tone="cyan">
             <ShieldCheck className="h-3.5 w-3.5" /> Ed25519 signed

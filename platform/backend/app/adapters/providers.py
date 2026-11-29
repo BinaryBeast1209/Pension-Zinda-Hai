@@ -118,7 +118,12 @@ class TwilioTelephony:  # pragma: no cover - needs credentials
             "Timeout": "30",
         }
         try:
-            r = httpx.post(url, data=data, auth=(s.twilio_account_sid or "", s.twilio_auth_token or ""), timeout=15)
+            auth = (s.twilio_account_sid or "", s.twilio_auth_token or "")
+            r = httpx.post(url, data=data, auth=auth, timeout=15)
+            if r.status_code >= 300 and "trial" in r.text.lower() and "parameter" in r.text.lower():
+                # New Twilio trial accounts only accept the basic call parameters; retry without the status callback.
+                basic = {k: data[k] for k in ("To", "From", "Url")}
+                r = httpx.post(url, data=basic, auth=auth, timeout=15)
             if r.status_code >= 300:
                 # Twilio explains trial limits here, e.g. "The number ... is unverified"
                 return CallResult(None, "failed", (r.json().get("message") if "json" in r.headers.get("content-type", "") else r.text)[:300])

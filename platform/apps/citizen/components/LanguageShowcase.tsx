@@ -51,7 +51,7 @@ export function LanguageShowcase() {
                   <Check className="h-4 w-4" aria-hidden />
                 </span>
               )}
-              <span className="font-display text-[1.6rem] font-extrabold leading-tight text-navy-800 sm:text-[1.75rem]">{t.greet}</span>
+              <span className="max-w-full font-display text-[1.3rem] font-extrabold leading-tight text-navy-800 [overflow-wrap:anywhere] xl:text-[1.45rem]">{t.greet}</span>
               <span className="mt-6 text-lg font-bold text-ink">{t.name}</span>
               <span className="text-sm text-ink-mute">{on ? x.selected : t.en}</span>
             </button>

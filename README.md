@@ -3,7 +3,7 @@
 **Every November, about 2 crore Indian pensioners have to prove they are alive, or their pension stops.**
 Many queue at a bank, travel to a centre, or struggle with a fingerprint or face app that needs a smartphone.
 Pension Zinda Hai replaces that with **one phone call on any phone**. The pensioner says their name and repeats four
-digits in Tamil, Telugu, Hindi or English. A digitally signed life certificate is issued in under a minute.
+digits in any of 8 languages: Hindi, Bengali, Marathi, Telugu, Tamil, Kannada, Malayalam or English. A digitally signed life certificate is issued in under a minute.
 If the system isn't sure, **a human decides, and the pension is never stopped automatically.**
 
 Built for the Scaler × Wispr Flow hackathon, Round 2 (voice-first prototype).
