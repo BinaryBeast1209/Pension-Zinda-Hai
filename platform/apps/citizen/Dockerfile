@@ -1,7 +1,7 @@
 # Build context: monorepo root
 #   docker build -f apps/citizen/Dockerfile --build-arg NEXT_PUBLIC_API_URL=https://api.example.in -t pzh-citizen .
 
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /repo
 ENV NEXT_TELEMETRY_DISABLED=1
 ARG NEXT_PUBLIC_API_URL=http://localhost:8000
@@ -19,7 +19,7 @@ COPY apps ./apps
 RUN if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
 RUN npm run build -w @pzh/citizen
 
-FROM node:22-alpine AS run
+FROM node:26-alpine AS run
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
