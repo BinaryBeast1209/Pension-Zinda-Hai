@@ -1,7 +1,7 @@
 # Build context: monorepo root
 #   docker build -f apps/gov/Dockerfile --build-arg NEXT_PUBLIC_API_URL=https://api.example.gov.in -t pzh-gov .
 
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 WORKDIR /repo
 RUN apk add --no-cache libc6-compat
 COPY package.json package-lock.json* ./
@@ -10,7 +10,7 @@ COPY apps/gov/package.json apps/gov/
 RUN if [ -f package-lock.json ]; then npm ci --workspace @pzh/gov --include-workspace-root; else npm install --workspace @pzh/gov --include-workspace-root; fi \
  && mkdir -p apps/gov/node_modules
 
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /repo
 ARG NEXT_PUBLIC_API_URL=http://localhost:8000
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
@@ -27,7 +27,7 @@ COPY packages/api-client ./packages/api-client
 COPY apps/gov ./apps/gov
 RUN npm run build -w @pzh/gov
 
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
