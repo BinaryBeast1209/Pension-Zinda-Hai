@@ -1,0 +1,21 @@
+# Single public entry point for the demo. HTTPS certificates are issued automatically.
+#   https://{$DOMAIN}        -> pensioner portal
+#   https://gov.{$DOMAIN}    -> government console
+#   https://bank.{$DOMAIN}   -> bank (PDA) portal
+#   https://api.{$DOMAIN}    -> API (+ Twilio webhooks, /docs)
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy citizen:3000
+}
+gov.{$DOMAIN} {
+	encode gzip
+	reverse_proxy gov:3001
+}
+bank.{$DOMAIN} {
+	encode gzip
+	reverse_proxy pda:3002
+}
+api.{$DOMAIN} {
+	encode gzip
+	reverse_proxy api:8000
+}

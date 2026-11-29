@@ -14,6 +14,11 @@ FROM node:22-alpine AS builder
 WORKDIR /repo
 ARG NEXT_PUBLIC_API_URL=http://localhost:8000
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+# Public URLs of the sibling portals (portal switcher, certificate links). Empty -> localhost defaults.
+ARG NEXT_PUBLIC_CITIZEN_URL=
+ARG NEXT_PUBLIC_GOV_URL=
+ARG NEXT_PUBLIC_BANK_URL=
+ENV NEXT_PUBLIC_CITIZEN_URL=$NEXT_PUBLIC_CITIZEN_URL NEXT_PUBLIC_GOV_URL=$NEXT_PUBLIC_GOV_URL NEXT_PUBLIC_BANK_URL=$NEXT_PUBLIC_BANK_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /repo/node_modules ./node_modules
 COPY --from=deps /repo/apps/gov/node_modules ./apps/gov/node_modules

@@ -1,0 +1,229 @@
+# Default values for pension-zinda-hai. Environment overlays: values-dev.yaml, values-staging.yaml, values-prod.yaml.
+# Nothing in this file is a secret. Secrets come from AWS Secrets Manager (or Vault) through External Secrets.
+
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  # ECR registry created by infra/terraform (one repo per image: pzh-api, pzh-citizen, pzh-gov, pzh-pda).
+  registry: 000000000000.dkr.ecr.ap-south-1.amazonaws.com
+  tag: ""                 # defaults to .Chart.AppVersion; CI writes the git SHA here (GitOps)
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+serviceAccount:
+  create: true
+  name: ""
+  # IRSA role (Terraform output app_irsa_role_arn): S3 media bucket, KMS decrypt, Secrets Manager read.
+  irsaRoleArn: ""
+  annotations: {}
+
+# Service-to-service mTLS (diagram 05, layer 4). Requires Linkerd in the cluster.
+mtls:
+  linkerd: false
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  fsGroup: 1001
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+topologySpread:
+  enabled: true
+  maxSkew: 1
+  whenUnsatisfiable: ScheduleAnyway   # spread across AZs; DoNotSchedule is too strict for small clusters
+
+# Non-secret environment for the API, dialer and migrations (rendered into a ConfigMap).
+config:
+  APP_ENV: prod
+  LOG_FORMAT: json
+  DB_AUTO_CREATE: "false"       # schema is owned by Alembic (migrations Job)
+  SEED_DEMO: "false"
+  DB_POOLER: pgbouncer           # app disables server-side prepared statements behind PgBouncer
+  STORAGE_BACKEND: s3
+  AWS_REGION: ap-south-1
+  S3_BUCKET: pzh-media-prod
+  MEDIA_ROOT: /app/data/media
+  SPEAKER_ENGINE: ecapa
+  ANTISPOOF_ENGINE: heuristic
+  EVENT_BUS: kafka
+  KAFKA_BOOTSTRAP_SERVERS: ""   # MSK bootstrap brokers (Terraform output msk_bootstrap_brokers_tls)
+  OTEL_SERVICE_NAME: pzh-api
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://opentelemetry-collector.observability.svc:4317
+  SENTRY_ENVIRONMENT: prod
+  TELEPHONY_PROVIDER: auto
+  SMS_PROVIDER: auto
+  TWILIO_MODE: stream
+  API_PUBLIC_URL: https://api.pension.example.gov.in
+  CITIZEN_PORTAL_URL: https://pension.example.gov.in
+  CORS_ORIGINS: https://pension.example.gov.in,https://gov.pension.example.gov.in,https://bank.pension.example.gov.in
+
+# Secrets. External Secrets Operator pulls them from AWS Secrets Manager (diagram 05: Secrets Manager → Vault backend).
+externalSecrets:
+  enabled: true
+  apiVersion: external-secrets.io/v1beta1   # use external-secrets.io/v1 on ESO >= 0.17
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secretsmanager        # or: vault-backend (HashiCorp Vault KV v2), see deploy/k8s/cluster-addons.md
+  # JSON secret whose keys become env vars: JWT_SECRET, MEDIA_SIGNING_SECRET, MEDIA_ENCRYPTION_KEY,
+  # CERTIFICATE_SIGNING_KEY, REDIS_URL, SENTRY_DSN, S3_KMS_KEY_ID, TWILIO_*, GEMINI_API_KEY, WISPR_FLOW_API_KEY ...
+  appRemoteKey: pzh/prod/app
+  # RDS credentials: {"username","password","host","reader_host","dbname"} (Terraform writes this)
+  dbRemoteKey: pzh/prod/db
+# Use a pre-created Secret instead of External Secrets (must contain DATABASE_URL, DATABASE_READ_URL and the app keys).
+existingSecret: ""
+
+api:
+  replicas: 3
+  port: 8000
+  resources:
+    requests: { cpu: 500m, memory: 1Gi }
+    limits: { cpu: "2", memory: 3Gi }   # ECAPA-TDNN model is ~1 GiB resident
+  hpa:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 30
+    cpuUtilization: 70                # diagram 09: CPU > 70%
+    callsMetric:
+      enabled: true                   # needs prometheus-adapter (deploy/k8s/prometheus-adapter-rules.yaml)
+      name: pzh_calls_active
+      averageValue: "500"             # diagram 09: concurrent calls > 500 / pod
+  pdb:
+    minAvailable: 2
+  terminationGracePeriodSeconds: 45
+
+dialer:
+  enabled: true
+  replicas: 2                         # used when KEDA is off; workers coordinate with SELECT ... FOR UPDATE SKIP LOCKED
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { cpu: "1", memory: 1Gi }
+  metrics:
+    enabled: true                     # worker serves /metrics on METRICS_PORT (app/worker.py)
+    port: 9100
+  pdb:
+    minAvailable: 1
+
+keda:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 50
+  pollingInterval: 15
+  cooldownPeriod: 300
+  kafka:
+    enabled: true
+    topic: pzh.events
+    consumerGroup: pzh-dialer
+    lagThreshold: "1000"              # diagram 09: Kafka lag > 1000
+    authenticationRef: ""             # name of a KEDA TriggerAuthentication (MSK SASL/IAM), optional
+  prometheus:
+    enabled: true
+    serverAddress: http://kube-prometheus-stack-prometheus.monitoring.svc:9090
+    query: sum(pzh_dialer_queue_depth)
+    threshold: "200"                  # call jobs per dialer replica
+
+# Portals (Next.js standalone). NEXT_PUBLIC_API_URL is baked in at image build time (build arg PUBLIC_API_URL).
+portals:
+  citizen:
+    enabled: true
+    port: 3000
+    host: pension.example.gov.in
+    replicas: 2
+    resources:
+      requests: { cpu: 100m, memory: 192Mi }
+      limits: { cpu: 500m, memory: 512Mi }
+    hpa: { enabled: true, minReplicas: 2, maxReplicas: 20, cpuUtilization: 70 }
+    pdb: { minAvailable: 1 }
+  gov:
+    enabled: true
+    port: 3001
+    host: gov.pension.example.gov.in
+    replicas: 2
+    resources:
+      requests: { cpu: 100m, memory: 192Mi }
+      limits: { cpu: 500m, memory: 512Mi }
+    hpa: { enabled: true, minReplicas: 2, maxReplicas: 10, cpuUtilization: 70 }
+    pdb: { minAvailable: 1 }
+  pda:
+    enabled: true
+    port: 3002
+    host: bank.pension.example.gov.in
+    replicas: 2
+    resources:
+      requests: { cpu: 100m, memory: 192Mi }
+      limits: { cpu: 500m, memory: 512Mi }
+    hpa: { enabled: true, minReplicas: 2, maxReplicas: 10, cpuUtilization: 70 }
+    pdb: { minAvailable: 1 }
+
+apiHost: api.pension.example.gov.in
+
+# Connection pooling (diagram 09: PgBouncer instances 3 → 6). Transaction pooling in front of RDS.
+pgbouncer:
+  enabled: true
+  image: edoburu/pgbouncer:v1.23.1-p3
+  replicas: 3
+  port: 5432                         # edoburu/pgbouncer listens on 5432 by default (LISTEN_PORT also set)
+  poolMode: transaction
+  maxClientConn: 4000
+  defaultPoolSize: 40
+  maxPreparedStatements: 0
+  resources:
+    requests: { cpu: 100m, memory: 64Mi }
+    limits: { cpu: 500m, memory: 256Mi }
+  pdb:
+    minAvailable: 2
+
+migrations:
+  enabled: true
+  backoffLimit: 3
+  activeDeadlineSeconds: 600
+
+# AWS ALB via aws-load-balancer-controller. CloudFront + Shield sit in front (infra/terraform).
+ingress:
+  enabled: true
+  className: alb
+  groupName: pzh
+  scheme: internet-facing
+  certificateArn: ""                 # ACM cert (Terraform output acm_certificate_arn)
+  wafAclArn: ""                      # WAFv2 web ACL (Terraform output waf_acl_arn)
+  shieldAdvanced: false
+  sslPolicy: ELBSecurityPolicy-TLS13-1-2-2021-06
+  inboundCidrs: ""                   # optional IP filtering, e.g. CloudFront prefix list only
+  idleTimeoutSeconds: 120            # WebSockets for live dashboards / media streams
+  extraAnnotations: {}
+
+networkPolicy:
+  enabled: true
+  vpcCidr: 10.40.0.0/16              # ALB targets (target-type ip) arrive from inside the VPC
+  dataSubnetCidrs:                   # RDS, ElastiCache, MSK live here (no public access)
+    - 10.40.96.0/20
+    - 10.40.112.0/20
+    - 10.40.128.0/20
+  monitoringNamespace: monitoring
+  allowInternetEgressHttps: true     # Twilio, Gemini, Wispr, S3, Secrets Manager (route through an egress proxy for stricter control)
+
+monitoring:
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    labels:
+      release: kube-prometheus-stack
+  prometheusRule:
+    enabled: true
+    labels:
+      release: kube-prometheus-stack
+    errorRateThreshold: 0.05
+    avgLatencySeconds: 1.5
+    reviewQueueThreshold: 500
+    # Call window in UTC hours (IST 09:00-18:00 = UTC 03:30-12:30).
+    callWindowStartUtcHour: 4
+    callWindowEndUtcHour: 12

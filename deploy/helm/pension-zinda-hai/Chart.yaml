@@ -1,0 +1,13 @@
+apiVersion: v2
+name: pension-zinda-hai
+description: Voice-based life certificate verification. API, dialer workers, PgBouncer and the citizen, government and bank portals.
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+kubeVersion: ">=1.27.0-0"
+keywords: [pension, voice, life-certificate, govtech]
+home: https://github.com/BinaryBeast1209/Pension-Zinda-Hai
+sources:
+  - https://github.com/BinaryBeast1209/Pension-Zinda-Hai
+annotations:
+  architecture: "architecture/01_high_level_architecture.png, 05_security_architecture.png, 09_autoscaling.png"

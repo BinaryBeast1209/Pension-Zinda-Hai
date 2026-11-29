@@ -209,103 +209,61 @@ METHOD_LABEL = {
 
 
 def render_pdf(cert: Certificate) -> bytes:
-    from reportlab.graphics import renderPDF
-    from reportlab.graphics.barcode.qr import QrCodeWidget
-    from reportlab.graphics.shapes import Drawing
-    from reportlab.lib import colors
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import mm
-    from reportlab.pdfgen import canvas
+    """Render the formal A4 life certificate (layout lives in services/certificate_pdf.py)."""
+    from datetime import date as _date, timedelta
+    from sqlalchemy.orm import object_session
+
+    from ..models import Officer
+    from . import certificate_pdf
 
     p = cert.payload
-    W, H = A4
-    buf = io.BytesIO()
-    c = canvas.Canvas(buf, pagesize=A4)
-    c.setTitle(f"Life Certificate {cert.certificate_number}")
-    c.setAuthor(p.get("issuer", "Pension Zinda Hai"))
+    pen = cert.pensioner
+    ist = timezone(timedelta(hours=5, minutes=30))
+    issued = datetime.fromisoformat(p["issued"]).astimezone(ist)
+    dob = _date.fromisoformat(p["dob"])
+    today = today_ist()
+    age = today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+    gender = getattr(pen, "gender", None)
 
-    saffron, green, ink, muted = colors.HexColor("#EA580C"), colors.HexColor("#15803D"), colors.HexColor("#1C1917"), colors.HexColor("#78716C")
-    # Top band
-    c.setFillColor(saffron)
-    c.rect(0, H - 8 * mm, W, 8 * mm, fill=1, stroke=0)
-    c.setFillColor(colors.white)
-    c.rect(0, H - 10 * mm, W, 2 * mm, fill=1, stroke=0)
-    c.setFillColor(green)
-    c.rect(0, H - 12 * mm, W, 2 * mm, fill=1, stroke=0)
+    reviewed = "Not required (auto-verified)" if p.get("method") == "voice_auto" else "Pension officer"
+    ids = cert.approved_by or []
+    sess = object_session(cert)
+    if ids and sess is not None:
+        names = [n for (n,) in sess.execute(select(Officer.name).where(Officer.id.in_(ids))).all()]
+        if names:
+            reviewed = " (maker) / ".join(names[:2]) + (" (checker)" if len(names) > 1 else "")
 
-    # Border
-    c.setStrokeColor(colors.HexColor("#E7E5E4"))
-    c.setLineWidth(1)
-    c.roundRect(12 * mm, 14 * mm, W - 24 * mm, H - 34 * mm, 6 * mm, stroke=1, fill=0)
+    status = cert.status
+    if status == "valid" and cert.valid_until < today:
+        status = "expired"
 
-    c.setFillColor(ink)
-    c.setFont("Helvetica-Bold", 11)
-    c.drawCentredString(W / 2, H - 28 * mm, p.get("issuer", "").upper())
-    c.setFont("Helvetica-Bold", 26)
-    c.drawCentredString(W / 2, H - 42 * mm, "LIFE CERTIFICATE")
-    c.setFont("Helvetica", 12)
-    c.setFillColor(muted)
-    c.drawCentredString(W / 2, H - 50 * mm, "Jeevan Pramaan Patra  •  Voice-verified digital certificate")
-
-    c.setFillColor(ink)
-    c.setFont("Helvetica", 12)
-    text = c.beginText(25 * mm, H - 68 * mm)
-    text.setLeading(18)
-    text.textLine("This is to certify that the pensioner named below was verified as alive")
-    text.textLine(f"on {datetime.fromisoformat(p['issued']).strftime('%d %B %Y')} for the life-certificate cycle {p['cycle']}.")
-    c.drawText(text)
-
-    rows = [
-        ("Certificate No.", p["n"]),
-        ("Pensioner", p["name"]),
-        ("PPO Number", p["ppo"]),
-        ("Date of Birth", datetime.fromisoformat(p["dob"]).strftime("%d %b %Y")),
-        ("Verification method", METHOD_LABEL.get(p["method"], p["method"])),
-        ("Issued (UTC)", p["issued"].replace("T", " ").replace("+00:00", "")),
-        ("Valid until", datetime.fromisoformat(p["valid_until"]).strftime("%d %B %Y")),
-    ]
-    y = H - 92 * mm
-    for k, v in rows:
-        c.setFillColor(colors.HexColor("#FAFAF9"))
-        c.rect(25 * mm, y - 3 * mm, W - 50 * mm, 9 * mm, fill=1, stroke=0)
-        c.setFillColor(muted)
-        c.setFont("Helvetica", 10)
-        c.drawString(28 * mm, y, k)
-        c.setFillColor(ink)
-        c.setFont("Helvetica-Bold", 11)
-        c.drawString(75 * mm, y, str(v)[:70])
-        y -= 11 * mm
-
-    # QR
-    url = verify_url(cert)
-    qr = QrCodeWidget(url)
-    b = qr.getBounds()
-    size = 42 * mm
-    d = Drawing(size, size, transform=[size / (b[2] - b[0]), 0, 0, size / (b[3] - b[1]), 0, 0])
-    d.add(qr)
-    renderPDF.draw(d, c, 25 * mm, 40 * mm)
-    c.setFont("Helvetica-Bold", 11)
-    c.drawString(72 * mm, 76 * mm, "Verify this certificate")
-    c.setFont("Helvetica", 9.5)
-    c.setFillColor(muted)
-    lines = [
-        "Scan the QR code, or open the link below, to check authenticity",
-        "and current status (certificates can be revoked by the issuer).",
-        "",
-        "Digitally signed (Ed25519). Key ID: " + p.get("kid", ""),
-        "Signature: " + cert.signature[:44] + "…",
-    ]
-    yy = 69 * mm
-    for ln in lines:
-        c.drawString(72 * mm, yy, ln)
-        yy -= 5 * mm
-    c.setFont("Courier", 7)
-    width = 62
-    for i, part in enumerate([url[j:j + width] for j in range(0, min(len(url), width * 3), width)]):
-        c.drawString(72 * mm, (46 - i * 3.5) * mm, part)
-
-    c.setFont("Helvetica-Oblique", 8.5)
-    c.drawCentredString(W / 2, 20 * mm, "Computer-generated certificate. No physical signature is required. Pilot deployment.")
-    c.showPage()
-    c.save()
-    return buf.getvalue()
+    phone_digits = "".join(ch for ch in (getattr(pen, "phone", "") or "") if ch.isdigit())
+    data = {
+        "number": cert.certificate_number,
+        "authority": "Pilot issuing authority • Pension Zinda Hai demonstration",
+        "issued_date": issued.strftime("%d %b %Y"),
+        "salutation": {"M": "Shri", "F": "Smt."}.get(gender, "Shri/Smt."),
+        "name": p["name"],
+        "ppo": p["ppo"],
+        "pension_type": {"service": "Service pension", "family": "Family pension", "old_age": "Old-age pension",
+                         "disability": "Disability pension"}.get(getattr(pen, "pension_type", ""), "Pension"),
+        "bank": ", ".join(x for x in [getattr(pen, "bank_name", ""), getattr(pen, "bank_branch", "")] if x) or "—",
+        "verified_on": issued.strftime("%d %B %Y, %H:%M IST"),
+        "cycle": p["cycle"],
+        "valid_until": _date.fromisoformat(p["valid_until"]).strftime("%d %B %Y"),
+        "dob": f"{dob.strftime('%d %b %Y')} ({age} years)",
+        "gender": {"M": "Male", "F": "Female", "O": "Other"}.get(gender, "—"),
+        "sanctioning": f"Pension Department, {getattr(pen, 'district', '')}, {getattr(pen, 'state', '')}".strip(", "),
+        "account": "XXXXXXXX" + (getattr(pen, "bank_account_last4", "") or "****"),
+        "mobile": f"+91 XXXXXX{phone_digits[-4:]}" if len(phone_digits) >= 4 else "—",
+        "aadhaar": f"XXXX XXXX {pen.aadhaar_last4}" if getattr(pen, "aadhaar_last4", None) else "Not linked",
+        "method": METHOD_LABEL.get(p["method"], p["method"]),
+        "reviewed_by": reviewed,
+        "session_ref": f"VS-{cert.session_id[:8].upper()}" if cert.session_id else "—",
+        "shared": f"{getattr(pen, 'bank_name', 'Bank')} • {issued.strftime('%d %b %Y')}",
+        "status": status.upper(),
+        "verify_url": verify_url(cert),
+        "signed_at": issued.strftime("%Y.%m.%d %H:%M:%S IST"),
+        "kid": p.get("kid", ""),
+    }
+    return certificate_pdf.render(data)

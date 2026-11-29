@@ -6,6 +6,11 @@ WORKDIR /repo
 ENV NEXT_TELEMETRY_DISABLED=1
 ARG NEXT_PUBLIC_API_URL=http://localhost:8000
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+# Public URLs of the sibling portals (portal switcher, certificate links). Empty -> localhost defaults.
+ARG NEXT_PUBLIC_CITIZEN_URL=
+ARG NEXT_PUBLIC_GOV_URL=
+ARG NEXT_PUBLIC_BANK_URL=
+ENV NEXT_PUBLIC_CITIZEN_URL=$NEXT_PUBLIC_CITIZEN_URL NEXT_PUBLIC_GOV_URL=$NEXT_PUBLIC_GOV_URL NEXT_PUBLIC_BANK_URL=$NEXT_PUBLIC_BANK_URL
 
 # Manifests first for better layer caching
 COPY package.json package-lock.json* ./

@@ -1,0 +1,81 @@
+{{- $root := . -}}
+{{- $fullname := include "pzh.fullname" . -}}
+{{- if .Values.api.hpa.enabled }}
+# API autoscaling (diagram 09): CPU > 70% OR concurrent calls > 500 per pod. Fast scale-up for the 8 AM
+# calling peak, slow scale-down so live calls are not cut off.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $fullname }}-api
+  labels:
+    {{- include "pzh.labels" (dict "root" . "component" "api") | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ $fullname }}-api
+  minReplicas: {{ .Values.api.hpa.minReplicas }}
+  maxReplicas: {{ .Values.api.hpa.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.api.hpa.cpuUtilization }}
+    {{- if .Values.api.hpa.callsMetric.enabled }}
+    - type: Pods
+      pods:
+        metric:
+          name: {{ .Values.api.hpa.callsMetric.name }}
+        target:
+          type: AverageValue
+          averageValue: {{ .Values.api.hpa.callsMetric.averageValue | quote }}
+    {{- end }}
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      selectPolicy: Max
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 30
+        - type: Pods
+          value: 20
+          periodSeconds: 30
+    scaleDown:
+      stabilizationWindowSeconds: 600
+      selectPolicy: Min
+      policies:
+        - type: Percent
+          value: 10
+          periodSeconds: 60
+{{- end }}
+{{- range $name, $p := .Values.portals }}
+{{- if and $p.enabled $p.hpa.enabled }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $fullname }}-{{ $name }}
+  labels:
+    {{- include "pzh.labels" (dict "root" $root "component" $name) | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ $fullname }}-{{ $name }}
+  minReplicas: {{ $p.hpa.minReplicas }}
+  maxReplicas: {{ $p.hpa.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ $p.hpa.cpuUtilization | default 70 }}
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+{{- end }}
+{{- end }}

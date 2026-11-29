@@ -1,0 +1,197 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $root := . -}}
+{{- $np := .Values.networkPolicy -}}
+{{- $fullname := include "pzh.fullname" . -}}
+# Zero-trust networking (diagram 05, layer 2): deny everything, then allow only the flows the system needs.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-default-deny
+  labels:
+    {{- include "pzh.labels" (dict "root" . "component" "network") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-allow-dns
+  labels:
+    {{- include "pzh.labels" (dict "root" . "component" "network") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+---
+# API: from the ALB (VPC), from portals (server-side calls) and Prometheus. Out to PgBouncer, data subnets
+# (RDS read replicas, ElastiCache, MSK) and HTTPS providers (Twilio, Gemini, Wispr Flow, S3, Secrets Manager).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-api
+  labels:
+    {{- include "pzh.labels" (dict "root" . "component" "network") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "pzh.selectorLabels" (dict "root" . "component" "api") | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: {{ $np.vpcCidr }}
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: {{ .Release.Name }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $np.monitoringNamespace }}
+      ports:
+        - { protocol: TCP, port: {{ .Values.api.port }} }
+    {{- if .Values.mtls.linkerd }}
+    - ports:
+        - { protocol: TCP, port: 4143 }   # linkerd proxy inbound (mTLS)
+        - { protocol: TCP, port: 4191 }   # linkerd proxy admin / metrics
+    {{- end }}
+  egress:
+    {{- include "pzh.dataEgress" . | nindent 4 }}
+---
+# Dialer workers: no inbound traffic except metrics scraping; same outbound needs as the API.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-dialer
+  labels:
+    {{- include "pzh.labels" (dict "root" . "component" "network") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "pzh.selectorLabels" (dict "root" . "component" "dialer") | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    {{- if .Values.dialer.metrics.enabled }}
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $np.monitoringNamespace }}
+      ports:
+        - { protocol: TCP, port: {{ .Values.dialer.metrics.port }} }
+    {{- end }}
+    {{- if .Values.mtls.linkerd }}
+    - ports:
+        - { protocol: TCP, port: 4143 }
+        - { protocol: TCP, port: 4191 }
+    {{- end }}
+  egress:
+    {{- include "pzh.dataEgress" . | nindent 4 }}
+---
+# Migrations Job: straight to the primary database only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-migrations
+  labels:
+    {{- include "pzh.labels" (dict "root" . "component" "network") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "pzh.selectorLabels" (dict "root" . "component" "migrations") | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        {{- range $np.dataSubnetCidrs }}
+        - ipBlock:
+            cidr: {{ . }}
+        {{- end }}
+      ports:
+        - { protocol: TCP, port: 5432 }
+{{- if .Values.pgbouncer.enabled }}
+---
+# PgBouncer: only API, dialer and migrations may connect; only RDS is reachable.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-pgbouncer
+  labels:
+    {{- include "pzh.labels" (dict "root" . "component" "network") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "pzh.selectorLabels" (dict "root" . "component" "pgbouncer") | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "pzh.selectorLabels" (dict "root" . "component" "api") | nindent 14 }}
+        - podSelector:
+            matchLabels:
+              {{- include "pzh.selectorLabels" (dict "root" . "component" "dialer") | nindent 14 }}
+      ports:
+        - { protocol: TCP, port: {{ .Values.pgbouncer.port }} }
+    {{- if .Values.mtls.linkerd }}
+    - ports:
+        - { protocol: TCP, port: 4143 }
+        - { protocol: TCP, port: 4191 }
+    {{- end }}
+  egress:
+    - to:
+        {{- range $np.dataSubnetCidrs }}
+        - ipBlock:
+            cidr: {{ . }}
+        {{- end }}
+      ports:
+        - { protocol: TCP, port: 5432 }
+{{- end }}
+{{- range $name, $p := .Values.portals }}
+{{- if $p.enabled }}
+---
+# Portal {{ $name }}: inbound from the ALB only; outbound to the API (server-side rendering) and HTTPS.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-{{ $name }}
+  labels:
+    {{- include "pzh.labels" (dict "root" $root "component" "network") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "pzh.selectorLabels" (dict "root" $root "component" $name) | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: {{ $np.vpcCidr }}
+      ports:
+        - { protocol: TCP, port: {{ $p.port }} }
+    {{- if $root.Values.mtls.linkerd }}
+    - ports:
+        - { protocol: TCP, port: 4143 }
+        - { protocol: TCP, port: 4191 }
+    {{- end }}
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "pzh.selectorLabels" (dict "root" $root "component" "api") | nindent 14 }}
+      ports:
+        - { protocol: TCP, port: {{ $root.Values.api.port }} }
+    {{- if $np.allowInternetEgressHttps }}
+    - ports:
+        - { protocol: TCP, port: 443 }
+    {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

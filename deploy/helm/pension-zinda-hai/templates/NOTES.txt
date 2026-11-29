@@ -1,0 +1,18 @@
+Pension Zinda Hai {{ .Chart.AppVersion }} deployed as release "{{ .Release.Name }}" in namespace "{{ .Release.Namespace }}".
+
+Endpoints (via ALB{{ if .Values.ingress.wafAclArn }} + WAF{{ end }}):
+  API      https://{{ .Values.apiHost }}  (docs: /docs, health: /healthz, readiness: /readyz)
+{{- range $name, $p := .Values.portals }}
+{{- if $p.enabled }}
+  {{ printf "%-8s" $name }} https://{{ $p.host }}
+{{- end }}
+{{- end }}
+
+Check the rollout:
+  kubectl -n {{ .Release.Namespace }} get pods,hpa{{ if .Values.keda.enabled }},scaledobject{{ end }}
+  kubectl -n {{ .Release.Namespace }} logs deploy/{{ include "pzh.fullname" . }}-api --tail=50
+
+Secrets come from {{ if .Values.existingSecret }}the existing Secret "{{ .Values.existingSecret }}"{{ else }}External Secrets ({{ .Values.externalSecrets.secretStoreRef.name }}: {{ .Values.externalSecrets.appRemoteKey }}, {{ .Values.externalSecrets.dbRemoteKey }}){{ end }}.
+{{- if and .Values.api.hpa.enabled .Values.api.hpa.callsMetric.enabled }}
+The API HPA scales on pzh_calls_active; prometheus-adapter must expose it (deploy/k8s/prometheus-adapter-rules.yaml).
+{{- end }}

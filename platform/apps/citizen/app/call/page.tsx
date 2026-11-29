@@ -514,7 +514,7 @@ function CallInner() {
                               animate={{ opacity: 1, y: 0, scale: 1 }}
                               className="mx-auto mb-4 flex max-w-full flex-col items-center gap-1"
                             >
-                              <p className="max-w-full truncate rounded-2xl rounded-br-md bg-gradient-to-br from-marigold-400 to-orange-600 px-4 py-2 text-base font-semibold text-white shadow-lg">
+                              <p className="max-w-full truncate rounded-2xl rounded-br-md bg-gradient-to-br from-marigold-400 to-navy-600 px-4 py-2 text-base font-semibold text-white shadow-lg">
                                 “{step.last_heard.text}”
                               </p>
                               <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/50">
@@ -773,7 +773,7 @@ function ProgressRing({ value }: { value: number }) {
       <defs>
         <linearGradient id="pzh-ring" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#FCC94D" />
-          <stop offset="100%" stopColor="#EA580C" />
+          <stop offset="100%" stopColor="#1B4F8C" />
         </linearGradient>
       </defs>
     </svg>
@@ -879,7 +879,7 @@ function Outcome({
   );
 }
 
-const CONFETTI_COLORS = ["#FCC94D", "#F59E0B", "#EA580C", "#10B981", "#FFFFFF", "#FDE68A"];
+const CONFETTI_COLORS = ["#FCC94D", "#2563A8", "#1B4F8C", "#10B981", "#FFFFFF", "#FDE68A"];
 
 function Confetti() {
   const [pieces] = useState(() =>

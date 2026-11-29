@@ -9,9 +9,9 @@ export type OrbState = "idle" | "speaking" | "listening" | "processing" | "succe
 const BARS = 56;
 
 const palette: Record<OrbState, { from: string; to: string; bar: string; glow: string }> = {
-  idle: { from: "#FCC94D", to: "#EA580C", bar: "#F59E0B", glow: "rgba(245,158,11,0.45)" },
-  speaking: { from: "#FDDF8A", to: "#F59E0B", bar: "#FBB424", glow: "rgba(251,180,36,0.5)" },
-  listening: { from: "#FBB424", to: "#C2410C", bar: "#EA580C", glow: "rgba(234,88,12,0.55)" },
+  idle: { from: "#FCC94D", to: "#1B4F8C", bar: "#2563A8", glow: "rgba(37,99,168,0.45)" },
+  speaking: { from: "#FDDF8A", to: "#2563A8", bar: "#5583BE", glow: "rgba(85,131,190,0.5)" },
+  listening: { from: "#5583BE", to: "#153F72", bar: "#1B4F8C", glow: "rgba(27,79,140,0.55)" },
   processing: { from: "#FDE68A", to: "#D97706", bar: "#D97706", glow: "rgba(217,119,6,0.4)" },
   success: { from: "#6EE7B7", to: "#059669", bar: "#10B981", glow: "rgba(16,185,129,0.5)" },
   review: { from: "#93C5FD", to: "#1D4ED8", bar: "#3B82F6", glow: "rgba(59,130,246,0.45)" },

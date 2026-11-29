@@ -1,0 +1,186 @@
+# CD pipeline (architecture/08_cicd_pipeline.png → Artifact + "CD Pipeline (ArgoCD)")
+#   push to main  → build & push images → package Helm chart → bump values-dev.yaml   (ArgoCD auto-syncs Development)
+#   tag v*        → same, bump values-staging.yaml                                       (ArgoCD syncs Staging on tag)
+#   manual run    → promote a tag to values-prod.yaml behind the "production" environment (required reviewers = approval)
+# Registry: Amazon ECR via GitHub OIDC when AWS_ROLE_ARN is configured; otherwise GHCR with GITHUB_TOKEN.
+name: CD
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      promote_tag:
+        description: "Image tag to promote to production (e.g. v1.2.0)"
+        required: true
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: ap-south-1
+  CHART_DIR: deploy/helm/pension-zinda-hai
+
+jobs:
+  publish:
+    name: Build & push images
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write   # GitHub OIDC → AWS (no long-lived keys)
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      registry: ${{ steps.registry.outputs.registry }}
+    strategy:
+      matrix:
+        include:
+          - { image: pzh-api,     context: platform/backend, dockerfile: platform/backend/Dockerfile }
+          - { image: pzh-citizen, context: platform,         dockerfile: platform/apps/citizen/Dockerfile }
+          - { image: pzh-gov,     context: platform,         dockerfile: platform/apps/gov/Dockerfile }
+          - { image: pzh-pda,     context: platform,         dockerfile: platform/apps/pda/Dockerfile }
+    env:
+      AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT";
+          else echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"; fi
+      - name: Configure AWS credentials (OIDC)
+        if: env.AWS_ROLE_ARN != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Login to ECR
+        id: ecr
+        if: env.AWS_ROLE_ARN != ''
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Login to GHCR (fallback)
+        if: env.AWS_ROLE_ARN == ''
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: registry
+        run: |
+          if [ -n "${{ steps.ecr.outputs.registry }}" ]; then echo "registry=${{ steps.ecr.outputs.registry }}" >> "$GITHUB_OUTPUT";
+          else echo "registry=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"; fi
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: |
+            ${{ steps.registry.outputs.registry }}/${{ matrix.image }}:${{ steps.meta.outputs.tag }}
+            ${{ steps.registry.outputs.registry }}/${{ matrix.image }}:${{ github.ref_type == 'tag' && 'stable' || 'latest' }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+          provenance: true
+          sbom: true
+
+  helm:
+    name: Package & push Helm chart
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    env:
+      AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Skip if chart not present
+        id: chart
+        run: if [ -f "$CHART_DIR/Chart.yaml" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Lint chart
+        if: steps.chart.outputs.present == 'true'
+        run: helm lint "$CHART_DIR"
+      - name: Configure AWS credentials (OIDC)
+        if: steps.chart.outputs.present == 'true' && env.AWS_ROLE_ARN != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Registry login
+        if: steps.chart.outputs.present == 'true'
+        run: |
+          REG="${{ needs.publish.outputs.registry }}"
+          if [ -n "$AWS_ROLE_ARN" ]; then
+            aws ecr get-login-password --region "$AWS_REGION" | helm registry login --username AWS --password-stdin "${REG%%/*}"
+          else
+            echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io --username "${{ github.actor }}" --password-stdin
+          fi
+      - name: Package & push (OCI)
+        if: steps.chart.outputs.present == 'true'
+        run: |
+          VER="0.1.0-${GITHUB_SHA::7}"; [[ "$GITHUB_REF" == refs/tags/v* ]] && VER="${GITHUB_REF_NAME#v}"
+          helm package "$CHART_DIR" --version "$VER" --app-version "${{ needs.publish.outputs.tag }}" -d dist
+          helm push dist/*.tgz "oci://${{ needs.publish.outputs.registry }}/charts"
+
+  gitops-bump:
+    name: GitOps — bump image tag
+    needs: [publish, helm]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update values file (dev on main, staging on tag)
+        run: |
+          FILE="$CHART_DIR/values-dev.yaml"; [[ "$GITHUB_REF" == refs/tags/* ]] && FILE="$CHART_DIR/values-staging.yaml"
+          if [ ! -f "$FILE" ]; then echo "$FILE not found — skipping"; exit 0; fi
+          python3 - "$FILE" "${{ needs.publish.outputs.tag }}" "${{ needs.publish.outputs.registry }}" <<'PY'
+          import re, sys
+          path, tag, registry = sys.argv[1:4]
+          s = open(path).read()
+          s, n = re.subn(r'(?m)^(\s*tag:\s*).*$', lambda m: f'{m.group(1)}"{tag}"', s, count=1)
+          if n == 0:
+              s += f'\nimage:\n  registry: "{registry}"\n  tag: "{tag}"\n'
+          open(path, "w").write(s)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$FILE"
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -m "deploy: ${FILE##*/} → ${{ needs.publish.outputs.tag }} [skip ci]"
+          git push origin HEAD:main
+
+  smoke:
+    name: Smoke tests
+    needs: publish
+    uses: ./.github/workflows/smoke.yml
+
+  promote-production:
+    name: Promote to production (manual approval)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: production   # configure required reviewers in repo Settings → Environments
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Bump values-prod.yaml
+        run: |
+          FILE="$CHART_DIR/values-prod.yaml"
+          test -f "$FILE" || { echo "$FILE not found"; exit 1; }
+          sed -i -E "0,/^(\s*tag:\s*).*/s//\1\"${{ inputs.promote_tag }}\"/" "$FILE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$FILE"
+          git diff --cached --quiet && { echo "already at ${{ inputs.promote_tag }}"; exit 0; }
+          git commit -m "deploy: production → ${{ inputs.promote_tag }} [skip ci]"
+          git push origin HEAD:main

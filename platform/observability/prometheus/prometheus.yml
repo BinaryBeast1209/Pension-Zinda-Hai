@@ -1,0 +1,27 @@
+# Prometheus — metrics pipeline (architecture/07 → Metrics Pipeline → Collection)
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    environment: local
+    region: ap-south-1
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: pzh-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api:8000"]
+        labels:
+          service: api
+  # The dialer worker has no HTTP port; its queue depth and active calls are reported by the API.
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

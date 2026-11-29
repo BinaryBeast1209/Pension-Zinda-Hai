@@ -130,7 +130,7 @@ export function CallPreview({ lang, title, subtitle }: { lang: Language; title: 
                   {Array.from({ length: 24 }).map((_, i) => (
                     <motion.span
                       key={i}
-                      className="w-1 rounded-full bg-gradient-to-t from-marigold-500 to-amber-300"
+                      className="w-1 rounded-full bg-gradient-to-t from-marigold-500 to-sky-300"
                       animate={{ height: [6, 8 + ((i * 7) % 22), 6] }}
                       transition={{ duration: 0.9 + (i % 5) * 0.15, repeat: Infinity, ease: "easeInOut", delay: i * 0.03 }}
                     />
@@ -150,7 +150,7 @@ export function CallPreview({ lang, title, subtitle }: { lang: Language; title: 
                       className={`max-w-[85%] rounded-3xl px-4 py-3 text-[15px] leading-snug ${
                         l.who === "sys"
                           ? "self-start rounded-bl-md bg-white/10 text-white"
-                          : "self-end rounded-br-md bg-gradient-to-br from-marigold-400 to-orange-600 text-white"
+                          : "self-end rounded-br-md bg-gradient-to-br from-marigold-400 to-navy-600 text-white"
                       }`}
                     >
                       <p>{l.text}</p>

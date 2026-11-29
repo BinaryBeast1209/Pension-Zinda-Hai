@@ -64,6 +64,21 @@ Copy `platform/.env.example` to `platform/.env` and fill in only what you have. 
 | `WISPR_FLOW_API_KEY` | Wispr Flow transcription for calls and dictation |
 | `DEMO_PHONE` | The phone number given to the demo pensioner |
 
+## 🏛️ Production architecture
+
+The 9 diagrams in [`architecture/`](architecture) are implemented as code. See the full map in
+[`docs/ARCHITECTURE_TRACEABILITY.md`](docs/ARCHITECTURE_TRACEABILITY.md).
+
+| Layer | In this repo |
+|---|---|
+| App (scale-out ready) | Redis-shared rate limits + event fan-out, Kafka option, read replicas, PgBouncer mode, request IDs, JSON logs, Sentry, OpenTelemetry |
+| Kubernetes | [`deploy/helm`](deploy/helm): HPA on CPU + concurrent calls, KEDA on queue lag, PDBs, NetworkPolicies, ExternalSecrets, ServiceMonitor/alerts, migrations job |
+| GitOps | [`deploy/argocd`](deploy/argocd): dev auto-sync, staging on tag, prod manual approval |
+| AWS (Terraform) | [`infra/terraform`](infra/terraform): VPC, EKS, RDS Multi-AZ + replicas, ElastiCache, S3 tiers, KMS, WAF, CloudFront, Route53 failover, MSK; Mumbai primary, Hyderabad DR, Singapore archive |
+| CI/CD | [`.github/workflows`](.github/workflows): lint, secret/security scans, tests, image builds, Trivy, SonarQube, ECR push, GitOps bump, smoke tests |
+| Observability | `docker compose --profile monitoring` (Prometheus, Grafana, AlertManager, Jaeger) and `--profile logging` (Fluent Bit, Elasticsearch, Kibana) |
+| Decisions | [`docs/adr`](docs/adr): where and why the pilot differs from the diagrams, with migration triggers |
+
 ## 🏗️ What's inside
 
 | Real, production-style | Mocked behind adapters (swap in when accounts exist) |

@@ -32,6 +32,19 @@ function LoginInner() {
     if (ready && officer) router.replace(next);
   }, [ready, officer, router, next]);
 
+  // One-click demo sign-in from the public demo launcher: /login?demo=1
+  useEffect(() => {
+    if (!ready || officer || params.get("demo") !== "1") return;
+    setEmail("officer@pzh.gov.in");
+    setPassword("Demo@1234");
+    setLoading(true);
+    login("officer@pzh.gov.in", "Demo@1234")
+      .then(() => router.replace(next))
+      .catch((err) => setError(errorMessage(err)))
+      .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -56,7 +69,7 @@ function LoginInner() {
             <Emblem size={44} />
             <div>
               <p className="font-display text-lg font-semibold text-white">Pension Zinda Hai</p>
-              <p className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Directorate of Pensions · Government of Tamil Nadu (Pilot)</p>
+              <p className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Pension Department · Pilot (Demonstration)</p>
             </div>
           </div>
 

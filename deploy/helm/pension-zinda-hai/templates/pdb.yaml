@@ -1,0 +1,59 @@
+{{- $root := . -}}
+{{- $fullname := include "pzh.fullname" . -}}
+{{- if .Values.api.pdb.minAvailable }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $fullname }}-api
+  labels:
+    {{- include "pzh.labels" (dict "root" . "component" "api") | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.api.pdb.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "pzh.selectorLabels" (dict "root" . "component" "api") | nindent 6 }}
+{{- end }}
+{{- if and .Values.dialer.enabled .Values.dialer.pdb.minAvailable }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $fullname }}-dialer
+  labels:
+    {{- include "pzh.labels" (dict "root" . "component" "dialer") | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.dialer.pdb.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "pzh.selectorLabels" (dict "root" . "component" "dialer") | nindent 6 }}
+{{- end }}
+{{- if and .Values.pgbouncer.enabled .Values.pgbouncer.pdb.minAvailable }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $fullname }}-pgbouncer
+  labels:
+    {{- include "pzh.labels" (dict "root" . "component" "pgbouncer") | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.pgbouncer.pdb.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "pzh.selectorLabels" (dict "root" . "component" "pgbouncer") | nindent 6 }}
+{{- end }}
+{{- range $name, $p := .Values.portals }}
+{{- if and $p.enabled $p.pdb.minAvailable }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $fullname }}-{{ $name }}
+  labels:
+    {{- include "pzh.labels" (dict "root" $root "component" $name) | nindent 4 }}
+spec:
+  minAvailable: {{ $p.pdb.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "pzh.selectorLabels" (dict "root" $root "component" $name) | nindent 6 }}
+{{- end }}
+{{- end }}

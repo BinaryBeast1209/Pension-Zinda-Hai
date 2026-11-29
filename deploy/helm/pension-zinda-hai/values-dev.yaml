@@ -1,0 +1,39 @@
+# Development cluster: auto-deployed by ArgoCD from main.
+image:
+  tag: main
+config:
+  APP_ENV: staging
+  SEED_DEMO: "true"
+  S3_BUCKET: pzh-media-dev
+  EVENT_BUS: redis
+  SENTRY_ENVIRONMENT: dev
+  API_PUBLIC_URL: https://api.dev.pension.example.gov.in
+  CITIZEN_PORTAL_URL: https://dev.pension.example.gov.in
+  CORS_ORIGINS: https://dev.pension.example.gov.in,https://gov.dev.pension.example.gov.in,https://bank.dev.pension.example.gov.in
+  SPEAKER_ENGINE: auto
+externalSecrets:
+  appRemoteKey: pzh/dev/app
+  dbRemoteKey: pzh/dev/db
+api:
+  replicas: 1
+  resources:
+    requests: { cpu: 250m, memory: 768Mi }
+    limits: { cpu: "1", memory: 2Gi }
+  hpa: { enabled: true, minReplicas: 1, maxReplicas: 3, cpuUtilization: 70, callsMetric: { enabled: false } }
+  pdb: { minAvailable: 0 }
+dialer:
+  replicas: 1
+  pdb: { minAvailable: 0 }
+portals:
+  citizen: { host: dev.pension.example.gov.in, replicas: 1, hpa: { enabled: false }, pdb: { minAvailable: 0 } }
+  gov: { host: gov.dev.pension.example.gov.in, replicas: 1, hpa: { enabled: false }, pdb: { minAvailable: 0 } }
+  pda: { host: bank.dev.pension.example.gov.in, replicas: 1, hpa: { enabled: false }, pdb: { minAvailable: 0 } }
+apiHost: api.dev.pension.example.gov.in
+pgbouncer:
+  replicas: 1
+  pdb: { minAvailable: 0 }
+topologySpread:
+  enabled: false
+monitoring:
+  prometheusRule:
+    enabled: false

@@ -5,9 +5,12 @@ FROM python:3.12-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg curl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY requirements.txt requirements-ml.txt ./
+COPY requirements.txt requirements-ml.txt requirements-ops.txt ./
 ARG WITH_ML=0
+ARG WITH_OPS=1
 RUN pip install -r requirements.txt && if [ "$WITH_ML" = "1" ]; then pip install -r requirements-ml.txt; fi
+# Sentry / OpenTelemetry / Kafka clients: optional, so a mirror or wheel hiccup never breaks the image build.
+RUN if [ "$WITH_OPS" = "1" ]; then pip install -r requirements-ops.txt || echo "WARNING: ops extras not installed"; fi
 COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini ./

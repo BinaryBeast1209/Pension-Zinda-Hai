@@ -25,6 +25,20 @@ export default function LoginPage() {
     if (n && n.startsWith("/") && !n.startsWith("/login")) setNext(n);
     if (params.get("denied")) setError("This console is only for disbursing-agency officers.");
     else if (getToken()) router.replace(n && n.startsWith("/") ? n : "/dashboard");
+    else if (params.get("demo") === "1") {
+      // One-click demo sign-in from the public demo launcher.
+      setEmail(DEMO.email);
+      setPassword(DEMO.password);
+      setLoading(true);
+      api.auth
+        .officerLogin(DEMO.email, DEMO.password)
+        .then((res) => {
+          storeSession(res.access_token, res.user);
+          router.replace(n && n.startsWith("/") && !n.startsWith("/login") ? n : "/dashboard");
+        })
+        .catch((err) => setError(errorMessage(err)))
+        .finally(() => setLoading(false));
+    }
   }, [router]);
 
   const submit = async (e?: React.FormEvent) => {

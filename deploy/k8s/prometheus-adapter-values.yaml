@@ -1,0 +1,25 @@
+# Values for the prometheus-community/prometheus-adapter chart.
+# Exposes pzh_calls_active as a per-pod custom metric so the API HPA can scale on concurrent calls (diagram 09).
+prometheus:
+  url: http://kube-prometheus-stack-prometheus.monitoring.svc
+  port: 9090
+rules:
+  default: false
+  custom:
+    - seriesQuery: 'pzh_calls_active{namespace!="",pod!=""}'
+      resources:
+        overrides:
+          namespace: { resource: namespace }
+          pod: { resource: pod }
+      name:
+        matches: "^pzh_calls_active$"
+        as: "pzh_calls_active"
+      metricsQuery: 'sum(<<.Series>>{<<.LabelMatchers>>}) by (<<.GroupBy>>)'
+    - seriesQuery: 'pzh_dialer_queue_depth{namespace!=""}'
+      resources:
+        overrides:
+          namespace: { resource: namespace }
+      name:
+        matches: "^pzh_dialer_queue_depth$"
+        as: "pzh_dialer_queue_depth"
+      metricsQuery: 'max(<<.Series>>{<<.LabelMatchers>>}) by (<<.GroupBy>>)'

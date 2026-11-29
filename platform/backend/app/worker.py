@@ -17,6 +17,7 @@ from . import audit
 from .adapters.providers import get_telephony
 from .config import get_settings
 from .db import SessionLocal
+from .metrics_compat import CALLS_PLACED, calls_placed
 from .models import CallJob, Pensioner
 from .services.cycle import IST, now_utc
 
@@ -55,6 +56,7 @@ def tick(batch: int = 20) -> int:
             job.status = "dialing"
             job.attempts += 1
             res = tel.place_call(p.phone, job.id)
+            calls_placed(tel.name, res.status)
             job.provider_call_id = res.provider_call_id
             if res.status == "failed":
                 job.last_error = res.error
@@ -68,16 +70,62 @@ def tick(batch: int = 20) -> int:
         return len(jobs)
 
 
+_ticks = 0
+_tick_errors = 0
+
+
+def _serve_metrics(port: int) -> None:
+    """Prometheus endpoint for the dialer (PodMonitor in the Helm chart). Stdlib only; runs in a daemon thread."""
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    import threading
+
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            if self.path not in ("/metrics", "/healthz"):
+                self.send_response(404); self.end_headers(); return
+            if self.path == "/healthz":
+                body = b"ok\n"
+            else:
+                lines = ["# TYPE pzh_dialer_ticks_total counter", f"pzh_dialer_ticks_total {_ticks}",
+                         "# TYPE pzh_dialer_tick_errors_total counter", f"pzh_dialer_tick_errors_total {_tick_errors}",
+                         "# HELP pzh_calls_placed_total Outbound calls placed", "# TYPE pzh_calls_placed_total counter"]
+                for (prov, st), cnt in sorted(CALLS_PLACED.items()):
+                    lines.append(f'pzh_calls_placed_total{{provider="{prov}",status="{st}"}} {cnt}')
+                body = ("\n".join(lines) + "\n").encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; version=0.0.4")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *_):  # keep access logs out of the dialer log
+            pass
+
+    srv = ThreadingHTTPServer(("0.0.0.0", port), H)
+    threading.Thread(target=srv.serve_forever, daemon=True, name="metrics").start()
+    log.info("dialer metrics on :%s/metrics", port)
+
+
 def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    from .observability import init_sentry, init_tracing, setup_logging
+
+    setup_logging("dialer")
+    init_sentry("dialer")
+    init_tracing(service="pension-zinda-hai-dialer")
     signal.signal(signal.SIGTERM, _stop)
     signal.signal(signal.SIGINT, _stop)
+    import os
+
+    global _ticks, _tick_errors
+    if os.getenv("METRICS_PORT"):
+        _serve_metrics(int(os.environ["METRICS_PORT"]))
     log.info("dialer started (provider=%s)", get_settings().telephony_provider)
     while _running:
         try:
             n = tick()
+            _ticks += 1
             time.sleep(1 if n else 10)
         except Exception:  # keep the worker alive; errors are logged and retried
+            _tick_errors += 1
             log.exception("dialer tick failed")
             time.sleep(15)
 

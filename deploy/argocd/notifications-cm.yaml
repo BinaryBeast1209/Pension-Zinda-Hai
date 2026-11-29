@@ -1,0 +1,28 @@
+# ArgoCD Notifications: deploy events to Slack, production failures to PagerDuty (diagram 08 post-deployment).
+# Tokens live in the argocd-notifications-secret (slack-token, pagerduty-key), never in git.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-notifications-cm
+  namespace: argocd
+data:
+  service.slack: |
+    token: $slack-token
+  service.pagerdutyv2: |
+    serviceKeys:
+      pzh-platform: $pagerduty-key
+  template.app-sync-succeeded: |
+    message: "{{.app.metadata.name}} synced to {{.app.status.sync.revision}}. Smoke tests run next."
+  template.app-sync-failed: |
+    message: "{{.app.metadata.name}} sync FAILED at {{.app.status.operationState.syncResult.revision}}: {{.app.status.operationState.message}}"
+  template.app-health-degraded: |
+    message: "{{.app.metadata.name}} is DEGRADED. Roll back: argocd app rollback {{.app.metadata.name}}"
+  trigger.on-sync-succeeded: |
+    - when: app.status.operationState.phase in ['Succeeded']
+      send: [app-sync-succeeded]
+  trigger.on-sync-failed: |
+    - when: app.status.operationState.phase in ['Error', 'Failed']
+      send: [app-sync-failed]
+  trigger.on-health-degraded: |
+    - when: app.status.health.status == 'Degraded'
+      send: [app-health-degraded]

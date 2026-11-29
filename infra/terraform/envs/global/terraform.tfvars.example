@@ -1,0 +1,6 @@
+domain_name = "pzh.example.gov.in"
+create_zone = true
+# Phase 2 (after the Helm ingress created the ALBs):
+# primary_alb_dns = "k8s-pzh-xxxxxxxx.ap-south-1.elb.amazonaws.com"
+# dr_alb_dns      = "k8s-pzh-yyyyyyyy.ap-south-2.elb.amazonaws.com"
+enable_shield_advanced = false
