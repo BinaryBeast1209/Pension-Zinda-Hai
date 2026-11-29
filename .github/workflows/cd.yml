@@ -65,7 +65,7 @@ jobs:
         uses: aws-actions/amazon-ecr-login@v2
       - name: Login to GHCR (fallback)
         if: env.AWS_ROLE_ARN == ''
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
