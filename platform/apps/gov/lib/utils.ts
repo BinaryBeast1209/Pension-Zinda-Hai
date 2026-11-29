@@ -64,6 +64,10 @@ export const LANGUAGE_LABEL: Record<Language, string> = {
   hi: "Hindi",
   ta: "Tamil",
   te: "Telugu",
+  kn: "Kannada",
+  ml: "Malayalam",
+  mr: "Marathi",
+  bn: "Bengali",
   en: "English",
 };
 
@@ -71,8 +75,29 @@ export const LANGUAGE_NATIVE: Record<Language, string> = {
   hi: "हिन्दी",
   ta: "தமிழ்",
   te: "తెలుగు",
+  kn: "ಕನ್ನಡ",
+  ml: "മലയാളം",
+  mr: "मराठी",
+  bn: "বাংলা",
   en: "English",
 };
+
+/** Call languages in the order shown in pickers. */
+export const CALL_LANGUAGES: Language[] = ["hi", "ta", "te", "kn", "ml", "mr", "bn", "en"];
+
+/** Districts in the national pilot, grouped by state (matches the demo data). */
+export const STATE_DISTRICTS: Record<string, string[]> = {
+  "Tamil Nadu": ["Chennai", "Madurai", "Coimbatore", "Tiruchirappalli", "Salem"],
+  Karnataka: ["Bengaluru Urban", "Mysuru", "Belagavi", "Dharwad", "Kalaburagi"],
+  Kerala: ["Thiruvananthapuram", "Ernakulam", "Kozhikode", "Thrissur"],
+  Maharashtra: ["Pune", "Mumbai Suburban", "Nagpur", "Nashik", "Aurangabad"],
+  "West Bengal": ["Kolkata", "Howrah", "Murshidabad", "Darjeeling"],
+  "Uttar Pradesh": ["Lucknow", "Varanasi", "Prayagraj", "Agra"],
+  Telangana: ["Hyderabad", "Warangal", "Karimnagar"],
+  "Andhra Pradesh": ["Visakhapatnam", "Guntur", "Tirupati"],
+  Delhi: ["New Delhi", "South Delhi"],
+};
+export const DISTRICTS: string[] = Object.values(STATE_DISTRICTS).flat();
 
 export const ROLE_LABEL: Record<Role, string> = {
   L1_OPERATOR: "L1 · Operator",

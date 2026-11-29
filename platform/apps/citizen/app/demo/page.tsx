@@ -9,10 +9,11 @@ const roles = [
     icon: UserRound,
     tone: "from-accent to-[#E06A0E]",
     who: "Pensioner",
-    name: "Lakshmi Ammal · 78 · Tamil",
-    what: "Sees her status, takes the voice verification call, downloads her signed life certificate.",
+    name: "Lakshmi Ammal · 80 · Chennai",
+    what: "Sees her status, takes the voice verification call, downloads her signed life certificate. Prefer someone already verified? Use Suresh Patil below.",
     href: `${PORTALS.citizen}/login?demo=1&next=%2Fhome`,
     extra: { label: "Start the verification call", href: `${PORTALS.citizen}/login?demo=1&next=%2Fcall` },
+    extra2: { label: "Suresh Patil · Pune · already verified", href: `${PORTALS.citizen}/login?demo=2&next=%2Fcertificates` },
     cred: "Demo mobile · OTP filled in automatically",
   },
   {
@@ -39,7 +40,7 @@ const tour = [
   ["See the state at a glance", "Government → Dashboard", `${PORTALS.gov}/login?demo=1&next=%2Fdashboard`],
   ["Enrol a pensioner's voice", "Government → Pensioners → Lakshmi Ammal", `${PORTALS.gov}/login?demo=1&next=%2Fpensioners`],
   ["Verify by voice", "Pensioner → Verify by voice (speak in the browser)", `${PORTALS.citizen}/login?demo=1&next=%2Fcall`],
-  ["Get the signed certificate", "Pensioner → My certificates → Download PDF", `${PORTALS.citizen}/login?demo=1&next=%2Fcertificates`],
+  ["Get the signed certificate", "Pensioner (Suresh Patil) → My certificates → Download PDF", `${PORTALS.citizen}/login?demo=2&next=%2Fcertificates`],
   ["Bank checks it", "Bank → Verify → paste the certificate link or scan the QR", `${PORTALS.bank}/login?demo=1&next=%2Fverify`],
   ["Humans decide the hard cases", "Government → Review queue", `${PORTALS.gov}/login?demo=1&next=%2Fcases`],
 ] as const;
@@ -98,6 +99,12 @@ export default function DemoLauncher() {
               <a href={r.extra.href} target="_blank" rel="noopener" className="mt-2 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border-2 border-navy-200 font-bold text-navy-800 transition hover:border-navy-400">
                 <PhoneCall className="h-4 w-4" aria-hidden />
                 {r.extra.label}
+              </a>
+            )}
+            {"extra2" in r && r.extra2 && (
+              <a href={r.extra2.href} target="_blank" rel="noopener" className="mt-2 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border-2 border-line font-bold text-leaf-700 transition hover:border-leaf-500">
+                <UserRound className="h-4 w-4" aria-hidden />
+                {r.extra2.label}
               </a>
             )}
           </div>

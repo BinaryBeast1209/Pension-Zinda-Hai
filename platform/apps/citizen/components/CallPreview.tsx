@@ -37,9 +37,37 @@ const SCRIPT: Record<Language, Line[]> = {
     { who: "you", text: "నాలుగు… ఏడు… రెండు… తొమ్మిది.", sub: "Four… seven… two… nine." },
     { who: "sys", text: "ధన్యవాదాలు. మీ జీవన ధృవీకరణ పత్రం జారీ చేయబడింది. మీ పెన్షన్ కొనసాగుతుంది.", sub: "Your certificate is issued.", badge: true },
   ],
+  kn: [
+    { who: "sys", text: "ನಮಸ್ಕಾರ ಬಸವರಾಜ ಅವರೇ. ಇದು ನಿಮ್ಮ ಜೀವನ ಪ್ರಮಾಣಪತ್ರಕ್ಕಾಗಿ ಕರೆ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರು ಮತ್ತು ಊರು ಹೇಳಿ.", sub: "Please tell us your name and village." },
+    { who: "you", text: "ನನ್ನ ಹೆಸರು ಬಸವರಾಜ ಪಾಟೀಲ, ಧಾರವಾಡ.", sub: "My name is Basavaraj Patil, Dharwad." },
+    { who: "sys", text: "ಧನ್ಯವಾದಗಳು. ಈ ಸಂಖ್ಯೆಗಳನ್ನು ಹೇಳಿ: ನಾಲ್ಕು, ಏಳು, ಎರಡು, ಒಂಬತ್ತು.", sub: "Now repeat: 4, 7, 2, 9." },
+    { who: "you", text: "ನಾಲ್ಕು… ಏಳು… ಎರಡು… ಒಂಬತ್ತು.", sub: "Four… seven… two… nine." },
+    { who: "sys", text: "ಧನ್ಯವಾದಗಳು. ನಿಮ್ಮ ಜೀವನ ಪ್ರಮಾಣಪತ್ರ ನೀಡಲಾಗಿದೆ. ನಿಮ್ಮ ಪಿಂಚಣಿ ಮುಂದುವರಿಯುತ್ತದೆ.", sub: "Your certificate is issued.", badge: true },
+  ],
+  ml: [
+    { who: "sys", text: "നമസ്കാരം ഗോപാലൻ ചേട്ടാ. ഇത് നിങ്ങളുടെ ലൈഫ് സർട്ടിഫിക്കറ്റിനായുള്ള വിളിയാണ്. ദയവായി മുഴുവൻ പേരും നാടും പറയൂ.", sub: "Please tell us your name and village." },
+    { who: "you", text: "എന്റെ പേര് ഗോപാലൻ നായർ, തൃശ്ശൂർ.", sub: "My name is Gopalan Nair, Thrissur." },
+    { who: "sys", text: "നന്ദി. ഈ അക്കങ്ങൾ പറയൂ: നാല്, ഏഴ്, രണ്ട്, ഒൻപത്.", sub: "Now repeat: 4, 7, 2, 9." },
+    { who: "you", text: "നാല്… ഏഴ്… രണ്ട്… ഒൻപത്.", sub: "Four… seven… two… nine." },
+    { who: "sys", text: "നന്ദി. നിങ്ങളുടെ ലൈഫ് സർട്ടിഫിക്കറ്റ് നൽകി. പെൻഷൻ തുടരും.", sub: "Your certificate is issued.", badge: true },
+  ],
+  mr: [
+    { who: "sys", text: "नमस्कार सुरेशराव. ही तुमच्या हयात प्रमाणपत्रासाठीची कॉल आहे. कृपया तुमचे पूर्ण नाव आणि गाव सांगा.", sub: "Please tell us your name and village." },
+    { who: "you", text: "माझे नाव सुरेश पाटील, पुणे.", sub: "My name is Suresh Patil, Pune." },
+    { who: "sys", text: "धन्यवाद. आता हे अंक म्हणा: चार, सात, दोन, नऊ.", sub: "Now repeat: 4, 7, 2, 9." },
+    { who: "you", text: "चार… सात… दोन… नऊ.", sub: "Four… seven… two… nine." },
+    { who: "sys", text: "धन्यवाद. तुमचे हयात प्रमाणपत्र जारी झाले आहे. तुमची पेन्शन सुरू राहील.", sub: "Your certificate is issued.", badge: true },
+  ],
+  bn: [
+    { who: "sys", text: "নমস্কার অণিমা দেবী। এটি আপনার জীবন শংসাপত্রের জন্য ফোন। অনুগ্রহ করে আপনার পুরো নাম আর গ্রামের নাম বলুন।", sub: "Please tell us your name and village." },
+    { who: "you", text: "আমার নাম অণিমা সেন, হাওড়া।", sub: "My name is Anima Sen, Howrah." },
+    { who: "sys", text: "ধন্যবাদ। এবার এই সংখ্যাগুলি বলুন: চার, সাত, দুই, নয়।", sub: "Now repeat: 4, 7, 2, 9." },
+    { who: "you", text: "চার… সাত… দুই… নয়।", sub: "Four… seven… two… nine." },
+    { who: "sys", text: "ধন্যবাদ। আপনার জীবন শংসাপত্র জারি হয়েছে। আপনার পেনশন চালু থাকবে।", sub: "Your certificate is issued.", badge: true },
+  ],
 };
 
-const TTS: Record<Language, string> = { en: "en-IN", hi: "hi-IN", ta: "ta-IN", te: "te-IN" };
+const TTS: Record<Language, string> = { en: "en-IN", hi: "hi-IN", ta: "ta-IN", te: "te-IN", kn: "kn-IN", ml: "ml-IN", mr: "mr-IN", bn: "bn-IN" };
 
 function speak(text: string, lang: Language): Promise<void> {
   return new Promise((resolve) => {
@@ -124,7 +152,7 @@ export function CallPreview({ lang, title, subtitle }: { lang: Language; title: 
             <div className="relative overflow-hidden rounded-[2.4rem] bg-gradient-to-b from-[#1f1a17] to-[#0f0d0c]">
               <div className="mx-auto mt-3 h-6 w-28 rounded-full bg-black" aria-hidden />
               <div className="px-6 pb-4 pt-5 text-center text-white">
-                <p className="text-xs uppercase tracking-[0.25em] text-white/50">Pension Office · Tamil Nadu</p>
+                <p className="text-xs uppercase tracking-[0.25em] text-white/50">Pension Department · National pilot</p>
                 <p className="mt-1 text-2xl font-bold">Life Certificate Call</p>
                 <div className="mt-3 flex h-8 items-end justify-center gap-1" aria-hidden>
                   {Array.from({ length: 24 }).map((_, i) => (

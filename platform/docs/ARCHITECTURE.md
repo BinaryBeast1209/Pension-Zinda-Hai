@@ -5,7 +5,7 @@
                      │                                   │                               │
          ┌───────────▼───────────┐          ┌────────────▼───────────┐       ┌───────────▼──────────┐
          │ Citizen portal :3000  │          │ Gov command centre     │       │ PDA console :3002    │
-         │ Next.js · 4 languages │          │ :3001  Next.js         │       │ Next.js              │
+         │ Next.js · 8 languages │          │ :3001  Next.js         │       │ Next.js              │
          │ call simulator, certs │          │ enroll · review · audit│       │ verify · hold · runs │
          └───────────┬───────────┘          └────────────┬───────────┘       └───────────┬──────────┘
                      └──────────────── HTTPS / JSON (packages/api-client) ───────────────┘

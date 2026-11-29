@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Banknote, Check, Contact, Languages, Mic2, PartyPopper, Phone, ShieldCheck } from "lucide-react";
 import type { Language, Pensioner } from "@pzh/api-client";
 import { api, errorMessage } from "@/lib/api";
-import { cn, fmtINR, LANGUAGE_LABEL, LANGUAGE_NATIVE } from "@/lib/utils";
+import { CALL_LANGUAGES, cn, DISTRICTS, fmtINR, LANGUAGE_LABEL, LANGUAGE_NATIVE, STATE_DISTRICTS } from "@/lib/utils";
 import { Button, Card, Field, Input, PageHeader, Select, Textarea } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { DictateButton } from "@/components/dictate";
@@ -44,10 +44,10 @@ const INITIAL: Form = {
   aadhaar_last4: "",
   phone: "",
   alt_phone: "",
-  language: "ta",
+  language: "hi",
   address: "",
   district: "",
-  state: "Tamil Nadu",
+  state: "",
   pension_type: "service",
   monthly_amount: "",
   bank_name: "",
@@ -62,8 +62,7 @@ const STEPS = [
   { key: "review", label: "Review", icon: ShieldCheck },
 ] as const;
 
-const DISTRICTS = ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem", "Tirunelveli", "Vellore", "Erode", "Thanjavur"];
-const BANKS = ["State Bank of India", "Indian Bank", "Indian Overseas Bank", "Canara Bank", "India Post Payments Bank"];
+const BANKS = ["State Bank of India", "Punjab National Bank", "Bank of Baroda", "Canara Bank", "Indian Bank", "Union Bank of India", "India Post Payments Bank"];
 
 type Errors = Partial<Record<keyof Form, string>>;
 
@@ -351,7 +350,7 @@ export default function NewPensionerPage() {
                     <div className="md:col-span-2">
                       <p className="mb-2 text-[13px] font-medium text-slate-300">Call language</p>
                       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                        {(["ta", "hi", "te", "en"] as Language[]).map((l) => (
+                        {CALL_LANGUAGES.map((l) => (
                           <button
                             type="button"
                             key={l}
@@ -372,7 +371,16 @@ export default function NewPensionerPage() {
                       <DictateButton className="mt-2" onText={(t) => set("address", form.address.trim() ? `${form.address.trim()} ${t}` : t)} dictionary={[form.full_name, form.district].filter(Boolean)} />
                     </Field>
                     <Field label="District" required error={errors.district}>
-                      <Select value={form.district} onChange={(e) => set("district", e.target.value)} invalid={!!errors.district}>
+                      <Select
+                        value={form.district}
+                        onChange={(e) => {
+                          const d = e.target.value;
+                          set("district", d);
+                          const st = Object.keys(STATE_DISTRICTS).find((k) => STATE_DISTRICTS[k].includes(d));
+                          if (st) set("state", st);
+                        }}
+                        invalid={!!errors.district}
+                      >
                         <option value="">Select district</option>
                         {DISTRICTS.map((d) => (
                           <option key={d}>{d}</option>

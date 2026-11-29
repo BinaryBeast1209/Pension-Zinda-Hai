@@ -1,10 +1,15 @@
 import type { Language } from "@pzh/api-client";
+import { bn, kn, ml, mr } from "./i18n-extra";
 
 export const LANGUAGES: { code: Language; label: string; native: string; bcp47: string }[] = [
   { code: "en", label: "English", native: "English", bcp47: "en-IN" },
   { code: "hi", label: "Hindi", native: "हिन्दी", bcp47: "hi-IN" },
   { code: "ta", label: "Tamil", native: "தமிழ்", bcp47: "ta-IN" },
   { code: "te", label: "Telugu", native: "తెలుగు", bcp47: "te-IN" },
+  { code: "kn", label: "Kannada", native: "ಕನ್ನಡ", bcp47: "kn-IN" },
+  { code: "ml", label: "Malayalam", native: "മലയാളം", bcp47: "ml-IN" },
+  { code: "mr", label: "Marathi", native: "मराठी", bcp47: "mr-IN" },
+  { code: "bn", label: "Bengali", native: "বাংলা", bcp47: "bn-IN" },
 ];
 
 export const localeFor = (l: Language) => LANGUAGES.find((x) => x.code === l)?.bcp47 ?? "en-IN";
@@ -68,7 +73,7 @@ const en = {
 
   "verifyBox.title": "Verify a certificate",
   "verifyBox.subtitle": "Banks and family members can check whether a certificate is genuine.",
-  "verifyBox.placeholder": "e.g. PZH-TN-2026-000123",
+  "verifyBox.placeholder": "e.g. PZH-IN-2026-000123",
   "verifyBox.button": "Check",
 
   "footer.rights": "A citizen service. All data is stored in India.",
@@ -271,7 +276,7 @@ const hi: Dict = {
 
   "verifyBox.title": "प्रमाण पत्र जाँचें",
   "verifyBox.subtitle": "बैंक और परिवार के लोग जाँच सकते हैं कि प्रमाण पत्र असली है या नहीं।",
-  "verifyBox.placeholder": "जैसे PZH-TN-2026-000123",
+  "verifyBox.placeholder": "जैसे PZH-IN-2026-000123",
   "verifyBox.button": "जाँचें",
 
   "footer.rights": "एक नागरिक सेवा। सारा डेटा भारत में रखा जाता है।",
@@ -471,7 +476,7 @@ const ta: Dict = {
 
   "verifyBox.title": "சான்றிதழைச் சரிபார்க்கவும்",
   "verifyBox.subtitle": "வங்கிகளும் குடும்பத்தினரும் சான்றிதழ் உண்மையானதா என்று சரிபார்க்கலாம்.",
-  "verifyBox.placeholder": "எ.கா. PZH-TN-2026-000123",
+  "verifyBox.placeholder": "எ.கா. PZH-IN-2026-000123",
   "verifyBox.button": "சரிபார்",
 
   "footer.rights": "ஒரு குடிமக்கள் சேவை. அனைத்து தரவும் இந்தியாவில் சேமிக்கப்படுகிறது.",
@@ -671,7 +676,7 @@ const te: Dict = {
 
   "verifyBox.title": "ధృవపత్రాన్ని తనిఖీ చేయండి",
   "verifyBox.subtitle": "బ్యాంకులు, కుటుంబ సభ్యులు ధృవపత్రం నిజమైనదా అని తనిఖీ చేయవచ్చు.",
-  "verifyBox.placeholder": "ఉదా. PZH-TN-2026-000123",
+  "verifyBox.placeholder": "ఉదా. PZH-IN-2026-000123",
   "verifyBox.button": "తనిఖీ",
 
   "footer.rights": "ఒక పౌర సేవ. మొత్తం డేటా భారతదేశంలో నిల్వ చేయబడుతుంది.",
@@ -812,7 +817,8 @@ const te: Dict = {
   "nf.home": "హోమ్‌కు వెళ్ళండి",
 };
 
-export const dictionaries: Record<Language, Dict> = { en, hi, ta, te };
+/** kn/ml/mr/bn cover every screen a pensioner uses; anything missing falls back to English. */
+export const dictionaries: Record<Language, Partial<Dict>> = { en, hi, ta, te, kn, ml, mr, bn };
 
 export function translate(lang: Language, key: TKey, vars?: Record<string, string | number>): string {
   let s = dictionaries[lang]?.[key] ?? en[key] ?? key;

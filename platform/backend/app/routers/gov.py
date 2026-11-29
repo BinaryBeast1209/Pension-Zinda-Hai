@@ -125,7 +125,7 @@ class PensionerIn(BaseModel):
     gender: str = Field(pattern="^[MFO]$")
     phone: str
     alt_phone: str | None = None
-    language: str = Field(pattern="^(hi|ta|te|en)$")
+    language: str = Field(pattern="^(hi|ta|te|en|kn|ml|mr|bn)$")
     address: str = Field("", max_length=500)
     district: str = Field(min_length=2, max_length=80)
     state: str = Field(min_length=2, max_length=80)
@@ -474,7 +474,7 @@ class CampaignIn(BaseModel):
     window_start: date
     window_end: date
     district: str | None = Field(None, max_length=80)
-    language: str | None = Field(None, pattern="^(hi|ta|te|en)$")
+    language: str | None = Field(None, pattern="^(hi|ta|te|en|kn|ml|mr|bn)$")
 
 
 @router.get("/campaigns")
@@ -649,8 +649,8 @@ def dictate_pensioner(request: Request, audio: UploadFile = File(...), db: Sessi
     if not wispr():
         raise HTTPException(503, "Wispr Flow is not configured (set WISPR_FLOW_API_KEY)")
     x = _load_audio(audio)
-    vocab = ["PPO", "slash", "State Bank of India", "Indian Bank", "Canara Bank", "Tamil", "Hindi", "Telugu",
-             "family pension", "service pension", "Aadhaar", "Chennai", "Madurai", "Coimbatore"]
+    vocab = ["PPO", "slash", "State Bank of India", "Indian Bank", "Canara Bank", "Punjab National Bank", "Tamil", "Hindi", "Telugu", "Kannada", "Malayalam", "Marathi", "Bengali",
+             "family pension", "service pension", "Aadhaar", "Chennai", "Pune", "Kolkata", "Bengaluru", "Lucknow"]
     text, engine = transcribe_meta(x, "", None, dictionary=vocab)
     fields, extractor = extract_fields(text or "")
     audit.log(db, actor_type="officer", actor_id=o.id, actor_name=o.name, action="voice.registration_fill",

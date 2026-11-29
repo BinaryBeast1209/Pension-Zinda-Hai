@@ -27,6 +27,10 @@ _VOICE_MAP_GOOGLE = {
     "hi-IN": ("hi-IN", "hi-IN-Neural2-A"),
     "ta-IN": ("ta-IN", "ta-IN-Standard-A"),
     "te-IN": ("te-IN", "te-IN-Standard-A"),
+    "kn-IN": ("kn-IN", "kn-IN-Standard-A"),
+    "ml-IN": ("ml-IN", "ml-IN-Standard-A"),
+    "mr-IN": ("mr-IN", "mr-IN-Standard-A"),
+    "bn-IN": ("bn-IN", "bn-IN-Standard-A"),
 }
 
 
@@ -107,6 +111,10 @@ class AzureTTS:  # pragma: no cover - needs API key
             "hi-IN": "hi-IN-SwaraNeural",
             "ta-IN": "ta-IN-PallaviNeural",
             "te-IN": "te-IN-ShrutiNeural",
+            "kn-IN": "kn-IN-SapnaNeural",
+            "ml-IN": "ml-IN-SobhanaNeural",
+            "mr-IN": "mr-IN-AarohiNeural",
+            "bn-IN": "bn-IN-TanishaaNeural",
         }.get(tts_lang, "en-IN-NeerjaNeural")
         ssml = f"<speak version='1.0' xml:lang='{tts_lang}'><voice name='{voice}'>{escape(text)}</voice></speak>"
         try:
@@ -132,6 +140,10 @@ GEMINI_STYLE = {
     "ta-IN": "Speak in Tamil, slowly, warmly and clearly, like a respectful government officer talking to an elderly person:",
     "te-IN": "Speak in Telugu, slowly, warmly and clearly, like a respectful government officer talking to an elderly person:",
     "en-IN": "Speak in Indian English, slowly, warmly and clearly, like a respectful government officer talking to an elderly person:",
+    "kn-IN": "Speak in Kannada, slowly, warmly and clearly, like a respectful government officer talking to an elderly person:",
+    "ml-IN": "Speak in Malayalam, slowly, warmly and clearly, like a respectful government officer talking to an elderly person:",
+    "mr-IN": "Speak in Marathi, slowly, warmly and clearly, like a respectful government officer talking to an elderly person:",
+    "bn-IN": "Speak in Bengali, slowly, warmly and clearly, like a respectful government officer talking to an elderly person:",
 }
 GEMINI_FALLBACK_MODELS = ("gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts")
 

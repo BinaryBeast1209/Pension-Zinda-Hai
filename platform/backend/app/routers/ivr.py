@@ -17,7 +17,7 @@ MAX_TURN = 4 * 1024 * 1024
 class StartIn(BaseModel):
     pensioner_id: str | None = None
     channel: str = Field("simulator", pattern="^(simulator|assisted)$")
-    language: str | None = Field(None, pattern="^(hi|ta|te|en)$")
+    language: str | None = Field(None, pattern="^(hi|ta|te|en|kn|ml|mr|bn)$")
 
 
 def _actor(db: Session, claims: dict | None) -> tuple[str, Officer | Pensioner]:

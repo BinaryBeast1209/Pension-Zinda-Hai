@@ -3,7 +3,8 @@
 // Keep in sync with backend/app/schemas.py.
 
 export type Role = "L1_OPERATOR" | "L2_OFFICER" | "L3_MANAGER" | "PDA_OFFICER";
-export type Language = "hi" | "ta" | "te" | "en";
+export type Language = "hi" | "ta" | "te" | "en" | "kn" | "ml" | "mr" | "bn";
+export const LANGUAGES: Language[] = ["hi", "ta", "te", "kn", "ml", "mr", "bn", "en"];
 
 export type PensionerStatus =
   | "registered" // record created, no voiceprint yet

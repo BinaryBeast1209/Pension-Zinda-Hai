@@ -61,6 +61,10 @@ WISPR_DIGITS = {
     "hi": ["शून्य", "एक", "दो", "तीन", "चार", "पांच", "छह", "सात", "आठ", "नौ"],
     "ta": ["பூஜ்ஜியம்", "ஒன்று", "இரண்டு", "மூன்று", "நான்கு", "ஐந்து", "ஆறு", "ஏழு", "எட்டு", "ஒன்பது"],
     "te": ["సున్నా", "ఒకటి", "రెండు", "మూడు", "నాలుగు", "ఐదు", "ఆరు", "ఏడు", "ఎనిమిది", "తొమ్మిది"],
+    "kn": ["ಸೊನ್ನೆ", "ಒಂದು", "ಎರಡು", "ಮೂರು", "ನಾಲ್ಕು", "ಐದು", "ಆರು", "ಏಳು", "ಎಂಟು", "ಒಂಬತ್ತು"],
+    "ml": ["പൂജ്യം", "ഒന്ന്", "രണ്ട്", "മൂന്ന്", "നാല്", "അഞ്ച്", "ആറ്", "ഏഴ്", "എട്ട്", "ഒൻപത്"],
+    "mr": ["शून्य", "एक", "दोन", "तीन", "चार", "पाच", "सहा", "सात", "आठ", "नऊ"],
+    "bn": ["শূন্য", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়"],
 }
 
 
@@ -99,7 +103,7 @@ class WisprFlowSTT:
 
         from .audio import SR, to_wav_bytes
 
-        langs = [language] if language in WISPR_DIGITS else ["en", "hi", "ta", "te"]
+        langs = [language] if language in WISPR_DIGITS else ["en", "hi", "ta", "te", "kn", "ml", "mr", "bn"]
         body = {
             "audio": base64.b64encode(to_wav_bytes(x, SR)).decode(),
             "language": langs,
@@ -260,7 +264,46 @@ _add(7, "ఏడు", "edu", "yedu")
 _add(8, "ఎనిమిది", "enimidi")
 _add(9, "తొమ్మిది", "tommidi")
 
-_NATIVE_DIGITS = str.maketrans("०१२३४५६७८९௦௧௨௩௪௫௬௭௮௯౦౧౨౩౪౫౬౭౮౯", "0123456789" * 3)
+# Kannada
+_add(0, "ಸೊನ್ನೆ", "sonne")
+_add(1, "ಒಂದು", "ondu")
+_add(2, "ಎರಡು", "eradu")
+_add(3, "ಮೂರು", "mooru")
+_add(4, "ನಾಲ್ಕು", "naalku", "nalku")
+_add(5, "ಐದು", "aidu")
+_add(6, "ಆರು")
+_add(7, "ಏಳು", "elu", "yelu")
+_add(8, "ಎಂಟು", "entu")
+_add(9, "ಒಂಬತ್ತು", "ombattu")
+# Malayalam
+_add(0, "പൂജ്യം", "poojyam")
+_add(1, "ഒന്ന്", "onnu")
+_add(2, "രണ്ട്", "randu")
+_add(3, "മൂന്ന്", "moonnu")
+_add(4, "നാല്", "naalu")
+_add(5, "അഞ്ച്", "anchu")
+_add(6, "ആറ്")
+_add(7, "ഏഴ്")
+_add(8, "എട്ട്")
+_add(9, "ഒൻപത്", "ഒമ്പത്", "onpathu", "ombathu")
+# Marathi (Devanagari words that differ from Hindi)
+_add(2, "दोन", "don")
+_add(5, "पाच", "paach")
+_add(6, "सहा", "saha")
+_add(9, "नऊ")
+# Bengali
+_add(0, "শূন্য", "shunno")
+_add(1, "এক")
+_add(2, "দুই", "dui")
+_add(3, "তিন")
+_add(4, "চার")
+_add(5, "পাঁচ", "পাচ")
+_add(6, "ছয়", "ছয়", "chhoy", "choy")
+_add(7, "সাত")
+_add(8, "আট", "aat")
+_add(9, "নয়", "নয়", "noy")
+
+_NATIVE_DIGITS = str.maketrans("०१२३४५६७८९௦௧௨௩௪௫௬௭௮௯౦౧౨౩౪౫౬౭౮౯೦೧೨೩೪೫೬೭೮೯൦൧൨൩൪൫൬൭൮൯০১২৩৪৫৬৭৮৯", "0123456789" * 6)
 
 
 def extract_digits(text: str | None) -> str:
