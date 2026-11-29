@@ -1,0 +1,31 @@
+# Development: auto-deploys every commit on main (CI writes the image tag into values-dev.yaml).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pzh-dev
+  namespace: argocd
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+  annotations:
+    notifications.argoproj.io/subscribe.on-sync-failed.slack: pzh-deploys
+    notifications.argoproj.io/subscribe.on-health-degraded.slack: pzh-deploys
+spec:
+  project: pension-zinda-hai
+  source:
+    repoURL: https://github.com/BinaryBeast1209/Pension-Zinda-Hai.git
+    targetRevision: main
+    path: deploy/helm/pension-zinda-hai
+    helm:
+      releaseName: pzh
+      valueFiles: [values.yaml, values-dev.yaml]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: pzh-dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]
+    retry:
+      limit: 5
+      backoff: { duration: 10s, factor: 2, maxDuration: 3m }
+  revisionHistoryLimit: 10

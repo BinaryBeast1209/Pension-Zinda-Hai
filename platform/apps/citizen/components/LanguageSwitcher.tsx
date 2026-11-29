@@ -45,7 +45,7 @@ export function LanguageSwitcher({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={t("lang.label")}
-        className="flex min-h-[52px] items-center gap-2 rounded-2xl border-2 border-marigold-200 bg-white/90 px-4 text-base font-semibold text-ink shadow-soft transition hover:border-marigold-400"
+        className="flex min-h-[48px] items-center gap-2 rounded-lg border border-line bg-white px-3.5 text-base font-semibold text-ink transition hover:border-navy-300"
       >
         <Languages className="h-5 w-5 text-marigold-600" aria-hidden />
         <span>{current.native}</span>

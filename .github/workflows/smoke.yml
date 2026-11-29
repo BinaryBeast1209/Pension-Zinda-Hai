@@ -1,0 +1,71 @@
+# Smoke tests (architecture/08 → Post-Deployment → Smoke Tests).
+# Two modes:
+#   - compose (default): starts the whole stack with `docker compose up` and NO .env file — proves the
+#     app boots without any secret keys — then runs platform/scripts/smoke.sh against it.
+#   - url: runs the same checks against an already deployed environment (e.g. after an ArgoCD sync).
+name: Smoke
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        type: string
+        default: compose
+      api_url:
+        type: string
+        default: ""
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "compose = boot stack in CI; url = test a deployed environment"
+        type: choice
+        options: [compose, url]
+        default: compose
+      api_url:
+        description: "Deployed API base URL (when target=url)"
+        type: string
+        default: ""
+  pull_request:
+    branches: [main]
+    paths:
+      - "docker-compose.yml"
+      - "platform/docker-compose.yml"
+      - "platform/**/Dockerfile"
+      - "platform/scripts/smoke.sh"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Boot stack without .env (no secrets)
+        if: inputs.target != 'url'
+        run: |
+          test ! -f platform/.env || { echo "platform/.env must not be committed"; exit 1; }
+          docker compose up -d --build
+          docker compose ps
+
+      - name: Smoke tests (local stack)
+        if: inputs.target != 'url'
+        run: platform/scripts/smoke.sh
+
+      - name: Smoke tests (deployed environment)
+        if: inputs.target == 'url'
+        env:
+          API_URL: ${{ inputs.api_url }}
+        run: |
+          test -n "$API_URL" || { echo "api_url is required when target=url"; exit 1; }
+          RETRIES=10 CITIZEN_URL="${CITIZEN_URL:-$API_URL}" GOV_URL="${GOV_URL:-$API_URL}" PDA_URL="${PDA_URL:-$API_URL}" platform/scripts/smoke.sh
+
+      - name: Logs on failure
+        if: failure() && inputs.target != 'url'
+        run: docker compose logs --tail 200
+
+      - name: Tear down
+        if: always() && inputs.target != 'url'
+        run: docker compose down -v

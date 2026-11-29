@@ -1,0 +1,36 @@
+# ArgoCD AppProject (diagram 08: CD pipeline). Restricts what the pension apps may deploy and where.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: pension-zinda-hai
+  namespace: argocd
+spec:
+  description: "Pension Zinda Hai - voice life certificates"
+  sourceRepos:
+    - https://github.com/BinaryBeast1209/Pension-Zinda-Hai.git
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: pzh-dev }
+    - { server: https://kubernetes.default.svc, namespace: pzh-staging }
+    - { server: https://kubernetes.default.svc, namespace: pzh-prod }
+    - { name: pzh-prod-dr, namespace: pzh-prod }      # Hyderabad warm-standby cluster (registered in ArgoCD)
+  clusterResourceWhitelist:
+    - { group: "", kind: Namespace }
+  namespaceResourceWhitelist:
+    - { group: "*", kind: "*" }
+  orphanedResources:
+    warn: true
+  roles:
+    - name: release-approver
+      description: May sync production (manual approval gate)
+      policies:
+        - p, proj:pension-zinda-hai:release-approver, applications, sync, pension-zinda-hai/pzh-prod*, allow
+        - p, proj:pension-zinda-hai:release-approver, applications, get, pension-zinda-hai/*, allow
+      groups:
+        - pzh-release-approvers
+  syncWindows:
+    # No production changes during the pensioner calling window (IST 09:00-18:00 = UTC 03:30-12:30), Mon-Sat.
+    - kind: deny
+      schedule: "30 3 * * 1-6"
+      duration: 9h
+      applications: ["pzh-prod*"]
+      manualSync: true          # emergency fixes can still be synced by an approver

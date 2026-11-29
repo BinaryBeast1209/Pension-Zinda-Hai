@@ -7,5 +7,7 @@
 #
 # The full stack is defined in platform/docker-compose.yml. If your Docker Compose
 # is older than v2.20 (no `include` support), run: cd platform && docker compose up --build
+name: pension-zinda-hai   # same project name as platform/docker-compose.yml, so both entry points manage one stack
+
 include:
   - platform/docker-compose.yml

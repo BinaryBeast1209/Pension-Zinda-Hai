@@ -1,0 +1,16 @@
+# Production operations extras (architecture diagrams 01 & 07). Installed in the Docker image by default
+# (WITH_OPS=1); the app runs without them and only uses them when the matching env var is set.
+
+# Error tracking: SENTRY_DSN
+sentry-sdk[fastapi]==2.19.2
+
+# Distributed tracing: OTEL_EXPORTER_OTLP_ENDPOINT (Jaeger locally, any OTLP collector in Kubernetes)
+opentelemetry-api==1.29.0
+opentelemetry-sdk==1.29.0
+opentelemetry-exporter-otlp-proto-http==1.29.0
+opentelemetry-instrumentation-fastapi==0.50b0
+opentelemetry-instrumentation-sqlalchemy==0.50b0
+opentelemetry-instrumentation-httpx==0.50b0
+
+# Event streaming: EVENT_BUS=kafka + KAFKA_BOOTSTRAP_SERVERS (Amazon MSK in production)
+confluent-kafka==2.6.1

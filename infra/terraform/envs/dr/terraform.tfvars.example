@@ -1,0 +1,6 @@
+environment       = "dr"
+region            = "ap-south-2"
+media_bucket_name = "pzh-dr-media-aps2-CHANGE_ME"
+primary_db_arn    = "arn:aws:rds:ap-south-1:ACCOUNT_ID:db:pzh-prod-pg"
+# zone_id         = "Z0123456789EXAMPLE"
+enable_kafka      = false

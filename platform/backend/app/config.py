@@ -35,13 +35,28 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 class Settings:
     env: str = field(default_factory=lambda: os.getenv("APP_ENV", "dev"))
     app_name: str = "Pension Zinda Hai"
-    issuer_name: str = field(default_factory=lambda: os.getenv("ISSUER_NAME", "Directorate of Pensions, Government of Tamil Nadu (Pilot)"))
+    issuer_name: str = field(default_factory=lambda: os.getenv("ISSUER_NAME", "Pension Zinda Hai Pilot Issuing Authority (Demonstration)"))
     state_code: str = field(default_factory=lambda: os.getenv("STATE_CODE", "TN"))
 
     database_url: str = field(default_factory=lambda: os.getenv("DATABASE_URL", f"sqlite:///{BASE_DIR / 'data' / 'pzh.db'}"))
     db_auto_create: bool = field(default_factory=lambda: _bool("DB_AUTO_CREATE", True))
     seed_demo: bool = field(default_factory=lambda: _bool("SEED_DEMO", True))
     redis_url: str | None = field(default_factory=lambda: os.getenv("REDIS_URL"))
+    # Read replica (diagram 04): heavy read-only queries go here when set; falls back to DATABASE_URL.
+    database_read_url: str | None = field(default_factory=lambda: os.getenv("DATABASE_READ_URL") or None)
+    # Event bus (diagram 01): "memory" (single process), "redis" (pub/sub + stream), "kafka" (+ topic). "auto" = redis if REDIS_URL.
+    event_bus: str = field(default_factory=lambda: (os.getenv("EVENT_BUS") or "auto").lower())
+    kafka_bootstrap_servers: str | None = field(default_factory=lambda: os.getenv("KAFKA_BOOTSTRAP_SERVERS") or None)
+    event_topic: str = field(default_factory=lambda: os.getenv("EVENT_TOPIC") or "pzh.events")
+    # Observability (diagram 07): all optional, nothing changes when unset.
+    log_format: str = field(default_factory=lambda: (os.getenv("LOG_FORMAT") or "text").lower())
+    log_level: str = field(default_factory=lambda: (os.getenv("LOG_LEVEL") or "INFO").upper())
+    sentry_dsn: str | None = field(default_factory=lambda: _secret("SENTRY_DSN"))
+    sentry_environment: str = field(default_factory=lambda: os.getenv("SENTRY_ENVIRONMENT", os.getenv("APP_ENV", "dev")))
+    sentry_traces_sample_rate: float = field(default_factory=lambda: float(os.getenv("SENTRY_TRACES_SAMPLE_RATE") or "0.1"))
+    otel_endpoint: str | None = field(default_factory=lambda: os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT") or None)
+    otel_service_name: str = field(default_factory=lambda: os.getenv("OTEL_SERVICE_NAME") or "pension-zinda-hai-api")
+    release: str = field(default_factory=lambda: os.getenv("RELEASE", os.getenv("GIT_SHA", "dev")))
 
     # Security
     jwt_secret: str = field(default_factory=lambda: os.getenv("JWT_SECRET", "dev-only-change-me-0123456789abcdef"))

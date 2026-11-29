@@ -18,6 +18,7 @@ from ..adapters.providers import get_death_registry, passive_score
 from ..config import get_settings
 from ..events import bus
 from ..models import CallJob, PassiveSignal, Pensioner, VerificationSession
+from ..observability import active_calls
 from ..services import cases, certificates, voice_service
 from ..services.cycle import cycle_for, now_utc
 from ..voice.antispoof import get_antispoof
@@ -48,6 +49,10 @@ def _spoken(d: str) -> str:
 
 
 def _step(session: VerificationSession, pensioner: Pensioner, key: str, outcome: dict | None = None) -> dict:
+    if key == "done":
+        active_calls.end(session.id)
+    else:
+        active_calls.touch(session.id)
     return {**_step_inner(session, pensioner, key, outcome), "last_heard": (session.scores or {}).get("last_heard")}
 
 

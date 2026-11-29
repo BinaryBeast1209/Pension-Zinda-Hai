@@ -1,0 +1,44 @@
+{{- if and .Values.dialer.enabled .Values.keda.enabled }}
+{{- $fullname := include "pzh.fullname" . -}}
+# Dialer autoscaling on work backlog (diagram 09: Kafka lag > 1000), with a Prometheus fallback on the
+# database call-job queue. The Kafka trigger renders only once config.KAFKA_BOOTSTRAP_SERVERS is set. KEDA owns the HPA for the dialer, so no separate HPA is rendered.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ $fullname }}-dialer
+  labels:
+    {{- include "pzh.labels" (dict "root" . "component" "dialer") | nindent 4 }}
+spec:
+  scaleTargetRef:
+    name: {{ $fullname }}-dialer
+  minReplicaCount: {{ .Values.keda.minReplicas }}
+  maxReplicaCount: {{ .Values.keda.maxReplicas }}
+  pollingInterval: {{ .Values.keda.pollingInterval }}
+  cooldownPeriod: {{ .Values.keda.cooldownPeriod }}
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 300
+  triggers:
+    {{- if and .Values.keda.kafka.enabled .Values.config.KAFKA_BOOTSTRAP_SERVERS }}
+    - type: kafka
+      metadata:
+        bootstrapServers: {{ .Values.config.KAFKA_BOOTSTRAP_SERVERS | quote }}
+        consumerGroup: {{ .Values.keda.kafka.consumerGroup | quote }}
+        topic: {{ .Values.keda.kafka.topic | quote }}
+        lagThreshold: {{ .Values.keda.kafka.lagThreshold | quote }}
+        offsetResetPolicy: latest
+      {{- with .Values.keda.kafka.authenticationRef }}
+      authenticationRef:
+        name: {{ . }}
+      {{- end }}
+    {{- end }}
+    {{- if .Values.keda.prometheus.enabled }}
+    - type: prometheus
+      metadata:
+        serverAddress: {{ .Values.keda.prometheus.serverAddress | quote }}
+        query: {{ .Values.keda.prometheus.query | quote }}
+        threshold: {{ .Values.keda.prometheus.threshold | quote }}
+    {{- end }}
+{{- end }}

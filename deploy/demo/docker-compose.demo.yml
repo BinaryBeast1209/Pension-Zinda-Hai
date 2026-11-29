@@ -1,0 +1,49 @@
+# Public demo overlay — used together with platform/docker-compose.yml:
+#   cd platform && docker compose -f docker-compose.yml -f ../deploy/demo/docker-compose.demo.yml \
+#       --env-file ../deploy/demo/demo.env up -d --build
+# demo.env holds one line: DOMAIN=<ip-with-dashes>.sslip.io (written by setup.sh).
+x-urls: &urls
+  CORS_ORIGINS: "https://${DOMAIN},https://gov.${DOMAIN},https://bank.${DOMAIN}"
+  CITIZEN_PORTAL_URL: "https://${DOMAIN}"
+  API_PUBLIC_URL: "https://api.${DOMAIN}"
+x-web-args: &webargs
+  NEXT_PUBLIC_API_URL: "https://api.${DOMAIN}"
+  NEXT_PUBLIC_CITIZEN_URL: "https://${DOMAIN}"
+  NEXT_PUBLIC_GOV_URL: "https://gov.${DOMAIN}"
+  NEXT_PUBLIC_BANK_URL: "https://bank.${DOMAIN}"
+
+services:
+  api:
+    environment: *urls
+    restart: unless-stopped
+  dialer:
+    environment: *urls
+    restart: unless-stopped
+  postgres:
+    restart: unless-stopped
+  redis:
+    restart: unless-stopped
+  citizen:
+    build: { args: *webargs }
+    restart: unless-stopped
+  gov:
+    build: { args: *webargs }
+    restart: unless-stopped
+  pda:
+    build: { args: *webargs }
+    restart: unless-stopped
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ../deploy/demo/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on: [citizen, gov, pda, api]
+
+volumes:
+  caddydata:
+  caddyconfig:

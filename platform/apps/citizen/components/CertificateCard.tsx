@@ -25,7 +25,7 @@ export function CertificateCard({ cert, compact }: { cert: Certificate; compact?
       {/* guilloche-style decoration */}
       <svg className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 opacity-[0.12]" viewBox="0 0 200 200" aria-hidden>
         {Array.from({ length: 12 }, (_, i) => (
-          <circle key={i} cx="100" cy="100" r={20 + i * 7} fill="none" stroke="#EA580C" strokeWidth="1" />
+          <circle key={i} cx="100" cy="100" r={20 + i * 7} fill="none" stroke="#1B4F8C" strokeWidth="1" />
         ))}
       </svg>
 

@@ -1,0 +1,76 @@
+{{- if .Values.dialer.enabled }}
+{{- $fullname := include "pzh.fullname" . -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullname }}-dialer
+  labels:
+    {{- include "pzh.labels" (dict "root" . "component" "dialer") | nindent 4 }}
+spec:
+  {{- if not .Values.keda.enabled }}
+  replicas: {{ .Values.dialer.replicas }}
+  {{- end }}
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      {{- include "pzh.selectorLabels" (dict "root" . "component" "dialer") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "pzh.labels" (dict "root" . "component" "dialer") | nindent 8 }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- include "pzh.podAnnotations" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "pzh.serviceAccountName" . }}
+      automountServiceAccountToken: true
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- include "pzh.topologySpread" (dict "root" . "component" "dialer") | nindent 6 }}
+      terminationGracePeriodSeconds: 60   # finish the call job in hand; SKIP LOCKED releases the rest
+      containers:
+        - name: dialer
+          image: {{ include "pzh.image" (dict "root" . "name" "pzh-api") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["python", "-m", "app.worker"]
+          {{- include "pzh.appEnvFrom" . | nindent 10 }}
+          env:
+            - name: OTEL_SERVICE_NAME
+              value: pzh-dialer
+            - name: POD_NAME
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+            {{- if .Values.dialer.metrics.enabled }}
+            - name: METRICS_PORT
+              value: {{ .Values.dialer.metrics.port | quote }}
+            {{- end }}
+          {{- if .Values.dialer.metrics.enabled }}
+          ports:
+            - name: metrics
+              containerPort: {{ .Values.dialer.metrics.port }}
+          livenessProbe:
+            httpGet: { path: /metrics, port: metrics }
+            periodSeconds: 30
+            failureThreshold: 4
+          {{- end }}
+          resources:
+            {{- toYaml .Values.dialer.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: data, mountPath: /app/data }
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: data
+          emptyDir: { sizeLimit: 1Gi }
+{{- end }}

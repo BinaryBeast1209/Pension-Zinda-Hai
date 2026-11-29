@@ -1,0 +1,28 @@
+# Ship container logs to the ELK pipeline (architecture/07 → Logs Pipeline).
+# Start the logging stack first, then apply this override:
+#   docker compose --profile logging up -d elasticsearch kibana fluent-bit
+#   docker compose -f docker-compose.yml -f docker-compose.logging.yml up -d
+# Logs then appear in Kibana (http://localhost:5601) under the index pattern "pzh-logs-*".
+# fluentd-async=true means the app still starts even if Fluent Bit is not running.
+x-fluent: &fluent
+  driver: fluentd
+  options:
+    fluentd-address: localhost:24224
+    fluentd-async: "true"
+    tag: "pzh.{{.Name}}"
+
+services:
+  api:
+    environment:
+      LOG_FORMAT: json
+    logging: *fluent
+  dialer:
+    environment:
+      LOG_FORMAT: json
+    logging: *fluent
+  citizen:
+    logging: *fluent
+  gov:
+    logging: *fluent
+  pda:
+    logging: *fluent

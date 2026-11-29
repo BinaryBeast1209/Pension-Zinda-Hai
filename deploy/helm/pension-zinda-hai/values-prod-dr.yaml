@@ -1,0 +1,21 @@
+# Disaster-recovery overlay for the Hyderabad (ap-south-2) warm-standby cluster (diagram 06).
+# Apply on top of values-prod.yaml. Route53 failover points here when Mumbai health checks fail.
+image:
+  registry: 000000000000.dkr.ecr.ap-south-2.amazonaws.com   # ECR cross-region replication target
+config:
+  AWS_REGION: ap-south-2
+  S3_BUCKET: pzh-media-prod-dr
+externalSecrets:
+  appRemoteKey: pzh/prod-dr/app
+  dbRemoteKey: pzh/prod-dr/db        # points at the cross-region read replica (promoted on failover)
+api:
+  hpa: { minReplicas: 2, maxReplicas: 200 }   # warm standby: small floor, same ceiling
+keda:
+  minReplicas: 0                      # no outbound calling from standby until failover is declared
+portals:
+  citizen: { hpa: { minReplicas: 2 } }
+  gov: { hpa: { minReplicas: 1 } }
+  pda: { hpa: { minReplicas: 1 } }
+pgbouncer:
+  replicas: 2
+  pdb: { minAvailable: 1 }

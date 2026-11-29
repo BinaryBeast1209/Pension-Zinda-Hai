@@ -22,3 +22,6 @@ Thumbs.db
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Local scratch output from AI sessions
+Claude outputs/

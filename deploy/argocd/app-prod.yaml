@@ -1,0 +1,50 @@
+# Production (Mumbai, active). NO automated sync: a release approver presses Sync after staging smoke tests
+# pass (diagram 08: "Approval required"). Rollback = sync the previous revision from the ArgoCD history.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pzh-prod
+  namespace: argocd
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+  annotations:
+    notifications.argoproj.io/subscribe.on-sync-succeeded.slack: pzh-releases
+    notifications.argoproj.io/subscribe.on-sync-failed.pagerduty: pzh-platform
+    notifications.argoproj.io/subscribe.on-health-degraded.pagerduty: pzh-platform
+spec:
+  project: pension-zinda-hai
+  source:
+    repoURL: https://github.com/BinaryBeast1209/Pension-Zinda-Hai.git
+    targetRevision: production       # git tag moved by the release workflow to vX.Y.Z
+    path: deploy/helm/pension-zinda-hai
+    helm:
+      releaseName: pzh
+      valueFiles: [values.yaml, values-prod.yaml]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: pzh-prod
+  syncPolicy:
+    syncOptions: [CreateNamespace=true, ServerSideApply=true, PruneLast=true]
+  revisionHistoryLimit: 20
+---
+# Production DR (Hyderabad, warm standby). Same release, DR overlay; also manual.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pzh-prod-dr
+  namespace: argocd
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+spec:
+  project: pension-zinda-hai
+  source:
+    repoURL: https://github.com/BinaryBeast1209/Pension-Zinda-Hai.git
+    targetRevision: production
+    path: deploy/helm/pension-zinda-hai
+    helm:
+      releaseName: pzh
+      valueFiles: [values.yaml, values-prod.yaml, values-prod-dr.yaml]
+  destination:
+    name: pzh-prod-dr
+    namespace: pzh-prod
+  syncPolicy:
+    syncOptions: [CreateNamespace=true, ServerSideApply=true, PruneLast=true]
+  revisionHistoryLimit: 20

@@ -75,7 +75,7 @@ const statusStyle: Record<
   attention: {
     icon: RotateCcw,
     ring: "ring-marigold-500/25",
-    bg: "from-marigold-50 via-white to-orange-100/60",
+    bg: "from-marigold-50 via-white to-navy-100/60",
     iconBg: "bg-marigold-600",
     text: "text-marigold-800",
   },

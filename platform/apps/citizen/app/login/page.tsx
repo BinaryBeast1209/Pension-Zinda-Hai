@@ -82,6 +82,30 @@ function LoginInner() {
     }
   };
 
+  // One-click demo sign-in from the public demo launcher: /login?demo=1
+  useEffect(() => {
+    if (!ready || token || params.get("demo") !== "1") return;
+    const n = DEMO_PHONE;
+    setPhone(n.slice(3));
+    setBusy(true);
+    api.auth
+      .pensionerOtp(n)
+      .then(async (r) => {
+        setE164(n);
+        if (!r.dev_code) {
+          setStep("code");
+          return;
+        }
+        const v = await api.auth.pensionerVerify(n, r.dev_code);
+        signIn(v.access_token, v.user);
+        if (v.user.language) setLang(v.user.language);
+        router.replace(safeNext);
+      })
+      .catch((err) => setError(errorMessage(err)))
+      .finally(() => setBusy(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+
   const setDigit = (i: number, v: string) => {
     const all = v.replace(/\D/g, "");
     if (all.length >= 6) {

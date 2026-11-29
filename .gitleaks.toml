@@ -1,0 +1,13 @@
+# Secret scanning (CI "security" job). Default rules, minus files that only ever hold placeholders or test fakes.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholders, test fixtures and docs"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''^platform/backend/tests/''',
+  '''^\.claude/''',
+  '''^infra/terraform/.*\.tfvars\.example$''',
+  '''(^|/)package-lock\.json$''',
+]

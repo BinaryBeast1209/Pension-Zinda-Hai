@@ -1,7 +1,7 @@
 # Build status: what is done and what isn't
 
 Keep this file current. When you finish, mock or drop something, update its row and the date below.
-Last updated: 2026-11-28.
+Last updated: 2026-11-28 (production architecture pass).
 
 Legend:
 - ✅ **Done**: built, and covered by tests or verified in the running app.
@@ -70,8 +70,13 @@ Legend:
 | DPDP data erase / export | ❌ | |
 | Postgres + Alembic, Redis, Docker Compose | ✅ | SQLite when run without Docker |
 | CI (pytest + typecheck + build) | ✅ | `.github/workflows/ci.yml` |
-| Helm / Terraform / multi-region DR / autoscaling | ❌ | Diagrams only (`architecture/06–09`) |
-| Observability stack (Grafana, tracing, alerts) | ❌ | Only the metrics endpoint exists |
+| Helm chart, ArgoCD, HPA/KEDA autoscaling | 🟡 | `deploy/`: written, never rendered with `helm template` or applied to a cluster |
+| Terraform: VPC, EKS, RDS, Redis, S3, WAF, CloudFront, MSK, multi-region DR | 🟡 | `infra/terraform/`: written, never run through `terraform validate` or applied |
+| Redis-shared rate limits + cross-pod event fan-out, Kafka option, read replica, PgBouncer mode | 🟡 | `app/redis_client.py`, `app/events.py`, `app/db.py`; memory path tested in CI, Redis path runs in docker compose, Kafka untested |
+| Observability: request IDs, JSON logs, latency histogram, scaling gauges | ✅ | `app/observability.py`, `/metrics`; `tests/test_observability.py` |
+| Sentry, OpenTelemetry → Jaeger | 🟡 | Switch on with `SENTRY_DSN` / `OTEL_EXPORTER_OTLP_ENDPOINT`; never run against a real backend |
+| Local Prometheus/Grafana/AlertManager/Jaeger/ELK | 🟡 | `docker compose --profile monitoring|logging`; configs written, not yet started |
+| CI: lint, gitleaks, bandit, audits, image builds, Trivy, SonarQube; CD: ECR/GHCR, Helm OCI, GitOps | 🟡 | `.github/workflows/`; first run may need small fixes |
 
 ## Portals
 

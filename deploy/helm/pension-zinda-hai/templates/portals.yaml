@@ -1,0 +1,102 @@
+{{- $root := . -}}
+{{- $fullname := include "pzh.fullname" . -}}
+{{- range $name, $p := .Values.portals }}
+{{- if $p.enabled }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullname }}-{{ $name }}
+  labels:
+    {{- include "pzh.labels" (dict "root" $root "component" $name) | nindent 4 }}
+spec:
+  {{- if not $p.hpa.enabled }}
+  replicas: {{ $p.replicas }}
+  {{- end }}
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      {{- include "pzh.selectorLabels" (dict "root" $root "component" $name) | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "pzh.labels" (dict "root" $root "component" $name) | nindent 8 }}
+      {{- if $root.Values.mtls.linkerd }}
+      annotations:
+        {{- include "pzh.podAnnotations" $root | nindent 8 }}
+      {{- end }}
+    spec:
+      automountServiceAccountToken: false
+      {{- with $root.Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml $root.Values.podSecurityContext | nindent 8 }}
+      {{- include "pzh.topologySpread" (dict "root" $root "component" $name) | nindent 6 }}
+      containers:
+        - name: {{ $name }}
+          image: {{ include "pzh.image" (dict "root" $root "name" (printf "pzh-%s" $name)) }}
+          imagePullPolicy: {{ $root.Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ $p.port }}
+              protocol: TCP
+          env:
+            - name: PORT
+              value: {{ $p.port | quote }}
+            - name: HOSTNAME
+              value: "0.0.0.0"
+            - name: NODE_ENV
+              value: production
+            - name: NEXT_TELEMETRY_DISABLED
+              value: "1"
+          livenessProbe:
+            httpGet: { path: /, port: http }
+            periodSeconds: 20
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet: { path: /, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 3
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sh", "-c", "sleep 10"]
+          resources:
+            {{- toYaml $p.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml $root.Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: next-cache, mountPath: /app/apps/{{ $name }}/.next/cache }
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: next-cache
+          emptyDir: { sizeLimit: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $fullname }}-{{ $name }}
+  labels:
+    {{- include "pzh.labels" (dict "root" $root "component" $name) | nindent 4 }}
+  annotations:
+    alb.ingress.kubernetes.io/healthcheck-path: /
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "pzh.selectorLabels" (dict "root" $root "component" $name) | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ $p.port }}
+      targetPort: http
+      protocol: TCP
+{{- end }}
+{{- end }}

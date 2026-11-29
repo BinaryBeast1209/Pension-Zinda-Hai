@@ -12,16 +12,16 @@ const variants: Record<Variant, string> = {
   primary:
     "bg-saffron text-white shadow-glow hover:brightness-[1.05] active:brightness-95 disabled:opacity-60 disabled:shadow-none",
   secondary:
-    "bg-white text-ink border-2 border-marigold-200 hover:border-marigold-400 hover:bg-marigold-50 shadow-soft disabled:opacity-60",
+    "bg-white text-navy-800 border-2 border-navy-200 hover:border-navy-400 hover:bg-navy-50 disabled:opacity-60",
   ghost: "bg-transparent text-ink hover:bg-marigold-100/60 disabled:opacity-50",
   dark: "bg-ink text-white hover:bg-ink-soft shadow-soft disabled:opacity-60",
   danger: "bg-red-600 text-white hover:bg-red-700 shadow-soft disabled:opacity-60",
 };
 
 const sizes: Record<Size, string> = {
-  md: "min-h-[52px] px-5 text-base rounded-2xl gap-2",
-  lg: "min-h-[60px] px-7 text-lg rounded-2xl gap-3",
-  xl: "min-h-[72px] px-9 text-xl rounded-3xl gap-3",
+  md: "min-h-[52px] px-5 text-base rounded-lg gap-2",
+  lg: "min-h-[60px] px-7 text-lg rounded-lg gap-3",
+  xl: "min-h-[68px] px-9 text-xl rounded-xl gap-3",
 };
 
 const base =
@@ -87,7 +87,7 @@ export function LinkButton({
 export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("relative rounded-3xl border border-white/80 bg-white/80 shadow-card backdrop-blur-sm", className)}
+      className={cn("relative rounded-2xl border border-line bg-white shadow-card", className)}
       {...rest}
     />
   );

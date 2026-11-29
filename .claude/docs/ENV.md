@@ -44,3 +44,20 @@ Put real values in `platform/.env`, which is git-ignored. Never in `.env.example
 | `WITH_ML` | `0` | Compose build arg: `1` installs ECAPA + whisper |
 | `PUBLIC_API_URL` | `http://localhost:8000` | Compose build arg → `NEXT_PUBLIC_API_URL` for the portals |
 | `NEXT_PUBLIC_CITIZEN_URL` etc. | localhost ports | Cross-portal links (`packages/api-client` `PORTALS`) |
+
+## Production operations (all optional)
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `LOG_FORMAT`, `LOG_LEVEL` | `text` / `INFO` | `json` = one JSON object per line with `request_id` and `trace_id` |
+| `SENTRY_DSN`, `SENTRY_ENVIRONMENT`, `SENTRY_TRACES_SAMPLE_RATE` | unset / `APP_ENV` / `0.1` | Error tracking (no PII sent) |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_SERVICE_NAME` | unset / `pension-zinda-hai-api` | OpenTelemetry traces (OTLP/HTTP), e.g. `http://jaeger:4318` |
+| `RELEASE` / `GIT_SHA` | `dev` | Release tag in logs, Sentry, traces |
+| `EVENT_BUS` | `auto` | `memory` / `redis` / `kafka`; auto = redis when `REDIS_URL` is set |
+| `KAFKA_BOOTSTRAP_SERVERS`, `EVENT_TOPIC` | unset / `pzh.events` | Kafka (MSK) producer |
+| `REDIS_CLUSTER` | unset | `true` for ElastiCache cluster mode |
+| `DATABASE_READ_URL` | unset | Read replica / reader endpoint for dashboards, stats, metrics |
+| `DB_POOLER` | `none` | `pgbouncer` disables server-side prepared statements |
+| `DATABASE_DIRECT_URL` | unset | Used by the Kubernetes migrations job (bypasses PgBouncer) |
+| `METRICS_PORT` | unset | Dialer worker serves `/metrics` on this port |
+| `WITH_OPS` | `1` | Docker build arg: install Sentry/OTel/Kafka clients (`requirements-ops.txt`) |

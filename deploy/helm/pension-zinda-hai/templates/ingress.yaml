@@ -1,0 +1,75 @@
+{{- if .Values.ingress.enabled }}
+{{- $root := . -}}
+{{- $fullname := include "pzh.fullname" . -}}
+# Public entry (diagram 05): CloudFront (TLS 1.3, Shield) -> WAF-protected ALB -> pods in private subnets.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $fullname }}
+  labels:
+    {{- include "pzh.labels" (dict "root" . "component" "ingress") | nindent 4 }}
+  annotations:
+    alb.ingress.kubernetes.io/scheme: {{ .Values.ingress.scheme }}
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/group.name: {{ .Values.ingress.groupName }}
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+    alb.ingress.kubernetes.io/ssl-policy: {{ .Values.ingress.sslPolicy }}
+    alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds={{ .Values.ingress.idleTimeoutSeconds }},routing.http.drop_invalid_header_fields.enabled=true
+    {{- with .Values.ingress.certificateArn }}
+    alb.ingress.kubernetes.io/certificate-arn: {{ . }}
+    {{- end }}
+    {{- with .Values.ingress.wafAclArn }}
+    alb.ingress.kubernetes.io/wafv2-acl-arn: {{ . }}
+    {{- end }}
+    {{- if .Values.ingress.shieldAdvanced }}
+    alb.ingress.kubernetes.io/shield-advanced-protection: "true"
+    {{- end }}
+    {{- with .Values.ingress.inboundCidrs }}
+    alb.ingress.kubernetes.io/inbound-cidrs: {{ . }}
+    {{- end }}
+    {{- with .Values.ingress.extraAnnotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  # Unmatched hosts (incl. the Route53 health check on https://<alb>/healthz) go to the API.
+  defaultBackend:
+    service:
+      name: {{ $fullname }}-api
+      port:
+        name: http
+  tls:
+    - hosts:
+        - {{ .Values.apiHost }}
+        {{- range $name, $p := .Values.portals }}
+        {{- if $p.enabled }}
+        - {{ $p.host }}
+        {{- end }}
+        {{- end }}
+  rules:
+    - host: {{ .Values.apiHost }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $fullname }}-api
+                port:
+                  name: http
+    {{- range $name, $p := .Values.portals }}
+    {{- if $p.enabled }}
+    - host: {{ $p.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $fullname }}-{{ $name }}
+                port:
+                  name: http
+    {{- end }}
+    {{- end }}
+{{- end }}

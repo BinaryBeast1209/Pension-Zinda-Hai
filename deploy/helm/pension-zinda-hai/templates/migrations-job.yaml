@@ -1,0 +1,62 @@
+{{- if .Values.migrations.enabled }}
+{{- $fullname := include "pzh.fullname" . -}}
+# Alembic schema migrations before every install/upgrade (ArgoCD runs Helm hooks as PreSync hooks).
+# Uses the ExternalSecret (hook weight -10) and renders config inline because the ConfigMap is not a hook.
+# Connects directly to the primary (not PgBouncer) because DDL needs a session.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $fullname }}-migrate
+  labels:
+    {{- include "pzh.labels" (dict "root" . "component" "migrations") | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: {{ .Values.migrations.backoffLimit }}
+  activeDeadlineSeconds: {{ .Values.migrations.activeDeadlineSeconds }}
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        {{- include "pzh.selectorLabels" (dict "root" . "component" "migrations") | nindent 8 }}
+      annotations:
+        linkerd.io/inject: disabled   # a sidecar would keep the Job from completing
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ include "pzh.serviceAccountName" . }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: migrate
+          image: {{ include "pzh.image" (dict "root" . "name" "pzh-api") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["sh", "-c", "export DATABASE_URL=\"${DATABASE_DIRECT_URL:-$DATABASE_URL}\" && alembic upgrade head"]
+          envFrom:
+            - secretRef:
+                name: {{ include "pzh.secretName" . }}
+          env:
+            {{- range $k, $v := .Values.config }}
+            {{- if ne $k "DB_POOLER" }}
+            - name: {{ $k }}
+              value: {{ $v | toString | quote }}
+            {{- end }}
+            {{- end }}
+            - name: DB_POOLER
+              value: none           # direct session to the primary for DDL
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: {}
+{{- end }}

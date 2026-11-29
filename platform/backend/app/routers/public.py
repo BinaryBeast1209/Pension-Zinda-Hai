@@ -5,7 +5,7 @@ from fastapi.responses import Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..db import get_db
+from ..db import get_db, get_read_db
 from ..models import Certificate, Pensioner, VerificationSession
 from ..security import verify_media_sig
 from ..services import certificates
@@ -16,7 +16,7 @@ media_router = APIRouter(tags=["media"])
 
 
 @router.get("/stats")
-def stats(db: Session = Depends(get_db)):
+def stats(db: Session = Depends(get_read_db)):
     served = db.execute(select(func.count()).select_from(Pensioner).where(Pensioner.enrolled_at.is_not(None))).scalar_one()
     issued = db.execute(select(func.count()).select_from(Certificate)).scalar_one()
     done = db.execute(select(VerificationSession.started_at, VerificationSession.completed_at)

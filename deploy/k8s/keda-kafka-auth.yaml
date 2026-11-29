@@ -1,0 +1,13 @@
+# Optional KEDA TriggerAuthentication for Amazon MSK with SASL/SCRAM. Reference it in
+# values.keda.kafka.authenticationRef: pzh-msk. The Secret is synced by External Secrets (keys: msk_username, msk_password).
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: pzh-msk
+  namespace: pzh-prod
+spec:
+  secretTargetRef:
+    - { parameter: sasl, name: pzh-msk-auth, key: sasl }           # value: scram_sha512
+    - { parameter: username, name: pzh-msk-auth, key: msk_username }
+    - { parameter: password, name: pzh-msk-auth, key: msk_password }
+    - { parameter: tls, name: pzh-msk-auth, key: tls }             # value: enable

@@ -1,0 +1,28 @@
+# Staging: ArgoCD deploys release tags (vX.Y.Z-rc*). Production-like, smaller.
+config:
+  APP_ENV: staging
+  S3_BUCKET: pzh-media-staging
+  SENTRY_ENVIRONMENT: staging
+  API_PUBLIC_URL: https://api.staging.pension.example.gov.in
+  CITIZEN_PORTAL_URL: https://staging.pension.example.gov.in
+  CORS_ORIGINS: https://staging.pension.example.gov.in,https://gov.staging.pension.example.gov.in,https://bank.staging.pension.example.gov.in
+externalSecrets:
+  appRemoteKey: pzh/staging/app
+  dbRemoteKey: pzh/staging/db
+api:
+  hpa: { enabled: true, minReplicas: 2, maxReplicas: 10 }
+  pdb: { minAvailable: 1 }
+keda:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 10
+portals:
+  citizen: { host: staging.pension.example.gov.in, hpa: { minReplicas: 2, maxReplicas: 6 } }
+  gov: { host: gov.staging.pension.example.gov.in, hpa: { minReplicas: 1, maxReplicas: 4 }, pdb: { minAvailable: 0 } }
+  pda: { host: bank.staging.pension.example.gov.in, hpa: { minReplicas: 1, maxReplicas: 4 }, pdb: { minAvailable: 0 } }
+apiHost: api.staging.pension.example.gov.in
+pgbouncer:
+  replicas: 2
+  pdb: { minAvailable: 1 }
+mtls:
+  linkerd: true

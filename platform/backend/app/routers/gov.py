@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from .. import audit, serialize
 from ..adapters.providers import recent_signal
-from ..db import get_db
+from ..db import get_db, get_read_db
 from ..deps import client_ip, gov_l2, gov_l3, gov_officer
 from ..models import (AuditLog, Campaign, CallJob, Certificate, Enrollment, EnrollmentSample, Officer, PassiveSignal,
                       Pensioner, ReviewCase, VerificationSession, Voiceprint)
@@ -49,7 +49,7 @@ def _get_pensioner(db: Session, pid: str) -> Pensioner:
 # ----------------------------------------------------------------------------- dashboard
 
 @router.get("/dashboard")
-def dashboard(db: Session = Depends(get_db), _: Officer = Depends(gov_officer)):
+def dashboard(db: Session = Depends(get_read_db), _: Officer = Depends(gov_officer)):
     cycle = cycle_for()
     total = db.execute(select(func.count()).select_from(Pensioner)).scalar_one()
     enrolled = db.execute(select(func.count()).select_from(Pensioner).where(Pensioner.enrolled_at.is_not(None))).scalar_one()

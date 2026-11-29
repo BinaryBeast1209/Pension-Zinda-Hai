@@ -1,0 +1,29 @@
+# Staging: follows release tags. CI moves the 'staging' tag (or bumps targetRevision) when vX.Y.Z-rc* is pushed.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pzh-staging
+  namespace: argocd
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+  annotations:
+    notifications.argoproj.io/subscribe.on-sync-succeeded.slack: pzh-deploys
+    notifications.argoproj.io/subscribe.on-sync-failed.slack: pzh-deploys
+    notifications.argoproj.io/subscribe.on-health-degraded.slack: pzh-deploys
+spec:
+  project: pension-zinda-hai
+  source:
+    repoURL: https://github.com/BinaryBeast1209/Pension-Zinda-Hai.git
+    targetRevision: staging          # git tag moved by the release workflow
+    path: deploy/helm/pension-zinda-hai
+    helm:
+      releaseName: pzh
+      valueFiles: [values.yaml, values-staging.yaml]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: pzh-staging
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]
+  revisionHistoryLimit: 10

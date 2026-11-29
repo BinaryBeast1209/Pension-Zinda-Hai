@@ -1,0 +1,21 @@
+# Copy to terraform.tfvars and fill in. Never commit real values.
+environment       = "prod"
+region            = "ap-south-1"
+media_bucket_name = "pzh-prod-media-aps1-CHANGE_ME"
+domain_name       = "pzh.example.gov.in"
+# zone_id         = "Z0123456789EXAMPLE"          # from envs/global output
+# eks_public_access_cidrs = ["203.0.113.0/24"]   # office / VPN egress
+# alb_controller_policy_path = "../../policies/aws-load-balancer-controller.json"
+
+india_only = false # see variables.tf — DPDP cross-border transfer
+# Second apply, after envs/dr and envs/backup exist:
+# dr_media_bucket_arn       = "arn:aws:s3:::pzh-dr-media-aps2-CHANGE_ME"
+# dr_media_kms_key_arn      = "arn:aws:kms:ap-south-2:ACCOUNT_ID:key/…"
+# dr_backup_vault_arn       = "arn:aws:backup:ap-south-2:ACCOUNT_ID:backup-vault:pzh-dr-vault"
+# archive_bucket_arn        = "arn:aws:s3:::pzh-archive-apse1-CHANGE_ME"
+# archive_kms_key_arn       = "arn:aws:kms:ap-southeast-1:ACCOUNT_ID:key/…"
+# offshore_backup_vault_arn = "arn:aws:backup:ap-southeast-1:ACCOUNT_ID:backup-vault:pzh-archive-vault"
+
+enable_kafka      = false
+enable_documentdb = false
+enable_opensearch = false

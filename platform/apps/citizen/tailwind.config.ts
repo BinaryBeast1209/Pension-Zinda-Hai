@@ -1,48 +1,65 @@
 import type { Config } from "tailwindcss";
 
+/**
+ * Citizen portal design tokens — "Seva" theme.
+ * Institutional navy + white, with the tricolour used only as a thin accent.
+ * The `marigold` scale name is kept for backwards compatibility with existing pages,
+ * but it now carries the navy brand scale (so every page re-themes from one place).
+ */
+const navy = {
+  50: "#EEF3FA",
+  100: "#DDE7F4",
+  200: "#BCCFE8",
+  300: "#8FAFD6",
+  400: "#5583BE",
+  500: "#2563A8",
+  600: "#1B4F8C",
+  700: "#153F72",
+  800: "#0F2F57",
+  900: "#0A2140",
+};
+
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        ivory: { DEFAULT: "#FFFBF5", 100: "#FFF7EC", 200: "#FDEFDC" },
-        ink: { DEFAULT: "#1C1917", soft: "#44403C", mute: "#78716C" },
-        marigold: {
-          50: "#FFF8EB",
-          100: "#FEEFC7",
-          200: "#FDDF8A",
-          300: "#FCC94D",
-          400: "#FBB424",
-          500: "#F59E0B",
-          600: "#EA580C",
-          700: "#C2410C",
-          800: "#9A3412",
-        },
-        leaf: { 50: "#ECFDF5", 100: "#D1FAE5", 500: "#10B981", 600: "#059669", 700: "#047857" },
+        ivory: { DEFAULT: "#F5F7FA", 100: "#EEF2F7", 200: "#E3E9F1" },
+        ink: { DEFAULT: "#0F1B2D", soft: "#3B4A5E", mute: "#66758A" },
+        marigold: navy,
+        navy,
+        accent: { DEFAULT: "#F28C28", 50: "#FFF5EA", 100: "#FFE8CF", 600: "#D9700F", 700: "#B45A0A" },
+        india: { saffron: "#FF9933", white: "#FFFFFF", green: "#138808", chakra: "#000080" },
+        leaf: { 50: "#EDF8F1", 100: "#D3EFDD", 500: "#1E9E57", 600: "#167F45", 700: "#106437" },
         calm: { 50: "#EFF6FF", 100: "#DBEAFE", 500: "#3B82F6", 700: "#1D4ED8" },
+        line: { DEFAULT: "#DCE3EC", strong: "#C3CEDB" },
       },
       fontFamily: {
         sans: [
-          "var(--font-jakarta)",
+          "var(--font-ui)",
           "var(--font-deva)",
           "var(--font-tamil)",
           "var(--font-telugu)",
           "system-ui",
           "sans-serif",
         ],
+        display: ["var(--font-display)", "var(--font-deva)", "var(--font-tamil)", "var(--font-telugu)", "system-ui", "sans-serif"],
       },
       fontSize: {
-        base: ["1.125rem", { lineHeight: "1.7" }],
+        base: ["1.0625rem", { lineHeight: "1.7" }],
       },
-      borderRadius: { "4xl": "2rem", "5xl": "2.5rem" },
+      borderRadius: { "4xl": "1.5rem", "5xl": "2rem" },
       boxShadow: {
-        glow: "0 20px 60px -15px rgba(234, 88, 12, 0.45)",
-        soft: "0 10px 40px -12px rgba(28, 25, 23, 0.15)",
-        card: "0 1px 0 rgba(255,255,255,0.8) inset, 0 20px 50px -20px rgba(120, 53, 15, 0.25)",
+        glow: "0 12px 30px -12px rgba(21, 63, 114, 0.45)",
+        soft: "0 6px 24px -12px rgba(15, 27, 45, 0.18)",
+        card: "0 1px 2px rgba(15, 27, 45, 0.06), 0 12px 32px -18px rgba(15, 27, 45, 0.22)",
+        lift: "0 2px 4px rgba(15, 27, 45, 0.05), 0 24px 48px -24px rgba(15, 27, 45, 0.35)",
       },
       backgroundImage: {
-        saffron: "linear-gradient(135deg, #F59E0B 0%, #EA580C 100%)",
-        "saffron-soft": "linear-gradient(135deg, #FEF3C7 0%, #FFEDD5 100%)",
+        // Primary button / emphasis fill (name kept for compatibility).
+        saffron: "linear-gradient(135deg, #1B4F8C 0%, #153F72 100%)",
+        "saffron-soft": "linear-gradient(135deg, #EEF3FA 0%, #DDE7F4 100%)",
+        tricolour: "linear-gradient(90deg, #FF9933 0 33.33%, #FFFFFF 33.33% 66.66%, #138808 66.66% 100%)",
       },
       keyframes: {
         "ring-pulse": {
@@ -57,11 +74,16 @@ const config: Config = {
           "0%": { backgroundPosition: "-400px 0" },
           "100%": { backgroundPosition: "400px 0" },
         },
+        marquee: {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
       },
       animation: {
         "ring-pulse": "ring-pulse 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite",
         float: "float 6s ease-in-out infinite",
         shimmer: "shimmer 1.6s linear infinite",
+        marquee: "marquee 45s linear infinite",
       },
     },
   },

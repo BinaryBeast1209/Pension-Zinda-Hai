@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import audit, serialize
-from ..db import get_db
+from ..db import get_db, get_read_db
 from ..deps import client_ip, pda_officer
 from ..models import Certificate, DisbursementRun, Officer, PdaHold, Pensioner
 from ..services import certificates
@@ -51,7 +51,7 @@ def _row(p: Pensioner, hold: str | None, cert: Certificate | None) -> dict:
 
 
 @router.get("/dashboard")
-def dashboard(db: Session = Depends(get_db), o: Officer = Depends(pda_officer)):
+def dashboard(db: Session = Depends(get_read_db), o: Officer = Depends(pda_officer)):
     bank = _bank(o)
     rows = [_row(*r) for r in _rows(db, bank)]
     count = lambda s: sum(1 for r in rows if r["life_status"] == s)  # noqa: E731

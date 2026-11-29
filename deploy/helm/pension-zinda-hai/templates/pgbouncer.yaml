@@ -1,0 +1,97 @@
+{{- if .Values.pgbouncer.enabled }}
+{{- $fullname := include "pzh.fullname" . -}}
+# Connection pooling in front of RDS PostgreSQL (diagram 09). Transaction pooling lets hundreds of API pods
+# share a bounded number of server connections. Credentials come from the same External Secret.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullname }}-pgbouncer
+  labels:
+    {{- include "pzh.labels" (dict "root" . "component" "pgbouncer") | nindent 4 }}
+spec:
+  replicas: {{ .Values.pgbouncer.replicas }}
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      {{- include "pzh.selectorLabels" (dict "root" . "component" "pgbouncer") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "pzh.labels" (dict "root" . "component" "pgbouncer") | nindent 8 }}
+      {{- if .Values.mtls.linkerd }}
+      annotations:
+        {{- include "pzh.podAnnotations" . | nindent 8 }}
+      {{- end }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70          # 'postgres' user in the pgbouncer image
+        runAsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      {{- include "pzh.topologySpread" (dict "root" . "component" "pgbouncer") | nindent 6 }}
+      containers:
+        - name: pgbouncer
+          image: {{ .Values.pgbouncer.image }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: pg
+              containerPort: {{ .Values.pgbouncer.port }}
+          env:
+            - name: LISTEN_PORT
+              value: {{ .Values.pgbouncer.port | quote }}
+            - name: DB_HOST
+              valueFrom: { secretKeyRef: { name: {{ include "pzh.secretName" . }}, key: db_host } }
+            - name: DB_USER
+              valueFrom: { secretKeyRef: { name: {{ include "pzh.secretName" . }}, key: db_username } }
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ include "pzh.secretName" . }}, key: db_password } }
+            - name: DB_NAME
+              valueFrom: { secretKeyRef: { name: {{ include "pzh.secretName" . }}, key: db_name } }
+            - name: POOL_MODE
+              value: {{ .Values.pgbouncer.poolMode | quote }}
+            - name: MAX_CLIENT_CONN
+              value: {{ .Values.pgbouncer.maxClientConn | quote }}
+            - name: DEFAULT_POOL_SIZE
+              value: {{ .Values.pgbouncer.defaultPoolSize | quote }}
+            - name: MAX_PREPARED_STATEMENTS
+              value: {{ .Values.pgbouncer.maxPreparedStatements | quote }}
+            - name: AUTH_TYPE
+              value: scram-sha-256
+            - name: SERVER_TLS_SSLMODE
+              value: require       # TLS to RDS (diagram 05: TLS 1.3 in transit)
+            - name: IGNORE_STARTUP_PARAMETERS
+              value: extra_float_digits,options
+          readinessProbe:
+            tcpSocket: { port: pg }
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket: { port: pg }
+            periodSeconds: 20
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sh", "-c", "sleep 15"]   # drain clients before SIGTERM
+          resources:
+            {{- toYaml .Values.pgbouncer.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $fullname }}-pgbouncer
+  labels:
+    {{- include "pzh.labels" (dict "root" . "component" "pgbouncer") | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "pzh.selectorLabels" (dict "root" . "component" "pgbouncer") | nindent 4 }}
+  ports:
+    - name: pg
+      port: {{ .Values.pgbouncer.port }}
+      targetPort: pg
+{{- end }}

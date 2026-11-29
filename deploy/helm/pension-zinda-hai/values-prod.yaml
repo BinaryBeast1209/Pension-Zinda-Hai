@@ -1,0 +1,31 @@
+# Production (Mumbai ap-south-1 active; Hyderabad ap-south-2 warm standby uses the same file
+# with values-prod-dr.yaml on top). ArgoCD prod Application has NO auto-sync: every release is approved by a human.
+config:
+  APP_ENV: prod
+  SENTRY_ENVIRONMENT: prod
+api:
+  resources:
+    requests: { cpu: "1", memory: 1536Mi }
+    limits: { cpu: "2", memory: 3Gi }
+  hpa:
+    enabled: true
+    minReplicas: 10                   # diagram 09: 8 AM peak scales toward 200 pods
+    maxReplicas: 200
+  pdb: { minAvailable: 50% }
+keda:
+  enabled: true
+  minReplicas: 4
+  maxReplicas: 100
+portals:
+  citizen: { hpa: { minReplicas: 4, maxReplicas: 40 }, pdb: { minAvailable: 2 } }
+  gov: { hpa: { minReplicas: 2, maxReplicas: 10 } }
+  pda: { hpa: { minReplicas: 2, maxReplicas: 10 } }
+pgbouncer:
+  replicas: 6                         # diagram 09: PgBouncer 3 → 6
+  pdb: { minAvailable: 3 }
+mtls:
+  linkerd: true
+ingress:
+  shieldAdvanced: true
+topologySpread:
+  whenUnsatisfiable: DoNotSchedule
