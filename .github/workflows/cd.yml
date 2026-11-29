@@ -75,7 +75,7 @@ jobs:
           if [ -n "${{ steps.ecr.outputs.registry }}" ]; then echo "registry=${{ steps.ecr.outputs.registry }}" >> "$GITHUB_OUTPUT";
           else echo "registry=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"; fi
       - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
