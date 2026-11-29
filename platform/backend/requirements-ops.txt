@@ -13,4 +13,4 @@ opentelemetry-instrumentation-sqlalchemy==0.50b0
 opentelemetry-instrumentation-httpx==0.50b0
 
 # Event streaming: EVENT_BUS=kafka + KAFKA_BOOTSTRAP_SERVERS (Amazon MSK in production)
-confluent-kafka==2.6.1
+confluent-kafka==2.16.2
