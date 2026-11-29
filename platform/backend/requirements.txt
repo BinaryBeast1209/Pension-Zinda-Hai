@@ -20,7 +20,7 @@ scipy==1.14.1
 reportlab==4.2.5
 
 # Telephony / HTTP adapters
-httpx==0.28.1
+httpx==0.29.0
 
 # Optional ML engines (install with: pip install -r requirements-ml.txt)
 #   speechbrain + torch  -> ECAPA-TDNN speaker verification
