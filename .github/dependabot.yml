@@ -1,18 +1,21 @@
+# Version-bump PRs are paused (limit 0) during the hackathon; Dependabot still raises security fixes.
 version: 2
 updates:
   - package-ecosystem: pip
     directory: /platform/backend
     schedule: { interval: weekly }
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
   - package-ecosystem: npm
     directory: /platform
     schedule: { interval: weekly }
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     groups:
       next-react: { patterns: ["next", "react", "react-dom", "@types/react*"] }
   - package-ecosystem: docker
     directories: ["/platform/backend", "/platform/apps/citizen", "/platform/apps/gov", "/platform/apps/pda"]
     schedule: { interval: weekly }
+    open-pull-requests-limit: 0
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    open-pull-requests-limit: 0
