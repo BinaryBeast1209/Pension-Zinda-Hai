@@ -24,7 +24,7 @@ def stats(db: Session = Depends(get_read_db)):
     avg = sum((c - s).total_seconds() for s, c in done) / len(done) if done else 0
     districts = db.execute(select(func.count(func.distinct(Pensioner.district)))).scalar_one()
     return {"pensioners_served": served, "certificates_issued": issued, "avg_call_seconds": round(avg),
-            "languages": ["hi", "ta", "te", "en"], "districts": districts}
+            "languages": ["hi", "ta", "te", "en", "kn", "ml", "mr", "bn"], "districts": districts}
 
 
 @router.get("/certificates/{number}/verify")

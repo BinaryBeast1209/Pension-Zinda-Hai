@@ -19,12 +19,12 @@ log = logging.getLogger("pzh.voice_forms")
 
 FIELDS = {
     "full_name": "Pensioner's full name in English letters",
-    "full_name_native": "Name in the native script (Tamil/Hindi/Telugu) if spoken or obvious, else null",
+    "full_name_native": "Name in the native script (Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi or Bengali) if spoken or obvious, else null",
     "dob": "Date of birth as YYYY-MM-DD",
     "gender": "M, F or O",
     "ppo_number": "Pension Payment Order number, e.g. TN/PEN/2009/004213 (spoken 'slash' becomes /)",
     "phone": "10-digit Indian mobile number, digits only",
-    "language": "Preferred language code: hi, ta, te or en",
+    "language": "Preferred language code: hi, ta, te, kn, ml, mr, bn or en",
     "address": "Street address",
     "district": "District name",
     "state": "State name",
@@ -78,7 +78,9 @@ def _gemini(transcript: str, key: str) -> dict | None:  # pragma: no cover - net
     return None
 
 
-_LANG = {"tamil": "ta", "hindi": "hi", "telugu": "te", "english": "en", "தமிழ்": "ta", "हिन्दी": "hi", "हिंदी": "hi", "తెలుగు": "te"}
+_LANG = {"tamil": "ta", "hindi": "hi", "telugu": "te", "english": "en", "தமிழ்": "ta", "हिन्दी": "hi", "हिंदी": "hi", "తెలుగు": "te",
+         "kannada": "kn", "malayalam": "ml", "marathi": "mr", "bengali": "bn", "bangla": "bn",
+         "ಕನ್ನಡ": "kn", "മലയാളം": "ml", "मराठी": "mr", "বাংলা": "bn"}
 _MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july", "august",
                                        "september", "october", "november", "december"], 1)}
 
@@ -135,7 +137,7 @@ def _clean(d: dict) -> dict:
     if "gender" in out:
         g = str(out["gender"]).upper()[:1]
         out["gender"] = g if g in {"M", "F", "O"} else None
-    if "language" in out and out["language"] not in {"hi", "ta", "te", "en"}:
+    if "language" in out and out["language"] not in {"hi", "ta", "te", "en", "kn", "ml", "mr", "bn"}:
         out["language"] = _LANG.get(str(out["language"]).lower())
     if "monthly_amount" in out:
         try:

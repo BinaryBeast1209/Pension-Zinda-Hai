@@ -2,6 +2,7 @@
 # One-shot setup for the public demo on a fresh Ubuntu server (AWS Lightsail, 4 GB).
 #   curl -fsSL https://raw.githubusercontent.com/BinaryBeast1209/Pension-Zinda-Hai/main/deploy/demo/setup.sh | bash
 # Re-run any time to update: it pulls the latest code and rebuilds.
+# RESET_DATA=1 also wipes the database so the demo data is seeded fresh.
 set -euo pipefail
 REPO="${REPO:-https://github.com/BinaryBeast1209/Pension-Zinda-Hai.git}"
 DIR="${DIR:-$HOME/pzh}"
@@ -26,10 +27,16 @@ DOMAIN="${DOMAIN:-$(echo "$IP" | tr . -).sslip.io}"
 echo "DOMAIN=$DOMAIN" > "$DIR/deploy/demo/demo.env"
 touch "$DIR/platform/.env"   # optional keys (Gemini, Twilio, Wispr Flow) go here
 
-echo "==> Build and start (first run takes ~10 minutes)"
 cd "$DIR/platform"
-sudo docker compose -f docker-compose.yml -f ../deploy/demo/docker-compose.demo.yml \
-  --env-file ../deploy/demo/demo.env up -d --build
+COMPOSE=(sudo docker compose -f docker-compose.yml -f ../deploy/demo/docker-compose.demo.yml --env-file ../deploy/demo/demo.env)
+if [ "${RESET_DATA:-0}" = "1" ]; then
+  echo "==> RESET_DATA=1: wiping database, recordings and cache (fresh demo data is seeded on start)"
+  "${COMPOSE[@]}" down --remove-orphans
+  sudo docker volume ls -q | grep -E '_(pgdata|apidata|redisdata)$' | xargs -r sudo docker volume rm
+fi
+
+echo "==> Build and start (first run takes ~10 minutes)"
+"${COMPOSE[@]}" up -d --build
 
 cat <<MSG
 

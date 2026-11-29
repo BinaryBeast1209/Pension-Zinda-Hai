@@ -21,7 +21,7 @@ Open **http://localhost:3000**, the citizen portal (main screen). The first buil
 
 | Portal | URL | Login |
 |---|---|---|
-| **Citizen** (pensioner and family) | http://localhost:3000 | phone `+91 98765 43210`, OTP `123456` |
+| **Citizen** (pensioner and family) | http://localhost:3000 | phone `+91 98765 43210` (not yet verified) or `+91 98765 43211` (verified), OTP `123456` in dev mode |
 | **Government** command centre | http://localhost:3001 | `officer@pzh.gov.in` / `Demo@1234` (also `checker@`, `manager@`, `operator@`) |
 | **Bank** (pension disbursing agency) | http://localhost:3002 | `bank@sbi.pzh.in` / `Demo@1234` |
 | **API** (OpenAPI docs) | http://localhost:8000/docs | n/a |
@@ -47,7 +47,7 @@ With Twilio keys in `.env`, step 1 becomes a **real phone call** to the pensione
 - **Built by voice.** This project was built voice-first: prompts, code changes, docs and this README were dictated with
   **Wispr Flow** instead of typed.
 - **Inside the product (optional).** The API has a full Wispr Flow API adapter (`platform/backend/app/voice/stt.py`):
-  - it transcribes the pensioner's spoken answers on calls, with name and digit dictionaries in 4 languages;
+  - it transcribes the pensioner's spoken answers on calls, with name and digit dictionaries in 8 languages (Hindi, Bengali, Marathi, Telugu, Tamil, Kannada, Malayalam, English);
   - officers can **register a pensioner by voice**, dictating the details while Gemini fills the form;
   - officers can dictate review notes and death reports.
   - **Gov portal → System & integrations** shows whether Flow is live.

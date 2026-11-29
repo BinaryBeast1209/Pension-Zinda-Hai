@@ -7,7 +7,7 @@ import { Filter, Mic2, Search, UserPlus, Users } from "lucide-react";
 import type { Paged, Pensioner, PensionerStatus } from "@pzh/api-client";
 import { api } from "@/lib/api";
 import { useDebounced, useQuery } from "@/lib/hooks";
-import { ago, fmtDate, fmtINR } from "@/lib/utils";
+import { ago, DISTRICTS, fmtDate, fmtINR } from "@/lib/utils";
 import { Avatar, Button, Card, EmptyState, ErrorState, Input, PageHeader, Pagination, Select, TableSkeleton, Tabs, tableCls } from "@/components/ui";
 import { LanguageBadge, PensionerStatusBadge } from "@/components/status";
 
@@ -20,7 +20,6 @@ const STATUS_TABS: { value: PensionerStatus | "all"; label: string }[] = [
   { value: "attention", label: "Attention" },
 ];
 
-const DISTRICTS = ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem", "Tirunelveli", "Vellore", "Erode", "Thanjavur"];
 
 export default function PensionersPage() {
   const router = useRouter();

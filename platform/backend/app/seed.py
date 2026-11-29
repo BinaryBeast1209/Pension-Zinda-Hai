@@ -1,4 +1,4 @@
-"""Realistic demo data for a Tamil Nadu pilot. Runs once, on an empty database.
+"""Realistic demo data for a national, multi-state pilot. Runs once, on an empty database.
 
 Demo logins (password for all officers: Demo@1234)
   manager@pzh.gov.in   L3 manager      | officer@pzh.gov.in  L2 officer (maker)
@@ -6,6 +6,7 @@ Demo logins (password for all officers: Demo@1234)
   bank@sbi.pzh.in      SBI pension cell (PDA)
 Pensioner portal: +91 98765 43210 (OTP 123456 in dev) — "Lakshmi Ammal", registered but not yet
 enrolled, so you can run the full journey live: consent → voice enrollment → verification call.
++91 98765 43211 — "Suresh Patil" (Pune), already enrolled and verified this cycle, with a live certificate.
 """
 from __future__ import annotations
 
@@ -31,8 +32,19 @@ from .voice.synthetic import random_speaker, utterance
 log = logging.getLogger("pzh.seed")
 PASSWORD = "Demo@1234"
 
-DISTRICTS = [("Chennai", 0.24), ("Madurai", 0.15), ("Coimbatore", 0.14), ("Tiruchirappalli", 0.11), ("Salem", 0.1),
-             ("Tirunelveli", 0.09), ("Vellore", 0.08), ("Krishnagiri", 0.09)]
+# (state, PPO prefix, main language, weight, districts)
+STATES = [
+    ("Tamil Nadu", "TN", "ta", 0.17, ["Chennai", "Madurai", "Coimbatore", "Tiruchirappalli", "Salem"]),
+    ("Karnataka", "KA", "kn", 0.13, ["Bengaluru Urban", "Mysuru", "Belagavi", "Dharwad", "Kalaburagi"]),
+    ("Kerala", "KL", "ml", 0.11, ["Thiruvananthapuram", "Ernakulam", "Kozhikode", "Thrissur"]),
+    ("Maharashtra", "MH", "mr", 0.15, ["Pune", "Mumbai Suburban", "Nagpur", "Nashik", "Aurangabad"]),
+    ("West Bengal", "WB", "bn", 0.12, ["Kolkata", "Howrah", "Murshidabad", "Darjeeling"]),
+    ("Uttar Pradesh", "UP", "hi", 0.14, ["Lucknow", "Varanasi", "Prayagraj", "Agra"]),
+    ("Telangana", "TS", "te", 0.08, ["Hyderabad", "Warangal", "Karimnagar"]),
+    ("Andhra Pradesh", "AP", "te", 0.06, ["Visakhapatnam", "Guntur", "Tirupati"]),
+    ("Delhi", "DL", "hi", 0.04, ["New Delhi", "South Delhi"]),
+]
+STREETS = ["Gandhi Road", "Station Road", "Nehru Nagar", "Main Bazaar", "Temple Street", "MG Road", "Subhash Marg"]
 TA_M = [("Murugan", "முருகன்"), ("Subramanian", "சுப்பிரமணியன்"), ("Rajendran", "ராஜேந்திரன்"), ("Ganesan", "கணேசன்"),
         ("Palanisamy", "பழனிசாமி"), ("Arumugam", "ஆறுமுகம்"), ("Krishnan", "கிருஷ்ணன்"), ("Natarajan", "நடராஜன்"),
         ("Selvaraj", "செல்வராஜ்"), ("Venkatesan", "வெங்கடேசன்"), ("Shanmugam", "சண்முகம்"), ("Ramasamy", "ராமசாமி")]
@@ -43,7 +55,16 @@ TE_M = [("Venkata Rao", "వెంకట రావు"), ("Srinivasulu", "శ్
 TE_F = [("Lakshmamma", "లక్ష్మమ్మ"), ("Padmavathi", "పద్మావతి"), ("Sarojini", "సరోజిని"), ("Annapurna", "అన్నపూర్ణ")]
 HI_M = [("Ramesh Kumar", "रमेश कुमार"), ("Suresh Prasad", "सुरेश प्रसाद"), ("Mahesh Sharma", "महेश शर्मा"), ("Om Prakash", "ओम प्रकाश"), ("Rajendra Singh", "राजेन्द्र सिंह")]
 HI_F = [("Sushila Devi", "सुशीला देवी"), ("Kamla Devi", "कमला देवी"), ("Savitri Bai", "सावित्री बाई"), ("Shanti Devi", "शांति देवी")]
-BANKS = [("State Bank of India", 0.62), ("Indian Bank", 0.23), ("Canara Bank", 0.15)]
+KN_M = [("Basavaraj Patil", "ಬಸವರಾಜ ಪಾಟೀಲ"), ("Manjunath Gowda", "ಮಂಜುನಾಥ ಗೌಡ"), ("Shivakumar Hegde", "ಶಿವಕುಮಾರ ಹೆಗಡೆ"), ("Nagaraj Rao", "ನಾಗರಾಜ ರಾವ್")]
+KN_F = [("Shantamma", "ಶಾಂತಮ್ಮ"), ("Gowramma", "ಗೌರಮ್ಮ"), ("Sharada Bai", "ಶಾರದಾ ಬಾಯಿ"), ("Leelavathi", "ಲೀಲಾವತಿ")]
+ML_M = [("Gopalan Nair", "ഗോപാലൻ നായർ"), ("Joseph Varghese", "ജോസഫ് വർഗീസ്"), ("Abdul Rahman", "അബ്ദുൽ റഹ്മാൻ"), ("Krishnan Kutty", "കൃഷ്ണൻ കുട്ടി")]
+ML_F = [("Saraswathi Amma", "സരസ്വതി അമ്മ"), ("Mary Thomas", "മേരി തോമസ്"), ("Kamalakshi", "കമലാക്ഷി"), ("Fathima Beevi", "ഫാത്തിമ ബീവി")]
+MR_M = [("Suresh Patil", "सुरेश पाटील"), ("Vasant Deshmukh", "वसंत देशमुख"), ("Dattatray Kulkarni", "दत्तात्रय कुलकर्णी"), ("Ramchandra Pawar", "रामचंद्र पवार")]
+MR_F = [("Sindhutai Jadhav", "सिंधुताई जाधव"), ("Kusum Shinde", "कुसुम शिंदे"), ("Sulochana Joshi", "सुलोचना जोशी"), ("Mangala Gaikwad", "मंगला गायकवाड")]
+BN_M = [("Subrata Banerjee", "সুব্রত বন্দ্যোপাধ্যায়"), ("Asit Kumar Das", "অসিত কুমার দাস"), ("Gopal Chandra Ghosh", "গোপাল চন্দ্র ঘোষ"), ("Ratan Mondal", "রতন মণ্ডল")]
+BN_F = [("Anima Sen", "অণিমা সেন"), ("Kalyani Mukherjee", "কল্যাণী মুখোপাধ্যায়"), ("Bela Roy", "বেলা রায়"), ("Pratima Dutta", "প্রতিমা দত্ত")]
+NAMES = {"te": (TE_M, TE_F), "hi": (HI_M, HI_F), "kn": (KN_M, KN_F), "ml": (ML_M, ML_F), "mr": (MR_M, MR_F), "bn": (BN_M, BN_F)}
+BANKS = [("State Bank of India", 0.55), ("Indian Bank", 0.15), ("Canara Bank", 0.15), ("Punjab National Bank", 0.15)]
 SIGNALS = [("bank_atm", "ATM withdrawal with card + PIN"), ("aadhaar_auth", "Aadhaar authentication at ration shop"),
            ("hospital", "Out-patient visit, government hospital"), ("bank_branch", "Branch visit, passbook update")]
 
@@ -64,9 +85,8 @@ def _name(rng: random.Random, lang: str, gender: str) -> tuple[str, str]:
             return first[0] + " Ammal", first[1] + " அம்மாள்"
         sur = rng.choice(TA_SUR)
         return f"{first[0]} {sur[0]}", f"{first[1]} {sur[1]}"
-    if lang == "te":
-        return rng.choice(TE_M if gender == "M" else TE_F)
-    return rng.choice(HI_M if gender == "M" else HI_F)
+    m, f = NAMES.get(lang, NAMES["hi"])
+    return rng.choice(m if gender == "M" else f)
 
 
 def _at(d: date, rng: random.Random) -> datetime:
@@ -82,16 +102,16 @@ def seed_if_empty(db: Session) -> None:
     nrng = np.random.default_rng(42)
     eng = get_engine()
     pw = hash_password(PASSWORD)
-    org = "Directorate of Pensions, Tamil Nadu"
+    org = "Pension Department · National pilot (Demonstration)"
     officers = {
         "manager": Officer(name="Dr. Kavitha Raman", email="manager@pzh.gov.in", password_hash=pw, role="L3_MANAGER", org=org),
-        "officer": Officer(name="Arun Prakash", email="officer@pzh.gov.in", password_hash=pw, role="L2_OFFICER", org=org, district="Chennai"),
-        "checker": Officer(name="Fathima Begum", email="checker@pzh.gov.in", password_hash=pw, role="L2_OFFICER", org=org, district="Madurai"),
-        "operator": Officer(name="Senthil Kumar", email="operator@pzh.gov.in", password_hash=pw, role="L1_OPERATOR", org=org, district="Chennai"),
+        "officer": Officer(name="Arun Prakash", email="officer@pzh.gov.in", password_hash=pw, role="L2_OFFICER", org=org),
+        "checker": Officer(name="Fathima Begum", email="checker@pzh.gov.in", password_hash=pw, role="L2_OFFICER", org=org),
+        "operator": Officer(name="Senthil Kumar", email="operator@pzh.gov.in", password_hash=pw, role="L1_OPERATOR", org=org),
         "bank": Officer(name="Priya Venkatesh", email="bank@sbi.pzh.in", password_hash=pw, role="PDA_OFFICER",
-                        org="State Bank of India – Central Pension Processing Centre, Chennai"),
+                        org="State Bank of India – Centralised Pension Processing Centre"),
         "bank2": Officer(name="Joseph Daniel", email="bank@indianbank.pzh.in", password_hash=pw, role="PDA_OFFICER",
-                         org="Indian Bank – Pension Cell, Chennai"),
+                         org="Indian Bank – Pension Cell"),
     }
     db.add_all(officers.values())
     db.flush()
@@ -116,20 +136,21 @@ def seed_if_empty(db: Session) -> None:
     # ------------------------------------------------------------------ population
     pensioners: list[Pensioner] = []
     for i in range(240):
-        lang = "ta" if rng.random() < 0.78 else ("te" if rng.random() < 0.6 else "hi")
-        district = _pick(rng, DISTRICTS)
-        if lang == "te" and rng.random() < 0.6:
-            district = rng.choice(["Krishnagiri", "Vellore"])
+        st_name, st_code, base_lang, _w, dists = _pick(rng, [(x, x[3]) for x in STATES])
+        lang = "en" if rng.random() < 0.07 else base_lang
+        district = rng.choice(dists)
         gender = "M" if rng.random() < 0.55 else "F"
-        name, native = _name(rng, lang, gender)
+        name, native = _name(rng, base_lang, gender)
+        if lang == "en":
+            native = None
         age = int(np.clip(nrng.normal(74, 7), 60, 98))
         dob = date(today.year - age, rng.randint(1, 12), rng.randint(1, 28))
         bank = _pick(rng, BANKS)
         p = Pensioner(
-            ppo_number=f"TN/PEN/{rng.randint(1992, 2018)}/{100000 + i * 37:06d}", full_name=name, full_name_native=native,
+            ppo_number=f"{st_code}/PEN/{rng.randint(1992, 2018)}/{100000 + i * 37:06d}", full_name=name, full_name_native=native,
             dob=dob, gender=gender, phone=f"+91{rng.choice('6789')}{rng.randint(100000000, 999999999)}", language=lang,
-            address=f"{rng.randint(1, 220)}, {rng.choice(['Gandhi Road', 'Anna Nagar', 'Periyar Street', 'Main Bazaar', 'Temple Street'])}, {district}",
-            district=district, state="Tamil Nadu", pension_type=rng.choice(["service"] * 6 + ["family"] * 3 + ["disability"]),
+            address=f"{rng.randint(1, 220)}, {rng.choice(STREETS)}, {district}",
+            district=district, state=st_name, pension_type=rng.choice(["service"] * 6 + ["family"] * 3 + ["disability"]),
             monthly_amount=int(rng.choice([9000, 11500, 14200, 18450, 22800, 27500, 34100, 41800, 52600, 64900]) * rng.uniform(0.95, 1.05)),
             bank_name=bank, bank_branch=rng.choice(["Main", "Town", "Bazaar", "Collectorate", "Railway Colony"]),
             bank_account_last4=f"{rng.randint(0, 9999):04d}", aadhaar_last4=f"{rng.randint(0, 9999):04d}",
@@ -158,6 +179,38 @@ def seed_if_empty(db: Session) -> None:
         p.enrolled_by = p.consent_officer_id
         p.status = "enrolled"
     db.flush()
+
+    # ------------------------------------------------------------------ demo pensioner #2 (already verified)
+    demo2 = Pensioner(ppo_number="MH/PEN/2011/007735", full_name="Suresh Patil", full_name_native="सुरेश पाटील",
+                      dob=date(1948, 8, 2), gender="M", phone=os.getenv("DEMO_PHONE_2", "+919876543211"), language="mr",
+                      address="7, Shaniwar Peth, Pune 411030", district="Pune", state="Maharashtra",
+                      pension_type="service", monthly_amount=27500, bank_name="State Bank of India", bank_branch="Shaniwar Peth",
+                      bank_account_last4="3306", aadhaar_last4="5149", status="enrolled",
+                      created_at=datetime.now(timezone.utc) - timedelta(days=210))
+    db.add(demo2)
+    db.flush()
+    spk = random_speaker(nrng)
+    ref = np.mean(np.asarray([eng.embed(phone_channel(utterance(spk, 9000 + j))) for j in range(3)], dtype=np.float64), axis=0)
+    if not hasattr(eng, "project"):
+        ref = ref / (np.linalg.norm(ref) + 1e-9)
+    d2_enrolled = demo2.created_at + timedelta(days=2)
+    db.add(Voiceprint(pensioner_id=demo2.id, kind="enrollment", engine=eng.name, embedding=[float(x) for x in ref],
+                      quality_score=0.93, samples=3, channel="browser", active=True, created_at=d2_enrolled))
+    demo2.consent_recorded_at = d2_enrolled - timedelta(minutes=10)
+    demo2.consent_method = "verbal_recorded"
+    demo2.consent_officer_id = o["officer"].id
+    demo2.enrolled_at = d2_enrolled
+    demo2.enrolled_by = o["officer"].id
+    d2_at = _at(max(c_start, today - timedelta(days=2)), rng)
+    d2_sc = {"voice": 0.94, "antispoof": 0.91, "liveness": 1.0, "combined": 0.9465, "knowledge": None, "passive": None, "engine": eng.name}
+    d2_sess = VerificationSession(pensioner_id=demo2.id, cycle=cycle, channel="outbound_call", direction="outbound", language="mr",
+                                  status="completed", step="done", attempt=1, decision="verified", reason_codes=[], scores=d2_sc,
+                                  turns=[], speech_audio_keys=[], started_at=d2_at, completed_at=d2_at + timedelta(seconds=52))
+    db.add(d2_sess)
+    db.flush()
+    d2_cert = certificates.issue(db, demo2, method="voice_auto", session=d2_sess, issued_at=d2_sess.completed_at, cycle=cycle)
+    audit.log(db, actor_type="system", action="certificate.issued", resource_type="certificate", resource_id=d2_cert.id,
+              detail={"number": d2_cert.certificate_number}, at=d2_sess.completed_at)
 
     # ------------------------------------------------------------------ passive signals
     for p in pensioners:
@@ -242,7 +295,7 @@ def seed_if_empty(db: Session) -> None:
         if "SPOOF_SUSPECTED" in rc.reason_codes and rng.random() < 0.6:
             rc.status, rc.resolution = "resolved", "field_visit"
             rc.decisions = [{"officer_id": o["officer"].id, "officer_name": o["officer"].name, "stage": "maker", "decision": "field_visit",
-                             "notes": "Audio sounds like a playback. Requested field verification by the taluk office.", "at": at.isoformat()}]
+                             "notes": "Audio sounds like a playback. Requested field verification by the district office.", "at": at.isoformat()}]
             p.status = "attention"
             continue
         rc.status, rc.resolution, rc.maker_id, rc.assigned_to = "resolved", "approved", o["officer"].id, o["officer"].id
@@ -266,7 +319,7 @@ def seed_if_empty(db: Session) -> None:
     db.flush()
 
     # ------------------------------------------------------------------ campaigns, call jobs, deaths, holds, runs
-    camp = Campaign(name=f"Life Certificate Drive {cycle} — Statewide", cycle=cycle, window_start=c_start,
+    camp = Campaign(name=f"Life Certificate Drive {cycle} — National pilot", cycle=cycle, window_start=c_start,
                     window_end=date(c_start.year, 11, 30), status="running", created_by=o["manager"].id,
                     stats={"targeted": len(enrolled), "skipped_passive": int(len(enrolled) * 0.4), "called": int(len(enrolled) * progress), "verified": 0},
                     created_at=datetime.combine(c_start - timedelta(days=5), datetime.min.time(), tzinfo=timezone.utc))

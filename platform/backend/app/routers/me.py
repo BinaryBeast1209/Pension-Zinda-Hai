@@ -84,7 +84,7 @@ def request_call(request: Request, db: Session = Depends(get_db), p: Pensioner =
 
 
 class LangIn(BaseModel):
-    language: str = Field(pattern="^(hi|ta|te|en)$")
+    language: str = Field(pattern="^(hi|ta|te|en|kn|ml|mr|bn)$")
 
 
 @router.post("/language")

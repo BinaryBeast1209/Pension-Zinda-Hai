@@ -6,11 +6,10 @@ import { CalendarRange, HeartPulse, Megaphone, PhoneOutgoing, Plus, Rocket, Spar
 import type { Campaign, Language } from "@pzh/api-client";
 import { api, errorMessage } from "@/lib/api";
 import { useQuery } from "@/lib/hooks";
-import { cn, fmtDate, fmtNum, LANGUAGE_LABEL } from "@/lib/utils";
+import { CALL_LANGUAGES, cn, DISTRICTS, fmtDate, fmtNum, LANGUAGE_LABEL } from "@/lib/utils";
 import { Badge, Button, EmptyState, ErrorState, Field, Input, Modal, PageHeader, Select, Skeleton } from "@/components/ui";
 import { useToast } from "@/components/toast";
 
-const DISTRICTS = ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem", "Tirunelveli", "Vellore", "Erode", "Thanjavur"];
 
 function todayPlus(days: number) {
   const d = new Date();
@@ -205,7 +204,7 @@ export default function CampaignsPage() {
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Campaign name" className="sm:col-span-2" required>
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Chennai — December cycle" />
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Pune — December cycle" />
           </Field>
           <Field label="Window start" required>
             <Input type="date" value={start} onChange={(e) => setStart(e.target.value)} />
@@ -224,7 +223,7 @@ export default function CampaignsPage() {
           <Field label="Language" hint="Leave blank for all languages">
             <Select value={language} onChange={(e) => setLanguage(e.target.value as Language | "")}>
               <option value="">All languages</option>
-              {(["ta", "hi", "te", "en"] as Language[]).map((l) => (
+              {CALL_LANGUAGES.map((l) => (
                 <option key={l} value={l}>
                   {LANGUAGE_LABEL[l]}
                 </option>

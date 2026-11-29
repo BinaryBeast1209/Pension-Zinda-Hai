@@ -1,9 +1,11 @@
 /**
  * Public-site content for the citizen portal (landing, About, Help, Accessibility, Policies).
  * Kept separate from lib/i18n.ts (UI strings) because it is structured, long-form content.
- * Every language must provide every field — the `Site` type enforces it.
+ * en/hi/ta/te provide every field (the `Site` type enforces it). kn/ml/mr/bn translate the landing page
+ * and fall back to English for the long-form pages — see site-extra.ts.
  */
 import type { Language } from "@pzh/api-client";
+import { bn, kn, ml, mr, type DeepPartial } from "./site-extra";
 
 type Item = { t: string; d: string };
 type Notice = { date: string; t: string; tag?: string };
@@ -60,7 +62,7 @@ const en: Site = {
       "Last date to submit your 2026 life certificate is 30 November 2026",
       "Verification calls are now being made to all enrolled pensioners",
       "Pensioners aged 80 and above could submit from 1 October 2026",
-      "Calls are available in Hindi, Tamil, Telugu and English",
+      "Calls are available in 8 languages: Hindi, Bengali, Marathi, Telugu, Tamil, Kannada, Malayalam and English",
       "We will never ask for your OTP, PIN or bank details on a call",
     ],
   },
@@ -75,7 +77,7 @@ const en: Site = {
     panelTitle: "Quick services",
     panelSub: "For pensioners, families and banks",
     verifyLabel: "Verify a life certificate",
-    verifyPh: "Certificate number, e.g. PZH-TN-2026-000123",
+    verifyPh: "Certificate number, e.g. PZH-IN-2026-000123",
     verifyBtn: "Verify",
     or: "or",
     statusBtn: "Check my status",
@@ -83,7 +85,7 @@ const en: Site = {
   },
   facts: [
     { t: "1 call", d: "about a minute, once a year" },
-    { t: "4 languages", d: "Hindi · Tamil · Telugu · English" },
+    { t: "8 languages", d: "Hindi · Bengali · Marathi · Tamil and more" },
     { t: "Any phone", d: "keypad, smartphone or landline" },
     { t: "₹0", d: "free for every pensioner" },
   ],
@@ -143,7 +145,7 @@ const en: Site = {
       { date: "05 Nov 2026", t: "Missed your call? Use “Verify by voice” on this website at any time", tag: "New" },
       { date: "01 Nov 2026", t: "Verification calls started for all enrolled pensioners" },
       { date: "01 Oct 2026", t: "Early window opened for pensioners aged 80 and above" },
-      { date: "15 Sep 2026", t: "Tamil and Telugu voice prompts added to the call" },
+      { date: "15 Sep 2026", t: "Kannada, Malayalam, Marathi and Bengali added — the call now speaks 8 languages" },
     ],
   },
   safety: {
@@ -178,7 +180,7 @@ const en: Site = {
   },
   helpBand: {
     title: "Need help?",
-    sub: "Our helpline staff speak Hindi, Tamil, Telugu and English.",
+    sub: "Our helpline staff speak 8 Indian languages.",
     phoneLabel: "Toll-free helpline (demo)",
     phone: "1800-XXX-XXXX",
     hours: "Mon–Sat, 9:00 am – 6:00 pm",
@@ -259,7 +261,7 @@ const en: Site = {
       sub: "This website is built for elderly users and people with disabilities.",
       sections: [
         { h: "Our commitment", p: ["We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at level AA and the Guidelines for Indian Government Websites (GIGW)."] },
-        { h: "Features", p: ["This website includes:"], list: ["Large text and buttons, and controls to make text bigger", "A high-contrast mode", "Full keyboard navigation with a visible focus outline", "Content in Hindi, Tamil, Telugu and English", "A voice-first service that does not need reading or typing", "Support for screen readers"] },
+        { h: "Features", p: ["This website includes:"], list: ["Large text and buttons, and controls to make text bigger", "A high-contrast mode", "Full keyboard navigation with a visible focus outline", "Content in 8 languages: Hindi, Bengali, Marathi, Telugu, Tamil, Kannada, Malayalam and English", "A voice-first service that does not need reading or typing", "Support for screen readers"] },
         { h: "Feedback", p: ["If you find any part of this website hard to use, please tell us through the Help page."] },
       ],
     },
@@ -287,7 +289,7 @@ const hi: Site = {
       "2026 का जीवन प्रमाण पत्र जमा करने की अंतिम तिथि 30 नवंबर 2026 है",
       "सभी पंजीकृत पेंशनभोगियों को सत्यापन कॉल की जा रही हैं",
       "80 वर्ष और उससे अधिक आयु के पेंशनभोगी 1 अक्टूबर 2026 से जमा कर सकते थे",
-      "कॉल हिंदी, तमिल, तेलुगु और अंग्रेज़ी में उपलब्ध हैं",
+      "कॉल 8 भारतीय भाषाओं में उपलब्ध हैं — हिंदी, बांग्ला, मराठी, तेलुगु, तमिल, कन्नड़, मलयालम और अंग्रेज़ी",
       "हम कॉल पर कभी भी आपका OTP, PIN या बैंक विवरण नहीं माँगते",
     ],
   },
@@ -302,7 +304,7 @@ const hi: Site = {
     panelTitle: "त्वरित सेवाएँ",
     panelSub: "पेंशनभोगियों, परिवारों और बैंकों के लिए",
     verifyLabel: "जीवन प्रमाण पत्र जाँचें",
-    verifyPh: "प्रमाण पत्र संख्या, जैसे PZH-TN-2026-000123",
+    verifyPh: "प्रमाण पत्र संख्या, जैसे PZH-IN-2026-000123",
     verifyBtn: "जाँचें",
     or: "या",
     statusBtn: "मेरी स्थिति देखें",
@@ -310,7 +312,7 @@ const hi: Site = {
   },
   facts: [
     { t: "1 कॉल", d: "लगभग एक मिनट, साल में एक बार" },
-    { t: "4 भाषाएँ", d: "हिंदी · तमिल · तेलुगु · अंग्रेज़ी" },
+    { t: "8 भाषाएँ", d: "हिंदी · बांग्ला · मराठी · तमिल और अन्य" },
     { t: "कोई भी फ़ोन", d: "बटन वाला, स्मार्टफ़ोन या लैंडलाइन" },
     { t: "₹0", d: "हर पेंशनभोगी के लिए निःशुल्क" },
   ],
@@ -358,7 +360,7 @@ const hi: Site = {
       { date: "05 नवं 2026", t: "कॉल छूट गई? इस वेबसाइट पर कभी भी “आवाज़ से सत्यापन” करें", tag: "नया" },
       { date: "01 नवं 2026", t: "सभी पंजीकृत पेंशनभोगियों को सत्यापन कॉल शुरू" },
       { date: "01 अक्टू 2026", t: "80 वर्ष और अधिक आयु वालों के लिए जल्दी अवधि शुरू" },
-      { date: "15 सितं 2026", t: "कॉल में तमिल और तेलुगु आवाज़ संकेत जोड़े गए" },
+      { date: "15 सितं 2026", t: "कन्नड़, मलयालम, मराठी और बांग्ला जोड़ी गईं — कॉल अब 8 भाषाओं में" },
     ],
   },
   safety: { title: "धोखाधड़ी से बचें", items: ["हम कॉल पर कभी OTP, PIN, पासवर्ड या बैंक विवरण नहीं माँगते।", "हम बस आपका नाम बोलने और अंक दोहराने को कहते हैं।", "अगर कोई पैसे या OTP माँगे, तो फ़ोन काटें और हेल्पलाइन पर कॉल करें।"] },
@@ -384,7 +386,7 @@ const hi: Site = {
       { q: "मेरा प्रमाण पत्र कहाँ जाता है?", a: "यह अपने आप आपके पेंशन देने वाले बैंक को भेजा जाता है। आप इसे यहाँ से डाउनलोड भी कर सकते हैं।" },
     ],
   },
-  helpBand: { title: "सहायता चाहिए?", sub: "हमारी हेल्पलाइन पर हिंदी, तमिल, तेलुगु और अंग्रेज़ी में बात होती है।", phoneLabel: "टोल-फ़्री हेल्पलाइन (डेमो)", phone: "1800-XXX-XXXX", hours: "सोम–शनि, सुबह 9 – शाम 6", emailLabel: "ईमेल (डेमो)", email: "help@pensionzindahai.example", cta: "शिकायत दर्ज करें" },
+  helpBand: { title: "सहायता चाहिए?", sub: "हमारी हेल्पलाइन पर 8 भारतीय भाषाओं में बात होती है।", phoneLabel: "टोल-फ़्री हेल्पलाइन (डेमो)", phone: "1800-XXX-XXXX", hours: "सोम–शनि, सुबह 9 – शाम 6", emailLabel: "ईमेल (डेमो)", email: "help@pensionzindahai.example", cta: "शिकायत दर्ज करें" },
   footer: {
     about: "उन पेंशनभोगियों के लिए आवाज़ से जीवन प्रमाण पत्र सेवा जो यात्रा नहीं कर सकते, स्मार्टफ़ोन नहीं चला सकते, या जिनका अंगूठा और चेहरा मिलान नहीं होता।",
     cols: [
@@ -458,7 +460,7 @@ const hi: Site = {
       sub: "यह वेबसाइट बुज़ुर्गों और दिव्यांगजनों के लिए बनी है।",
       sections: [
         { h: "हमारी प्रतिबद्धता", p: ["हमारा लक्ष्य WCAG 2.1 स्तर AA और भारत सरकार की वेबसाइटों के दिशानिर्देश (GIGW) का पालन करना है।"] },
-        { h: "सुविधाएँ", p: ["इस वेबसाइट में:"], list: ["बड़े अक्षर और बटन, और अक्षर बड़ा करने के नियंत्रण", "उच्च कंट्रास्ट मोड", "पूरी तरह कीबोर्ड से चलाने की सुविधा", "हिंदी, तमिल, तेलुगु और अंग्रेज़ी में सामग्री", "आवाज़-आधारित सेवा जिसमें पढ़ना या लिखना ज़रूरी नहीं", "स्क्रीन रीडर का समर्थन"] },
+        { h: "सुविधाएँ", p: ["इस वेबसाइट में:"], list: ["बड़े अक्षर और बटन, और अक्षर बड़ा करने के नियंत्रण", "उच्च कंट्रास्ट मोड", "पूरी तरह कीबोर्ड से चलाने की सुविधा", "8 भाषाओं में सामग्री", "आवाज़-आधारित सेवा जिसमें पढ़ना या लिखना ज़रूरी नहीं", "स्क्रीन रीडर का समर्थन"] },
         { h: "प्रतिक्रिया", p: ["अगर इस वेबसाइट का कोई हिस्सा उपयोग में कठिन लगे, तो सहायता पेज से हमें बताएँ।"] },
       ],
     },
@@ -486,7 +488,7 @@ const ta: Site = {
       "2026 வாழ்நாள் சான்றிதழ் சமர்ப்பிக்க கடைசி நாள் 30 நவம்பர் 2026",
       "பதிவு செய்த அனைத்து ஓய்வூதியர்களுக்கும் சரிபார்ப்பு அழைப்புகள் செய்யப்படுகின்றன",
       "80 வயது மற்றும் அதற்கு மேற்பட்டவர்கள் 1 அக்டோபர் 2026 முதல் சமர்ப்பிக்கலாம்",
-      "அழைப்புகள் இந்தி, தமிழ், தெலுங்கு, ஆங்கிலத்தில் கிடைக்கின்றன",
+      "அழைப்புகள் 8 இந்திய மொழிகளில் கிடைக்கின்றன",
       "அழைப்பில் உங்கள் OTP, PIN அல்லது வங்கி விவரங்களை நாங்கள் ஒருபோதும் கேட்பதில்லை",
     ],
   },
@@ -501,7 +503,7 @@ const ta: Site = {
     panelTitle: "விரைவு சேவைகள்",
     panelSub: "ஓய்வூதியர்கள், குடும்பங்கள் மற்றும் வங்கிகளுக்கு",
     verifyLabel: "வாழ்நாள் சான்றிதழைச் சரிபார்",
-    verifyPh: "சான்றிதழ் எண், எ.கா. PZH-TN-2026-000123",
+    verifyPh: "சான்றிதழ் எண், எ.கா. PZH-IN-2026-000123",
     verifyBtn: "சரிபார்",
     or: "அல்லது",
     statusBtn: "என் நிலையைப் பார்",
@@ -509,7 +511,7 @@ const ta: Site = {
   },
   facts: [
     { t: "1 அழைப்பு", d: "சுமார் ஒரு நிமிடம், ஆண்டுக்கு ஒருமுறை" },
-    { t: "4 மொழிகள்", d: "இந்தி · தமிழ் · தெலுங்கு · ஆங்கிலம்" },
+    { t: "8 மொழிகள்", d: "தமிழ் · இந்தி · வங்காளம் · மராத்தி மற்றும் பல" },
     { t: "எந்த போனும்", d: "பட்டன், ஸ்மார்ட்போன் அல்லது லேண்ட்லைன்" },
     { t: "₹0", d: "ஒவ்வொரு ஓய்வூதியருக்கும் இலவசம்" },
   ],
@@ -557,7 +559,7 @@ const ta: Site = {
       { date: "05 நவ 2026", t: "அழைப்பைத் தவறவிட்டீர்களா? இந்த இணையதளத்தில் எப்போது வேண்டுமானாலும் “குரல் மூலம் சரிபார்”", tag: "புதியது" },
       { date: "01 நவ 2026", t: "பதிவு செய்த அனைத்து ஓய்வூதியர்களுக்கும் சரிபார்ப்பு அழைப்புகள் தொடங்கின" },
       { date: "01 அக் 2026", t: "80 வயதுக்கு மேற்பட்டவர்களுக்கான முன்கூட்டிய காலம் தொடங்கியது" },
-      { date: "15 செப் 2026", t: "அழைப்பில் தமிழ் மற்றும் தெலுங்கு குரல் அறிவுறுத்தல்கள் சேர்க்கப்பட்டன" },
+      { date: "15 செப் 2026", t: "கன்னடம், மலையாளம், மராத்தி, வங்காளம் சேர்க்கப்பட்டன — அழைப்பு இப்போது 8 மொழிகளில்" },
     ],
   },
   safety: { title: "மோசடியிலிருந்து பாதுகாப்பாக இருங்கள்", items: ["அழைப்பில் OTP, PIN, கடவுச்சொல் அல்லது வங்கி விவரங்களை நாங்கள் ஒருபோதும் கேட்பதில்லை.", "உங்கள் பெயரைச் சொல்லவும் எண்களைத் திரும்பச் சொல்லவும் மட்டுமே கேட்போம்.", "யாராவது பணம் அல்லது OTP கேட்டால், அழைப்பைத் துண்டித்து உதவி எண்ணை அழையுங்கள்."] },
@@ -583,7 +585,7 @@ const ta: Site = {
       { q: "என் சான்றிதழ் எங்கே செல்கிறது?", a: "உங்கள் ஓய்வூதியம் வழங்கும் வங்கிக்குத் தானாக அனுப்பப்படும். இங்கிருந்து பதிவிறக்கவும் முடியும்." },
     ],
   },
-  helpBand: { title: "உதவி வேண்டுமா?", sub: "எங்கள் உதவி மையம் இந்தி, தமிழ், தெலுங்கு, ஆங்கிலத்தில் பேசும்.", phoneLabel: "கட்டணமில்லா உதவி எண் (டெமோ)", phone: "1800-XXX-XXXX", hours: "திங்கள்–சனி, காலை 9 – மாலை 6", emailLabel: "மின்னஞ்சல் (டெமோ)", email: "help@pensionzindahai.example", cta: "புகார் அளி" },
+  helpBand: { title: "உதவி வேண்டுமா?", sub: "எங்கள் உதவி மையம் 8 இந்திய மொழிகளில் பேசும்.", phoneLabel: "கட்டணமில்லா உதவி எண் (டெமோ)", phone: "1800-XXX-XXXX", hours: "திங்கள்–சனி, காலை 9 – மாலை 6", emailLabel: "மின்னஞ்சல் (டெமோ)", email: "help@pensionzindahai.example", cta: "புகார் அளி" },
   footer: {
     about: "பயணம் செய்ய முடியாத, ஸ்மார்ட்போன் பயன்படுத்த முடியாத அல்லது கைரேகை, முக சரிபார்ப்பில் தேறாத ஓய்வூதியர்களுக்கான குரல் வழி வாழ்நாள் சான்றிதழ் சேவை.",
     cols: [
@@ -657,7 +659,7 @@ const ta: Site = {
       sub: "இந்த இணையதளம் முதியோர் மற்றும் மாற்றுத்திறனாளிகளுக்காக உருவாக்கப்பட்டது.",
       sections: [
         { h: "எங்கள் உறுதிமொழி", p: ["WCAG 2.1 நிலை AA மற்றும் இந்திய அரசு இணையதள வழிகாட்டுதல்களை (GIGW) பின்பற்றுவதே எங்கள் நோக்கம்."] },
-        { h: "வசதிகள்", p: ["இந்த இணையதளத்தில்:"], list: ["பெரிய எழுத்துகள் மற்றும் பொத்தான்கள், எழுத்தைப் பெரிதாக்கும் கட்டுப்பாடுகள்", "அதிக மாறுபாடு பயன்முறை", "முழுமையான விசைப்பலகை வழிசெலுத்தல்", "இந்தி, தமிழ், தெலுங்கு, ஆங்கிலத்தில் உள்ளடக்கம்", "படிக்கவோ தட்டச்சு செய்யவோ தேவையில்லாத குரல் சேவை", "திரை வாசிப்பான் ஆதரவு"] },
+        { h: "வசதிகள்", p: ["இந்த இணையதளத்தில்:"], list: ["பெரிய எழுத்துகள் மற்றும் பொத்தான்கள், எழுத்தைப் பெரிதாக்கும் கட்டுப்பாடுகள்", "அதிக மாறுபாடு பயன்முறை", "முழுமையான விசைப்பலகை வழிசெலுத்தல்", "8 மொழிகளில் உள்ளடக்கம்", "படிக்கவோ தட்டச்சு செய்யவோ தேவையில்லாத குரல் சேவை", "திரை வாசிப்பான் ஆதரவு"] },
         { h: "கருத்து", p: ["இந்த இணையதளத்தின் ஏதேனும் பகுதி பயன்படுத்தக் கடினமாக இருந்தால், உதவிப் பக்கத்தின் மூலம் தெரிவியுங்கள்."] },
       ],
     },
@@ -685,7 +687,7 @@ const te: Site = {
       "2026 జీవన ధ్రువపత్రం సమర్పించడానికి చివరి తేదీ 30 నవంబర్ 2026",
       "నమోదైన పెన్షనర్లందరికీ ధృవీకరణ కాల్స్ చేస్తున్నాం",
       "80 ఏళ్లు పైబడిన పెన్షనర్లు 1 అక్టోబర్ 2026 నుండి సమర్పించవచ్చు",
-      "కాల్స్ హిందీ, తమిళం, తెలుగు, ఇంగ్లీషులో అందుబాటులో ఉన్నాయి",
+      "కాల్స్ 8 భారతీయ భాషల్లో అందుబాటులో ఉన్నాయి",
       "కాల్‌లో మీ OTP, PIN లేదా బ్యాంక్ వివరాలు మేము ఎప్పుడూ అడగము",
     ],
   },
@@ -700,7 +702,7 @@ const te: Site = {
     panelTitle: "త్వరిత సేవలు",
     panelSub: "పెన్షనర్లు, కుటుంబాలు, బ్యాంకుల కోసం",
     verifyLabel: "జీవన ధ్రువపత్రాన్ని తనిఖీ చేయండి",
-    verifyPh: "ధ్రువపత్రం సంఖ్య, ఉదా. PZH-TN-2026-000123",
+    verifyPh: "ధ్రువపత్రం సంఖ్య, ఉదా. PZH-IN-2026-000123",
     verifyBtn: "తనిఖీ",
     or: "లేదా",
     statusBtn: "నా స్థితి చూడండి",
@@ -708,7 +710,7 @@ const te: Site = {
   },
   facts: [
     { t: "1 కాల్", d: "సుమారు ఒక నిమిషం, ఏడాదికి ఒకసారి" },
-    { t: "4 భాషలు", d: "హిందీ · తమిళం · తెలుగు · ఇంగ్లీష్" },
+    { t: "8 భాషలు", d: "తెలుగు · హిందీ · బెంగాలీ · మరాఠీ మరియు మరిన్ని" },
     { t: "ఏ ఫోన్ అయినా", d: "బటన్, స్మార్ట్‌ఫోన్ లేదా ల్యాండ్‌లైన్" },
     { t: "₹0", d: "ప్రతి పెన్షనర్‌కు ఉచితం" },
   ],
@@ -756,7 +758,7 @@ const te: Site = {
       { date: "05 నవం 2026", t: "కాల్ మిస్ అయ్యారా? ఈ వెబ్‌సైట్‌లో ఎప్పుడైనా “వాయిస్‌తో ధృవీకరించండి”", tag: "కొత్తది" },
       { date: "01 నవం 2026", t: "నమోదైన పెన్షనర్లందరికీ ధృవీకరణ కాల్స్ మొదలయ్యాయి" },
       { date: "01 అక్టో 2026", t: "80 ఏళ్లు పైబడినవారికి ముందస్తు సమయం ప్రారంభమైంది" },
-      { date: "15 సెప్టె 2026", t: "కాల్‌లో తమిళం, తెలుగు వాయిస్ సూచనలు జోడించాం" },
+      { date: "15 సెప్టె 2026", t: "కన్నడ, మలయాళం, మరాఠీ, బెంగాలీ జోడించాం — కాల్ ఇప్పుడు 8 భాషల్లో" },
     ],
   },
   safety: { title: "మోసాల నుండి జాగ్రత్త", items: ["కాల్‌లో OTP, PIN, పాస్‌వర్డ్ లేదా బ్యాంక్ వివరాలు మేము ఎప్పుడూ అడగము.", "మీ పేరు చెప్పమని, అంకెలు తిరిగి చెప్పమని మాత్రమే అడుగుతాం.", "ఎవరైనా డబ్బు లేదా OTP అడిగితే, కాల్ కట్ చేసి హెల్ప్‌లైన్‌కు కాల్ చేయండి."] },
@@ -782,7 +784,7 @@ const te: Site = {
       { q: "నా ధ్రువపత్రం ఎక్కడికి వెళ్తుంది?", a: "మీ పెన్షన్ ఇచ్చే బ్యాంకుకు ఆటోమేటిక్‌గా వెళ్తుంది. ఇక్కడి నుండి డౌన్‌లోడ్ కూడా చేసుకోవచ్చు." },
     ],
   },
-  helpBand: { title: "సహాయం కావాలా?", sub: "మా హెల్ప్‌లైన్ హిందీ, తమిళం, తెలుగు, ఇంగ్లీషులో మాట్లాడుతుంది.", phoneLabel: "టోల్-ఫ్రీ హెల్ప్‌లైన్ (డెమో)", phone: "1800-XXX-XXXX", hours: "సోమ–శని, ఉదయం 9 – సాయంత్రం 6", emailLabel: "ఈమెయిల్ (డెమో)", email: "help@pensionzindahai.example", cta: "ఫిర్యాదు చేయండి" },
+  helpBand: { title: "సహాయం కావాలా?", sub: "మా హెల్ప్‌లైన్ 8 భారతీయ భాషల్లో మాట్లాడుతుంది.", phoneLabel: "టోల్-ఫ్రీ హెల్ప్‌లైన్ (డెమో)", phone: "1800-XXX-XXXX", hours: "సోమ–శని, ఉదయం 9 – సాయంత్రం 6", emailLabel: "ఈమెయిల్ (డెమో)", email: "help@pensionzindahai.example", cta: "ఫిర్యాదు చేయండి" },
   footer: {
     about: "ప్రయాణించలేని, స్మార్ట్‌ఫోన్ ఉపయోగించలేని లేదా వేలిముద్ర, ముఖ తనిఖీలో విఫలమయ్యే పెన్షనర్ల కోసం వాయిస్ జీవన ధ్రువపత్రం సేవ.",
     cols: [
@@ -856,7 +858,7 @@ const te: Site = {
       sub: "ఈ వెబ్‌సైట్ వృద్ధులు, దివ్యాంగుల కోసం నిర్మించబడింది.",
       sections: [
         { h: "మా నిబద్ధత", p: ["WCAG 2.1 స్థాయి AA మరియు భారత ప్రభుత్వ వెబ్‌సైట్ మార్గదర్శకాలు (GIGW) పాటించడమే మా లక్ష్యం."] },
-        { h: "సౌకర్యాలు", p: ["ఈ వెబ్‌సైట్‌లో:"], list: ["పెద్ద అక్షరాలు, బటన్లు, అక్షరాలను పెద్దవి చేసే నియంత్రణలు", "అధిక కాంట్రాస్ట్ మోడ్", "పూర్తి కీబోర్డ్ నావిగేషన్", "హిందీ, తమిళం, తెలుగు, ఇంగ్లీషులో కంటెంట్", "చదవడం లేదా టైప్ చేయడం అవసరం లేని వాయిస్ సేవ", "స్క్రీన్ రీడర్ మద్దతు"] },
+        { h: "సౌకర్యాలు", p: ["ఈ వెబ్‌సైట్‌లో:"], list: ["పెద్ద అక్షరాలు, బటన్లు, అక్షరాలను పెద్దవి చేసే నియంత్రణలు", "అధిక కాంట్రాస్ట్ మోడ్", "పూర్తి కీబోర్డ్ నావిగేషన్", "8 భాషల్లో కంటెంట్", "చదవడం లేదా టైప్ చేయడం అవసరం లేని వాయిస్ సేవ", "స్క్రీన్ రీడర్ మద్దతు"] },
         { h: "అభిప్రాయం", p: ["ఈ వెబ్‌సైట్‌లో ఏ భాగమైనా ఉపయోగించడం కష్టంగా ఉంటే, సహాయం పేజీ ద్వారా తెలియజేయండి."] },
       ],
     },
@@ -873,4 +875,25 @@ const te: Site = {
   },
 };
 
-export const SITE: Record<Language, Site> = { en, hi, ta, te };
+/** Deep-merge a partial translation over English (arrays are replaced whole). */
+function withFallback(base: Site, over: DeepPartial<Site>): Site {
+  const m = (b: unknown, o: unknown): unknown => {
+    if (o === undefined) return b;
+    if (Array.isArray(o) || typeof o !== "object" || o === null) return o;
+    const out: Record<string, unknown> = { ...(b as Record<string, unknown>) };
+    for (const [k, v] of Object.entries(o)) out[k] = m((b as Record<string, unknown>)[k], v);
+    return out;
+  };
+  return m(base, over) as Site;
+}
+
+export const SITE: Record<Language, Site> = {
+  en,
+  hi,
+  ta,
+  te,
+  kn: withFallback(en, kn),
+  ml: withFallback(en, ml),
+  mr: withFallback(en, mr),
+  bn: withFallback(en, bn),
+};

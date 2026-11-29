@@ -11,6 +11,8 @@ import { Button, Card, Container, Spinner } from "@/components/ui";
 import { VoiceOrb } from "@/components/VoiceOrb";
 
 const DEMO_PHONE = "+919876543210";
+/** ?demo=1 → Lakshmi Ammal (not yet verified) · ?demo=2 → Suresh Patil (verified, has a certificate). */
+const DEMO_PHONES: Record<string, string> = { "1": DEMO_PHONE, "2": "+919876543211" };
 
 export default function LoginPage() {
   return (
@@ -38,8 +40,9 @@ function LoginInner() {
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
-    if (ready && token) router.replace(safeNext);
-  }, [ready, token, router, safeNext]);
+    // A ?demo= link signs in again as that demo pensioner, even if someone is already signed in.
+    if (ready && token && !DEMO_PHONES[params.get("demo") ?? ""]) router.replace(safeNext);
+  }, [ready, token, router, safeNext, params]);
 
   const sendCode = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -82,10 +85,11 @@ function LoginInner() {
     }
   };
 
-  // One-click demo sign-in from the public demo launcher: /login?demo=1
+  // One-click demo sign-in from the public demo launcher: /login?demo=1 or ?demo=2.
+  // Always signs in fresh (so switching demo pensioners works) and keeps the site in the visitor's language.
   useEffect(() => {
-    if (!ready || token || params.get("demo") !== "1") return;
-    const n = DEMO_PHONE;
+    const n = DEMO_PHONES[params.get("demo") ?? ""];
+    if (!ready || !n) return;
     setPhone(n.slice(3));
     setBusy(true);
     api.auth
@@ -98,7 +102,6 @@ function LoginInner() {
         }
         const v = await api.auth.pensionerVerify(n, r.dev_code);
         signIn(v.access_token, v.user);
-        if (v.user.language) setLang(v.user.language);
         router.replace(safeNext);
       })
       .catch((err) => setError(errorMessage(err)))

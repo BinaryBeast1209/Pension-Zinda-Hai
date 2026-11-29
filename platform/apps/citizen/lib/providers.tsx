@@ -23,7 +23,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(LANG_KEY) as Language | null;
-      if (saved && ["en", "hi", "ta", "te"].includes(saved)) setLangState(saved);
+      if (saved && ["en", "hi", "ta", "te", "kn", "ml", "mr", "bn"].includes(saved)) setLangState(saved);
     } catch {
       /* ignore */
     }

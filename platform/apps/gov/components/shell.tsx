@@ -162,7 +162,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-white/[0.06] bg-ink-900/60 px-6 backdrop-blur-xl">
           <div className="hidden min-w-0 items-center gap-2 text-[13px] text-slate-500 lg:flex">
-            <span>Directorate of Pensions</span>
+            <span>Pension Department</span>
             <span className="text-slate-700">/</span>
             <span className="truncate font-medium text-slate-200">{crumb?.label ?? "Console"}</span>
           </div>
@@ -227,11 +227,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         <main className="mx-auto w-full max-w-[1480px] flex-1 px-6 py-8 xl:px-10">
-          <AnimatePresence mode="wait">
-            <motion.div key={pathname} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
+          {/* Enter-only page fade. A route-keyed AnimatePresence mode="wait" can leave the new page stuck
+              at opacity 0 under App Router navigation (blank page until reload). */}
+          <motion.div key={pathname} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
               {children}
-            </motion.div>
-          </AnimatePresence>
+          </motion.div>
         </main>
 
         <footer className="border-t border-white/[0.05] px-6 py-4 text-[11.5px] text-slate-600 xl:px-10">

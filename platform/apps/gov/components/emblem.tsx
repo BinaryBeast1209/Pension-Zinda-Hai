@@ -49,7 +49,7 @@ export function BrandLockup({ collapsed }: { collapsed?: boolean }) {
       {!collapsed && (
         <div className="min-w-0 leading-tight">
           <p className="truncate font-display text-[15px] font-semibold tracking-tight text-white">Pension Zinda Hai</p>
-          <p className="truncate text-[10.5px] uppercase tracking-[0.16em] text-slate-500">Govt. of Tamil Nadu · Pilot</p>
+          <p className="truncate text-[10.5px] uppercase tracking-[0.16em] text-slate-500">Pension Department · National pilot</p>
         </div>
       )}
     </div>

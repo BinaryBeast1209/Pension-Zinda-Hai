@@ -43,7 +43,7 @@ const FALLBACK_STATS: PublicStats = {
   pensioners_served: 48210,
   certificates_issued: 41876,
   avg_call_seconds: 74,
-  languages: ["hi", "ta", "te", "en"],
+  languages: ["hi", "ta", "te", "kn", "ml", "mr", "bn", "en"],
   districts: 38,
 };
 

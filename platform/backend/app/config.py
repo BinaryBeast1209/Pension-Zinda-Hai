@@ -36,7 +36,7 @@ class Settings:
     env: str = field(default_factory=lambda: os.getenv("APP_ENV", "dev"))
     app_name: str = "Pension Zinda Hai"
     issuer_name: str = field(default_factory=lambda: os.getenv("ISSUER_NAME", "Pension Zinda Hai Pilot Issuing Authority (Demonstration)"))
-    state_code: str = field(default_factory=lambda: os.getenv("STATE_CODE", "TN"))
+    state_code: str = field(default_factory=lambda: os.getenv("STATE_CODE", "IN"))
 
     database_url: str = field(default_factory=lambda: os.getenv("DATABASE_URL", f"sqlite:///{BASE_DIR / 'data' / 'pzh.db'}"))
     db_auto_create: bool = field(default_factory=lambda: _bool("DB_AUTO_CREATE", True))

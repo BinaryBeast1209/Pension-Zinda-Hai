@@ -270,7 +270,7 @@ export default function DashboardPage() {
                 {d.by_language.map((l, i) => (
                   <div key={l.language} className="flex items-center gap-3">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ background: LANG_COLORS[i % LANG_COLORS.length] }} />
-                    <span className="w-16 text-[13px] text-slate-300">{LANGUAGE_LABEL[l.language]}</span>
+                    <span className="w-20 text-[13px] text-slate-300">{LANGUAGE_LABEL[l.language]}</span>
                     <ProgressBar value={l.count ? l.verified / l.count : 0} className="flex-1" />
                     <span className="num w-20 text-right text-xs text-slate-400">
                       {fmtNum(l.verified)}/{fmtNum(l.count)}
