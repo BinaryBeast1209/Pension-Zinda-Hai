@@ -303,6 +303,23 @@ _add(7, "সাত")
 _add(8, "আট", "aat")
 _add(9, "নয়", "নয়", "noy")
 
+# English number words as Indian speech recognisers often write them in the local script
+# (a pensioner saying "four seven" may come back as "ஃபோர் செவன்" / "फोर सेवन").
+_add(0, "ஜீரோ", "जीरो", "ज़ीरो", "జీరో", "ಜೀರೋ", "സീറോ", "জিরো")
+_add(1, "ஒன்", "वन", "వన్", "ವನ್", "വൺ", "ওয়ান")
+_add(2, "டூ", "டு", "टू", "టూ", "ಟೂ", "ടൂ", "টু")
+_add(3, "த்ரீ", "திரீ", "थ्री", "త్రీ", "ತ್ರೀ", "ത്രീ", "থ্রি")
+_add(4, "ஃபோர்", "போர்", "फोर", "फ़ोर", "ఫోర్", "ಫೋರ್", "ഫോർ", "ফোর")
+_add(5, "ஃபைவ்", "பைவ்", "फाइव", "फ़ाइव", "ఫైవ్", "ಫೈವ್", "ഫൈവ്", "ফাইভ")
+_add(6, "சிக்ஸ்", "सिक्स", "సిక్స్", "ಸಿಕ್ಸ್", "സിക്സ്", "সিক্স")
+_add(7, "செவன்", "सेवन", "సెవెన్", "ಸೆವೆನ್", "സെവൻ", "সেভেন")
+_add(8, "எய்ட்", "एट", "ఎయిట్", "ಎಯ್ಟ್", "എയ്റ്റ്", "এইট")
+_add(9, "நைன்", "नाइन", "నైన్", "ನೈನ್", "നൈൻ", "নাইন")
+# Common Tamil spoken variants
+_add(4, "நாலு", "நால்")
+_add(9, "ஒம்பது", "ஒம்போது")
+_add(2, "ரெண்")
+
 _NATIVE_DIGITS = str.maketrans("०१२३४५६७८९௦௧௨௩௪௫௬௭௮௯౦౧౨౩౪౫౬౭౮౯೦೧೨೩೪೫೬೭೮೯൦൧൨൩൪൫൬൭൮൯০১২৩৪৫৬৭৮৯", "0123456789" * 6)
 
 
@@ -316,7 +333,25 @@ def extract_digits(text: str | None) -> str:
             out.extend(tok)
         elif tok in _WORDS:
             out.append(_WORDS[tok])
+        else:
+            out.extend(_scan_words(tok))
     return "".join(out)
+
+
+def _scan_words(tok: str) -> list[str]:
+    """Number words run together or with a suffix ("நாலுஏழு", "fourseven", "ஏழுங்க"): greedy longest match."""
+    found: list[str] = []
+    i = 0
+    words = sorted(_WORDS, key=len, reverse=True)
+    while i < len(tok):
+        for w in words:
+            if len(w) >= 2 and tok.startswith(w, i):
+                found.append(_WORDS[w])
+                i += len(w)
+                break
+        else:
+            i += 1
+    return found
 
 
 def digit_match(expected: str, heard: str) -> float:

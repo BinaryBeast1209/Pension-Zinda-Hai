@@ -3,7 +3,7 @@
     Twilio dials the pensioner ──► POST /telephony/twilio/voice?job=<call job>
         <Play> greeting (Gemini voice; Twilio <Say> if no TTS key) + <Record> their answer
     ──► POST /telephony/twilio/record?sid=<session>     (recording → voice biometrics)
-        <Gather input="speech dtmf"> "please repeat 4 7 2 9"
+        <Gather input="speech"> "please repeat 4 7 2 9" (spoken only, no keypad)
     ──► POST /telephony/twilio/gather?sid=<session>     (Twilio speech recognition → liveness)
         <Play> outcome ("your certificate has been issued…") + <Hangup/>
 
@@ -108,10 +108,12 @@ def _twiml_for(step: dict) -> str:
             + f'<Redirect method="POST">{escape(_public(f"/no-input?sid={sid}"))}</Redirect>'
         )
     if step["expect"] in {"challenge_digits", "kba_answer"}:
+        # Speech only: the digits must be SPOKEN by the pensioner (liveness). Keypad entry is deliberately not
+        # accepted, otherwise anyone holding the phone could type them.
         hints = ",".join(WISPR_DIGITS.get(step.get("prompt_lang", "en"), []) + WISPR_DIGITS["en"])
         return (
-            f'<Gather input="speech dtmf" action={quoteattr(_public(f"/gather?sid={sid}"))} method="POST" '
-            f'language={quoteattr(lang)} speechTimeout="auto" timeout="7" numDigits="4" '
+            f'<Gather input="speech" action={quoteattr(_public(f"/gather?sid={sid}"))} method="POST" '
+            f'language={quoteattr(lang)} speechTimeout="auto" timeout="7" '
             f'hints={quoteattr(hints)} actionOnEmptyResult="true">{prompt}</Gather>'
             f'<Redirect method="POST">{escape(_public(f"/no-input?sid={sid}"))}</Redirect>'
         )
@@ -260,7 +262,8 @@ async def gather(request: Request, sid: str = Query(...)):
 
 
 def _gather_sync(sid: str, p: dict[str, str]) -> Response:
-    hint = (p.get("SpeechResult") or p.get("Digits") or "").strip()
+    hint = (p.get("SpeechResult") or "").strip()  # keypad Digits are ignored on purpose (see _twiml_for)
+    log.info("gather heard %r (confidence %s)", hint, p.get("Confidence"))
     with SessionLocal() as db:
         s = _session(db, sid)
         if s.status != "in_progress":
