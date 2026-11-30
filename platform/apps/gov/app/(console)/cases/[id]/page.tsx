@@ -42,10 +42,10 @@ const RESOLUTIONS: { value: CaseResolution; label: string; desc: string; icon: t
 ];
 
 const TONE_CLS: Record<string, string> = {
-  emerald: "border-emerald-400/50 bg-emerald-500/15 text-emerald-100",
-  cyan: "border-cyan-400/50 bg-cyan-500/15 text-cyan-100",
-  violet: "border-violet-400/50 bg-violet-500/15 text-violet-100",
-  rose: "border-rose-400/50 bg-rose-500/15 text-rose-100",
+  emerald: "border-emerald-400/50 bg-emerald-500/15 text-emerald-800",
+  cyan: "border-cyan-400/50 bg-cyan-500/15 text-cyan-800",
+  violet: "border-violet-400/50 bg-violet-500/15 text-violet-800",
+  rose: "border-rose-400/50 bg-rose-500/15 text-rose-800",
 };
 
 export default function CaseWorkspace() {
@@ -132,14 +132,14 @@ export default function CaseWorkspace() {
 
   return (
     <div>
-      <Link href="/cases" className="mb-5 inline-flex items-center gap-1.5 text-[13px] text-slate-400 transition hover:text-white">
+      <Link href="/cases" className="mb-5 inline-flex items-center gap-1.5 text-[13px] text-slate-600 transition hover:text-slate-900">
         <ArrowLeft className="h-4 w-4" /> Review queue
       </Link>
 
       <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <p className="label mb-2 text-indigo-300/80">Case workspace</p>
-          <h1 className="font-display text-[26px] font-semibold tracking-tight text-white">Is this {c.pensioner.full_name}?</h1>
+          <p className="label mb-2 text-indigo-700">Case workspace</p>
+          <h1 className="font-display text-[26px] font-semibold tracking-tight text-slate-900">Is this {c.pensioner.full_name}?</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <PriorityBadge priority={c.priority} />
@@ -155,13 +155,13 @@ export default function CaseWorkspace() {
             <div className="flex items-center gap-4">
               <Avatar name={c.pensioner.full_name} size={52} />
               <div className="min-w-0">
-                <Link href={`/pensioners/${c.pensioner.id}`} className="block truncate font-semibold text-white hover:text-indigo-200">
+                <Link href={`/pensioners/${c.pensioner.id}`} className="block truncate font-semibold text-slate-900 hover:text-indigo-800">
                   {c.pensioner.full_name}
                 </Link>
                 <p className="font-mono text-xs text-slate-500">{c.pensioner.ppo_number}</p>
               </div>
             </div>
-            <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-400">
+            <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-600">
               <Badge>{c.pensioner.age} yrs</Badge>
               <Badge>{c.pensioner.gender === "F" ? "Female" : c.pensioner.gender === "M" ? "Male" : "Other"}</Badge>
               <Badge>{c.pensioner.district}</Badge>
@@ -183,11 +183,11 @@ export default function CaseWorkspace() {
           <Card title="Listen side by side" subtitle="Compare the enrolment reference with this call" icon={<Headphones className="h-4 w-4" />}>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="rounded-2xl border border-violet-400/20 bg-violet-500/[0.06] p-4">
-                <p className="label mb-3 text-violet-200/80">Enrolment reference</p>
+                <p className="label mb-3 text-violet-800">Enrolment reference</p>
                 {c.enrollment_audio_url ? <audio controls preload="none" src={api.fileUrl(c.enrollment_audio_url)} /> : <p className="text-sm text-slate-500">Not available</p>}
               </div>
               <div className="rounded-2xl border border-cyan-400/20 bg-cyan-500/[0.06] p-4">
-                <p className="label mb-3 text-cyan-200/80">This call · first answer</p>
+                <p className="label mb-3 text-cyan-800">This call · first answer</p>
                 {turns.find((t) => t.role === "pensioner" && t.audio_url) ? (
                   <audio controls preload="none" src={api.fileUrl(turns.find((t) => t.role === "pensioner" && t.audio_url)!.audio_url!)} />
                 ) : (
@@ -209,10 +209,10 @@ export default function CaseWorkspace() {
               <ol className="space-y-4">
                 {turns.map((t) => (
                   <motion.li key={t.idx} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className={cn("flex gap-3", t.role === "pensioner" && "flex-row-reverse")}>
-                    <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-full", t.role === "system" ? "bg-indigo-500/20 text-indigo-200" : "bg-cyan-500/20 text-cyan-200")}>
+                    <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-full", t.role === "system" ? "bg-indigo-500/20 text-indigo-800" : "bg-cyan-500/20 text-cyan-800")}>
                       {t.role === "system" ? <Bot className="h-4 w-4" /> : <User className="h-4 w-4" />}
                     </span>
-                    <div className={cn("max-w-[85%] rounded-2xl border px-4 py-3", t.role === "system" ? "border-white/10 bg-white/[0.03]" : "border-cyan-400/20 bg-cyan-500/[0.06]")}>
+                    <div className={cn("max-w-[85%] rounded-2xl border px-4 py-3", t.role === "system" ? "border-slate-200 bg-slate-50" : "border-cyan-400/20 bg-cyan-500/[0.06]")}>
                       <div className="mb-1 flex items-center gap-2 text-[11px] text-slate-500">
                         <span className="uppercase tracking-wider">{t.kind.replace("_", " ")}</span>
                         {t.duration_s ? <span>· {t.duration_s.toFixed(1)}s</span> : null}
@@ -220,7 +220,7 @@ export default function CaseWorkspace() {
                           <span
                             className={cn(
                               "ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold normal-case",
-                              t.scores.stt === "wispr-flow" ? "bg-gradient-to-r from-indigo-500/30 to-fuchsia-500/30 text-indigo-100" : "bg-white/[0.06] text-slate-400"
+                              t.scores.stt === "wispr-flow" ? "bg-gradient-to-r from-indigo-500/30 to-fuchsia-500/30 text-indigo-800" : "bg-slate-100 text-slate-600"
                             )}
                             title="Speech-to-text engine that produced this transcript"
                           >
@@ -228,12 +228,12 @@ export default function CaseWorkspace() {
                           </span>
                         )}
                       </div>
-                      <p className="text-[13.5px] leading-relaxed text-slate-100">{t.text}</p>
+                      <p className="text-[13.5px] leading-relaxed text-slate-900">{t.text}</p>
                       {t.audio_url && <audio controls preload="none" src={api.fileUrl(t.audio_url)} className="mt-2.5" />}
                       {t.scores && (
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           {Object.entries(t.scores).filter(([k]) => k !== "stt").map(([k, v]) => (
-                            <span key={k} className="rounded-md bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10.5px] text-slate-300">
+                            <span key={k} className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10.5px] text-slate-700">
                               {k.replace(/_/g, " ")}{" "}
                               {typeof v === "number" ? (v <= 1 ? `${(v * 100).toFixed(0)}%` : v.toFixed(1)) : (v ?? "—")}
                             </span>
@@ -249,11 +249,11 @@ export default function CaseWorkspace() {
 
           {c.history.length > 0 && (
             <Card title="Previous attempts" icon={<RotateCcw className="h-4 w-4" />} bodyClassName="p-0">
-              <ul className="divide-y divide-white/[0.05]">
+              <ul className="divide-y divide-slate-200">
                 {c.history.map((h) => (
                   <li key={h.id} className="flex items-center gap-4 px-5 py-3 text-sm">
                     <DecisionBadge decision={h.decision} />
-                    <span className="text-slate-300">{fmtDateTime(h.started_at)}</span>
+                    <span className="text-slate-700">{fmtDateTime(h.started_at)}</span>
                     <span className="num ml-auto text-slate-500">score {h.scores.combined !== null ? (h.scores.combined * 100).toFixed(0) : "—"}</span>
                   </li>
                 ))}
@@ -267,22 +267,22 @@ export default function CaseWorkspace() {
           <div className="glass-strong relative overflow-hidden p-5 xl:sticky xl:top-24">
             <div className="absolute inset-x-0 top-0 h-px bg-brand-gradient" />
             <div className="mb-4 flex items-center gap-2">
-              <Gavel className="h-4 w-4 text-indigo-300" />
-              <h3 className="text-[15px] font-semibold text-white">Decision</h3>
+              <Gavel className="h-4 w-4 text-indigo-700" />
+              <h3 className="text-[15px] font-semibold text-slate-900">Decision</h3>
             </div>
 
             {/* Maker */}
             {isMakerStage && !canMake && (
-              <div className="flex gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-slate-300">
+              <div className="flex gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
                 <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
                 <p>
-                  Assigned to <b className="text-white">{c.assigned_to?.name}</b>. Only they can record the first decision.
+                  Assigned to <b className="text-slate-900">{c.assigned_to?.name}</b>. Only they can record the first decision.
                 </p>
               </div>
             )}
 
             {canMake && !c.assigned_to && (
-              <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-indigo-400/25 bg-indigo-500/10 p-3.5 text-sm text-indigo-100">
+              <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-indigo-400/25 bg-indigo-500/10 p-3.5 text-sm text-indigo-800">
                 <span>Unassigned — claim to work on it.</span>
                 <Button size="sm" variant="primary" icon={<Hand className="h-3.5 w-3.5" />} loading={busy} onClick={claim}>
                   Claim
@@ -299,7 +299,7 @@ export default function CaseWorkspace() {
                     onClick={() => setChoice(r.value)}
                     className={cn(
                       "flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition",
-                      choice === r.value ? TONE_CLS[r.tone] : "border-white/10 bg-white/[0.02] text-slate-300 hover:border-white/20"
+                      choice === r.value ? TONE_CLS[r.tone] : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300"
                     )}
                   >
                     <r.icon className="mt-0.5 h-4 w-4 shrink-0" />
@@ -332,9 +332,9 @@ export default function CaseWorkspace() {
             {c.status === "awaiting_checker" && maker && (
               <div className="space-y-4">
                 <div className="rounded-xl border border-violet-400/25 bg-violet-500/10 p-4">
-                  <p className="label mb-1 text-violet-200/80">Maker decision</p>
-                  <p className="text-sm font-semibold capitalize text-white">{String(maker.decision).replace("_", " ")}</p>
-                  <p className="mt-1 text-[13px] text-slate-300">“{maker.notes}”</p>
+                  <p className="label mb-1 text-violet-800">Maker decision</p>
+                  <p className="text-sm font-semibold capitalize text-slate-900">{String(maker.decision).replace("_", " ")}</p>
+                  <p className="mt-1 text-[13px] text-slate-700">“{maker.notes}”</p>
                   <p className="mt-2 text-[11.5px] text-slate-500">
                     {maker.officer_name} · {fmtDateTime(maker.at)}
                   </p>
@@ -357,7 +357,7 @@ export default function CaseWorkspace() {
                     </div>
                   </>
                 ) : (
-                  <div className="flex gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-slate-300">
+                  <div className="flex gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
                     <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
                     <p>
                       {maker.officer_id === officer?.id
@@ -371,13 +371,13 @@ export default function CaseWorkspace() {
 
             {c.status === "resolved" && (
               <div className="rounded-xl border border-emerald-400/25 bg-emerald-500/10 p-4">
-                <p className="label mb-1 text-emerald-200/80">Resolved</p>
-                <p className="text-lg font-semibold capitalize text-white">{(c.resolution ?? "—").replace("_", " ")}</p>
+                <p className="label mb-1 text-emerald-800">Resolved</p>
+                <p className="text-lg font-semibold capitalize text-slate-900">{(c.resolution ?? "—").replace("_", " ")}</p>
               </div>
             )}
 
-            <div className="mt-5 flex gap-3 rounded-xl border border-emerald-400/15 bg-emerald-500/[0.05] p-3.5 text-[12.5px] text-emerald-100/80">
-              <HeartHandshake className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+            <div className="mt-5 flex gap-3 rounded-xl border border-emerald-400/15 bg-emerald-500/[0.05] p-3.5 text-[12.5px] text-emerald-800">
+              <HeartHandshake className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
               <p>Rejection never stops a pension automatically — it triggers a callback or a field visit first.</p>
             </div>
           </div>
@@ -391,12 +391,12 @@ export default function CaseWorkspace() {
                   <li key={i} className="flex gap-3">
                     <Avatar name={d.officer_name} size={30} />
                     <div className="min-w-0">
-                      <p className="text-[13px] text-white">
+                      <p className="text-[13px] text-slate-900">
                         <b>{d.officer_name}</b> <span className="text-slate-500">· {d.stage}</span>
                       </p>
-                      <p className="text-xs capitalize text-indigo-200">{String(d.decision).replace("_", " ")}</p>
-                      <p className="mt-1 text-[12.5px] text-slate-400">{d.notes}</p>
-                      <p className="mt-1 text-[11px] text-slate-600">{fmtDateTime(d.at)}</p>
+                      <p className="text-xs capitalize text-indigo-800">{String(d.decision).replace("_", " ")}</p>
+                      <p className="mt-1 text-[12.5px] text-slate-600">{d.notes}</p>
+                      <p className="mt-1 text-[11px] text-slate-400">{fmtDateTime(d.at)}</p>
                     </div>
                   </li>
                 ))}

@@ -27,10 +27,10 @@ const ICONS = {
 };
 
 const TONE = {
-  success: "text-emerald-300 border-emerald-400/20",
-  error: "text-rose-300 border-rose-400/20",
-  info: "text-cyan-300 border-cyan-400/20",
-  warning: "text-amber-300 border-amber-400/20",
+  success: "text-emerald-700 border-emerald-400/20",
+  error: "text-rose-700 border-rose-400/20",
+  info: "text-cyan-700 border-cyan-400/20",
+  warning: "text-amber-700 border-amber-400/20",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -66,10 +66,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               >
                 <Icon className="mt-0.5 h-5 w-5 shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-white">{t.title}</p>
-                  {t.description && <p className="mt-0.5 text-[13px] leading-snug text-slate-400">{t.description}</p>}
+                  <p className="text-sm font-semibold text-slate-900">{t.title}</p>
+                  {t.description && <p className="mt-0.5 text-[13px] leading-snug text-slate-600">{t.description}</p>}
                 </div>
-                <button onClick={() => dismiss(t.id)} className="text-slate-500 transition hover:text-white" aria-label="Dismiss">
+                <button onClick={() => dismiss(t.id)} className="text-slate-500 transition hover:text-slate-900" aria-label="Dismiss">
                   <X className="h-4 w-4" />
                 </button>
               </motion.div>

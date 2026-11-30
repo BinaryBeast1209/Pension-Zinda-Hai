@@ -51,7 +51,7 @@ export default function PensionersPage() {
       />
 
       <Card bodyClassName="p-0">
-        <div className="flex flex-col gap-3 border-b border-white/[0.06] p-4 lg:flex-row lg:items-center">
+        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 lg:flex-row lg:items-center">
           <Tabs
             layoutId="pens-tabs"
             tabs={STATUS_TABS}
@@ -133,7 +133,7 @@ export default function PensionersPage() {
                       <div className="flex items-center gap-3">
                         <Avatar name={p.full_name} size={34} />
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-white group-hover:text-indigo-200">{p.full_name}</p>
+                          <p className="truncate font-medium text-slate-900 group-hover:text-indigo-800">{p.full_name}</p>
                           <p className="truncate text-xs text-slate-500">
                             {p.full_name_native ? `${p.full_name_native} · ` : ""}
                             {p.age} yrs · {p.gender}
@@ -150,17 +150,17 @@ export default function PensionersPage() {
                     <td className={tableCls.td}>
                       <div className="flex items-center gap-2">
                         <PensionerStatusBadge status={p.status} />
-                        {p.voiceprint_active && <Mic2 className="h-3.5 w-3.5 text-violet-300" aria-label="Voiceprint active" />}
+                        {p.voiceprint_active && <Mic2 className="h-3.5 w-3.5 text-violet-700" aria-label="Voiceprint active" />}
                       </div>
                     </td>
                     <td className={tableCls.td}>
                       {p.certificate_valid_until ? (
                         <div>
-                          <p className="text-[13px] text-slate-200">Valid to {fmtDate(p.certificate_valid_until)}</p>
+                          <p className="text-[13px] text-slate-800">Valid to {fmtDate(p.certificate_valid_until)}</p>
                           <p className="text-[11.5px] text-slate-500">Verified {ago(p.last_verified_at)}</p>
                         </div>
                       ) : (
-                        <span className="text-xs text-slate-600">None this cycle</span>
+                        <span className="text-xs text-slate-400">None this cycle</span>
                       )}
                     </td>
                   </tr>

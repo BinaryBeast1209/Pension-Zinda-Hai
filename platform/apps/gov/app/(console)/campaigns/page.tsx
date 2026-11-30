@@ -72,12 +72,12 @@ export default function CampaignsPage() {
       />
 
       <div className="mb-6 flex items-start gap-4 rounded-2xl border border-cyan-400/20 bg-gradient-to-r from-cyan-500/[0.08] via-indigo-500/[0.05] to-transparent p-5">
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cyan-500/15 text-cyan-300">
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cyan-500/15 text-cyan-700">
           <Sparkles className="h-5 w-5" />
         </div>
         <div>
-          <p className="text-sm font-semibold text-white">Smart scheduling</p>
-          <p className="mt-1 text-[13px] text-slate-400">
+          <p className="text-sm font-semibold text-slate-900">Smart scheduling</p>
+          <p className="mt-1 text-[13px] text-slate-600">
             Pensioners with a recent passive life signal — a biometric bank withdrawal, an Aadhaar authentication, a hospital visit — are skipped automatically. Fewer
             calls, less disturbance for the elderly, lower cost.
           </p>
@@ -122,12 +122,12 @@ export default function CampaignsPage() {
                 <div className="relative flex items-start justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-lg font-semibold text-white">{c.name}</h3>
+                      <h3 className="text-lg font-semibold text-slate-900">{c.name}</h3>
                       <Badge tone={c.status === "running" ? "emerald" : c.status === "draft" ? "indigo" : "slate"} dot pulse={c.status === "running"}>
                         {c.status[0].toUpperCase() + c.status.slice(1)}
                       </Badge>
                     </div>
-                    <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-slate-400">
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-slate-600">
                       <span className="flex items-center gap-1.5">
                         <CalendarRange className="h-3.5 w-3.5" />
                         {fmtDate(c.window_start)} – {fmtDate(c.window_end)}
@@ -146,12 +146,12 @@ export default function CampaignsPage() {
 
                 <div className="relative mt-6 grid grid-cols-4 gap-3">
                   {[
-                    { icon: Target, label: "Targeted", v: c.targeted, cls: "text-white" },
-                    { icon: HeartPulse, label: "Skipped", v: c.skipped_passive, cls: "text-cyan-300" },
-                    { icon: PhoneOutgoing, label: "Called", v: c.called, cls: "text-indigo-200" },
-                    { icon: BadgeCheck, label: "Verified", v: c.verified, cls: "text-emerald-300" },
+                    { icon: Target, label: "Targeted", v: c.targeted, cls: "text-slate-900" },
+                    { icon: HeartPulse, label: "Skipped", v: c.skipped_passive, cls: "text-cyan-700" },
+                    { icon: PhoneOutgoing, label: "Called", v: c.called, cls: "text-indigo-800" },
+                    { icon: BadgeCheck, label: "Verified", v: c.verified, cls: "text-emerald-700" },
                   ].map((s) => (
-                    <div key={s.label} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
+                    <div key={s.label} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                       <s.icon className="h-3.5 w-3.5 text-slate-500" />
                       <p className={cn("num mt-2 text-xl font-semibold", s.cls)}>{fmtNum(s.v)}</p>
                       <p className="text-[11px] text-slate-500">{s.label}</p>
@@ -162,19 +162,19 @@ export default function CampaignsPage() {
                 <div className="relative mt-5 space-y-3">
                   <div>
                     <div className="mb-1.5 flex justify-between text-xs">
-                      <span className="text-slate-400">Calls placed</span>
-                      <span className="num text-slate-300">{Math.round(calledPct * 100)}%</span>
+                      <span className="text-slate-600">Calls placed</span>
+                      <span className="num text-slate-700">{Math.round(calledPct * 100)}%</span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-white/[0.06]">
+                    <div className="h-1.5 rounded-full bg-slate-100">
                       <motion.div className="h-full rounded-full bg-brand-gradient" initial={{ width: 0 }} animate={{ width: `${calledPct * 100}%` }} transition={{ duration: 0.9 }} />
                     </div>
                   </div>
                   <div>
                     <div className="mb-1.5 flex justify-between text-xs">
-                      <span className="text-slate-400">Life confirmed (incl. passive)</span>
-                      <span className="num text-slate-300">{Math.round(verifiedPct * 100)}%</span>
+                      <span className="text-slate-600">Life confirmed (incl. passive)</span>
+                      <span className="num text-slate-700">{Math.round(verifiedPct * 100)}%</span>
                     </div>
-                    <div className="flex h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+                    <div className="flex h-1.5 overflow-hidden rounded-full bg-slate-100">
                       <motion.div className="h-full bg-cyan-400" initial={{ width: 0 }} animate={{ width: `${c.targeted ? (c.skipped_passive / c.targeted) * 100 : 0}%` }} transition={{ duration: 0.9 }} />
                       <motion.div className="h-full bg-emerald-400" initial={{ width: 0 }} animate={{ width: `${c.targeted ? (c.verified / c.targeted) * 100 : 0}%` }} transition={{ duration: 0.9, delay: 0.2 }} />
                     </div>

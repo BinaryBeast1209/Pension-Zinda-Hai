@@ -63,7 +63,7 @@ export default function CertificatesPage() {
       />
 
       <Card bodyClassName="p-0">
-        <div className="flex items-center gap-3 border-b border-white/[0.06] p-4">
+        <div className="flex items-center gap-3 border-b border-slate-200 p-4">
           <Input
             className="max-w-md"
             placeholder="Certificate number, pensioner name or PPO"
@@ -102,21 +102,21 @@ export default function CertificatesPage() {
                 {data?.items.map((c) => (
                   <tr key={c.id} className={tableCls.tr}>
                     <td className={tableCls.td}>
-                      <p className="font-mono text-[13px] text-white">{c.certificate_number}</p>
+                      <p className="font-mono text-[13px] text-slate-900">{c.certificate_number}</p>
                       <p className="text-[11.5px] text-slate-500">Cycle {c.cycle}</p>
                     </td>
                     <td className={tableCls.td}>
-                      <Link href={`/pensioners/${c.pensioner_id}`} className="font-medium text-slate-100 hover:text-indigo-200">
+                      <Link href={`/pensioners/${c.pensioner_id}`} className="font-medium text-slate-900 hover:text-indigo-800">
                         {c.pensioner_name}
                       </Link>
                       <p className="font-mono text-[11.5px] text-slate-500">{c.ppo_number}</p>
                     </td>
                     <td className={`${tableCls.td} text-[13px]`}>{METHOD_LABEL[c.method]}</td>
                     <td className={`${tableCls.td} text-[13px]`}>
-                      {fmtDate(c.issued_at)} <span className="text-slate-600">→</span> {fmtDate(c.valid_until)}
+                      {fmtDate(c.issued_at)} <span className="text-slate-400">→</span> {fmtDate(c.valid_until)}
                     </td>
                     <td className={tableCls.td}>
-                      <span className="font-mono text-[11.5px] text-cyan-300/80" title={c.signature}>
+                      <span className="font-mono text-[11.5px] text-cyan-700" title={c.signature}>
                         {truncHash(c.signature, 10)}
                       </span>
                     </td>
@@ -134,7 +134,7 @@ export default function CertificatesPage() {
                           </Button>
                         </a>
                         {canRevoke && c.status === "valid" && (
-                          <Button size="sm" variant="ghost" className="text-rose-300 hover:bg-rose-500/10" icon={<Ban className="h-3.5 w-3.5" />} onClick={() => setRevoking(c)}>
+                          <Button size="sm" variant="ghost" className="text-rose-700 hover:bg-rose-500/10" icon={<Ban className="h-3.5 w-3.5" />} onClick={() => setRevoking(c)}>
                             Revoke
                           </Button>
                         )}
@@ -166,7 +166,7 @@ export default function CertificatesPage() {
           </>
         }
       >
-        <p className="mb-4 text-sm text-slate-400">
+        <p className="mb-4 text-sm text-slate-600">
           Revocation is immediate. Disbursing agencies verifying this certificate will see it as revoked and the pensioner will be scheduled for re-verification.
         </p>
         <Field label="Reason" hint="Minimum 8 characters · recorded in the audit trail">

@@ -20,10 +20,10 @@ type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "bg-brand-gradient text-white shadow-glow hover:brightness-110 active:brightness-95 disabled:opacity-50 bg-[length:200%_200%] animate-gradient-x",
-  secondary: "bg-white/[0.06] text-slate-100 border border-white/10 hover:bg-white/[0.1] hover:border-white/20",
-  ghost: "text-slate-300 hover:bg-white/[0.06] hover:text-white",
-  outline: "border border-white/15 text-slate-200 hover:border-indigo-400/60 hover:text-white hover:bg-indigo-500/10",
+    "bg-indigo-600 text-white shadow-glow hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-50",
+  secondary: "bg-white text-slate-800 border border-slate-300 hover:bg-slate-50 hover:border-slate-400",
+  ghost: "text-slate-700 hover:bg-slate-100 hover:text-slate-900",
+  outline: "border border-slate-300 text-slate-800 hover:border-indigo-400/60 hover:text-slate-900 hover:bg-indigo-500/10",
   danger: "bg-rose-500/90 text-white hover:bg-rose-500 shadow-[0_8px_30px_-10px_rgba(244,63,94,0.7)]",
   success: "bg-emerald-500/90 text-white hover:bg-emerald-500 shadow-[0_8px_30px_-10px_rgba(16,185,129,0.7)]",
 };
@@ -85,16 +85,16 @@ export function Card({
   return (
     <section className={cn("glass relative overflow-hidden", className)}>
       {(title || action) && (
-        <header className="flex items-start justify-between gap-4 border-b border-white/[0.06] px-5 py-4">
+        <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
           <div className="flex min-w-0 items-center gap-3">
             {icon && (
-              <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.04] text-indigo-300">
+              <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-slate-200 bg-slate-50 text-indigo-700">
                 {icon}
               </div>
             )}
             <div className="min-w-0">
-              {title && <h3 className="truncate text-[15px] font-semibold text-white">{title}</h3>}
-              {subtitle && <p className="mt-0.5 text-[13px] text-slate-400">{subtitle}</p>}
+              {title && <h3 className="truncate text-[15px] font-semibold text-slate-900">{title}</h3>}
+              {subtitle && <p className="mt-0.5 text-[13px] text-slate-600">{subtitle}</p>}
             </div>
           </div>
           {action}
@@ -110,14 +110,14 @@ export function Card({
 export type Tone = "neutral" | "indigo" | "cyan" | "emerald" | "amber" | "rose" | "violet" | "slate";
 
 const TONES: Record<Tone, string> = {
-  neutral: "bg-white/[0.06] text-slate-300 border-white/10",
-  slate: "bg-slate-500/10 text-slate-400 border-slate-500/20",
-  indigo: "bg-indigo-500/10 text-indigo-300 border-indigo-400/25",
-  cyan: "bg-cyan-500/10 text-cyan-300 border-cyan-400/25",
-  emerald: "bg-emerald-500/10 text-emerald-300 border-emerald-400/25",
-  amber: "bg-amber-500/10 text-amber-300 border-amber-400/25",
-  rose: "bg-rose-500/10 text-rose-300 border-rose-400/25",
-  violet: "bg-violet-500/10 text-violet-300 border-violet-400/25",
+  neutral: "bg-slate-100 text-slate-700 border-slate-200",
+  slate: "bg-slate-500/10 text-slate-600 border-slate-500/20",
+  indigo: "bg-indigo-500/10 text-indigo-700 border-indigo-400/25",
+  cyan: "bg-cyan-500/10 text-cyan-700 border-cyan-400/25",
+  emerald: "bg-emerald-500/10 text-emerald-700 border-emerald-400/25",
+  amber: "bg-amber-500/10 text-amber-700 border-amber-400/25",
+  rose: "bg-rose-500/10 text-rose-700 border-rose-400/25",
+  violet: "bg-violet-500/10 text-violet-700 border-violet-400/25",
 };
 
 const DOT: Record<Tone, string> = {
@@ -170,7 +170,7 @@ export function StatusDot({ tone = "emerald", pulse, className }: { tone?: Tone;
 /* ---------------- Form fields ---------------- */
 
 const fieldBase =
-  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-indigo-400/60 focus:bg-white/[0.05] focus:ring-4 focus:ring-indigo-500/10 disabled:opacity-60";
+  "w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-indigo-400/60 focus:bg-slate-50 focus:ring-4 focus:ring-indigo-500/10 disabled:opacity-60";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean; leading?: ReactNode }>(
   function Input({ className, invalid, leading, ...rest }, ref) {
@@ -228,13 +228,13 @@ export function Field({
 }) {
   return (
     <label className={cn("block", className)}>
-      <span className="mb-1.5 flex items-center gap-1 text-[13px] font-medium text-slate-300">
+      <span className="mb-1.5 flex items-center gap-1 text-[13px] font-medium text-slate-700">
         {label}
-        {required && <span className="text-indigo-300">*</span>}
+        {required && <span className="text-indigo-700">*</span>}
       </span>
       {children}
       {error ? (
-        <span className="mt-1.5 block text-xs text-rose-300">{error}</span>
+        <span className="mt-1.5 block text-xs text-rose-700">{error}</span>
       ) : hint ? (
         <span className="mt-1.5 block text-xs text-slate-500">{hint}</span>
       ) : null}
@@ -277,7 +277,7 @@ export function Modal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
         >
-          <div className="absolute inset-0 bg-ink-950/70 backdrop-blur-sm" onClick={onClose} />
+          <div className="absolute inset-0 bg-[#EEF2F7] backdrop-blur-sm" onClick={onClose} />
           <motion.div
             role="dialog"
             aria-modal="true"
@@ -295,15 +295,15 @@ export function Modal({
             <div className="absolute inset-x-0 top-0 h-px bg-brand-gradient opacity-60" />
             <div className="flex items-start justify-between gap-4 px-6 pt-5">
               <div>
-                <h2 className="text-lg font-semibold text-white">{title}</h2>
-                {subtitle && <p className="mt-1 text-sm text-slate-400">{subtitle}</p>}
+                <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+                {subtitle && <p className="mt-1 text-sm text-slate-600">{subtitle}</p>}
               </div>
-              <button onClick={onClose} className="rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-white" aria-label="Close">
+              <button onClick={onClose} className="rounded-lg p-1 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900" aria-label="Close">
                 <X className="h-5 w-5" />
               </button>
             </div>
             <div className="max-h-[70vh] overflow-y-auto px-6 py-5">{children}</div>
-            {footer && <div className="flex justify-end gap-2 border-t border-white/[0.06] bg-white/[0.02] px-6 py-4">{footer}</div>}
+            {footer && <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 px-6 py-4">{footer}</div>}
           </motion.div>
         </motion.div>
       )}
@@ -327,7 +327,7 @@ export function Tabs<T extends string>({
   className?: string;
 }) {
   return (
-    <div className={cn("inline-flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1", className)}>
+    <div className={cn("inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1", className)}>
       {tabs.map((t) => {
         const active = t.value === value;
         return (
@@ -336,19 +336,19 @@ export function Tabs<T extends string>({
             onClick={() => onChange(t.value)}
             className={cn(
               "relative flex h-8 items-center gap-2 rounded-lg px-3 text-[13px] font-medium transition",
-              active ? "text-white" : "text-slate-400 hover:text-slate-200"
+              active ? "text-slate-900" : "text-slate-600 hover:text-slate-800"
             )}
           >
             {active && (
               <motion.span
                 layoutId={layoutId}
-                className="absolute inset-0 rounded-lg border border-white/10 bg-white/[0.08]"
+                className="absolute inset-0 rounded-lg border border-slate-200 bg-slate-100"
                 transition={{ type: "spring", stiffness: 420, damping: 34 }}
               />
             )}
             <span className="relative">{t.label}</span>
             {t.count !== undefined && (
-              <span className={cn("relative rounded-md px-1.5 text-[11px] tabular-nums", active ? "bg-indigo-500/30 text-indigo-100" : "bg-white/[0.06] text-slate-400")}>
+              <span className={cn("relative rounded-md px-1.5 text-[11px] tabular-nums", active ? "bg-indigo-500/30 text-indigo-800" : "bg-slate-100 text-slate-600")}>
                 {t.count}
               </span>
             )}
@@ -366,7 +366,7 @@ export function Skeleton({ className }: { className?: string }) {
 }
 
 export function Spinner({ className }: { className?: string }) {
-  return <Loader2 className={cn("h-5 w-5 animate-spin text-indigo-300", className)} />;
+  return <Loader2 className={cn("h-5 w-5 animate-spin text-indigo-700", className)} />;
 }
 
 export function EmptyState({ title, description, action, icon }: { title: string; description?: string; action?: ReactNode; icon?: ReactNode }) {
@@ -377,19 +377,19 @@ export function EmptyState({ title, description, action, icon }: { title: string
         <svg width="112" height="80" viewBox="0 0 112 80" fill="none" className="relative">
           <rect x="8" y="14" width="96" height="58" rx="12" stroke="url(#eg)" strokeOpacity="0.6" strokeDasharray="4 5" />
           <path d="M22 50c6-14 10-14 14 0s8 14 12 0 8-22 12 0 8 14 12 0 8-10 14 0" stroke="url(#eg)" strokeWidth="2.2" strokeLinecap="round" />
-          <circle cx="92" cy="20" r="10" fill="#0D142B" stroke="url(#eg)" />
-          {icon ? null : <path d="M88 20h8M92 16v8" stroke="#22D3EE" strokeWidth="2" strokeLinecap="round" />}
+          <circle cx="92" cy="20" r="10" fill="#FFFFFF" stroke="url(#eg)" />
+          {icon ? null : <path d="M88 20h8M92 16v8" stroke="#E07B24" strokeWidth="2" strokeLinecap="round" />}
           <defs>
             <linearGradient id="eg" x1="0" y1="0" x2="112" y2="80">
-              <stop stopColor="#6366F1" />
-              <stop offset="1" stopColor="#22D3EE" />
+              <stop stopColor="#1F4E9A" />
+              <stop offset="1" stopColor="#E07B24" />
             </linearGradient>
           </defs>
         </svg>
-        {icon && <div className="absolute right-[10px] top-[10px] grid h-5 w-5 place-items-center text-cyan-300">{icon}</div>}
+        {icon && <div className="absolute right-[10px] top-[10px] grid h-5 w-5 place-items-center text-cyan-700">{icon}</div>}
       </div>
-      <p className="text-[15px] font-semibold text-white">{title}</p>
-      {description && <p className="mt-1.5 max-w-sm text-sm text-slate-400">{description}</p>}
+      <p className="text-[15px] font-semibold text-slate-900">{title}</p>
+      {description && <p className="mt-1.5 max-w-sm text-sm text-slate-600">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -398,8 +398,8 @@ export function EmptyState({ title, description, action, icon }: { title: string
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-2xl border border-rose-400/20 bg-rose-500/[0.06] px-6 py-10 text-center">
-      <p className="text-sm font-medium text-rose-200">Couldn’t load this data</p>
-      <p className="max-w-md text-[13px] text-rose-200/70">{message}</p>
+      <p className="text-sm font-medium text-rose-800">Couldn’t load this data</p>
+      <p className="max-w-md text-[13px] text-rose-800">{message}</p>
       {onRetry && (
         <Button size="sm" variant="secondary" onClick={onRetry}>
           Try again
@@ -428,9 +428,9 @@ export function PageHeader({
       className="mb-7 flex flex-col justify-between gap-4 md:flex-row md:items-end"
     >
       <div>
-        {eyebrow && <p className="label mb-2 text-indigo-300/80">{eyebrow}</p>}
-        <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-white">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-sm text-slate-400">{description}</p>}
+        {eyebrow && <p className="label mb-2 text-indigo-700">{eyebrow}</p>}
+        <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-slate-900">{title}</h1>
+        {description && <p className="mt-1.5 max-w-2xl text-sm text-slate-600">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </motion.div>
@@ -449,7 +449,7 @@ export function Avatar({ name, size = 36, className }: { name: string; size?: nu
   const idx = [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR_GRADIENTS.length;
   return (
     <div
-      className={cn("grid shrink-0 place-items-center rounded-full bg-gradient-to-br font-semibold text-white ring-1 ring-white/20", AVATAR_GRADIENTS[idx], className)}
+      className={cn("grid shrink-0 place-items-center rounded-full bg-gradient-to-br font-semibold text-white ring-1 ring-slate-300", AVATAR_GRADIENTS[idx], className)}
       style={{ width: size, height: size, fontSize: Math.max(11, size * 0.36) }}
     >
       {initials(name) || "?"}
@@ -460,7 +460,7 @@ export function Avatar({ name, size = 36, className }: { name: string; size?: nu
 export function ProgressBar({ value, className, tone = "brand" }: { value: number; className?: string; tone?: "brand" | "emerald" | "amber" | "rose" }) {
   const v = Math.max(0, Math.min(1, value || 0));
   return (
-    <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]", className)}>
+    <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-slate-100", className)}>
       <motion.div
         initial={{ width: 0 }}
         animate={{ width: `${v * 100}%` }}
@@ -479,7 +479,7 @@ export function ProgressBar({ value, className, tone = "brand" }: { value: numbe
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-white/15 bg-white/[0.06] px-1 font-mono text-[10.5px] text-slate-400">
+    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-slate-300 bg-slate-100 px-1 font-mono text-[10.5px] text-slate-600">
       {children}
     </kbd>
   );
@@ -490,10 +490,10 @@ export function Pagination({ page, size, total, onPage }: { page: number; size: 
   const from = total === 0 ? 0 : (page - 1) * size + 1;
   const to = Math.min(total, page * size);
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-white/[0.06] px-5 py-3 text-[13px] text-slate-400">
+    <div className="flex items-center justify-between gap-3 border-t border-slate-200 px-5 py-3 text-[13px] text-slate-600">
       <span>
-        Showing <span className="text-slate-200">{from}</span>–<span className="text-slate-200">{to}</span> of{" "}
-        <span className="text-slate-200">{total.toLocaleString("en-IN")}</span>
+        Showing <span className="text-slate-800">{from}</span>–<span className="text-slate-800">{to}</span> of{" "}
+        <span className="text-slate-800">{total.toLocaleString("en-IN")}</span>
       </span>
       <div className="flex items-center gap-2">
         <Button size="sm" variant="ghost" disabled={page <= 1} onClick={() => onPage(page - 1)}>
@@ -514,9 +514,9 @@ export function Pagination({ page, size, total, onPage }: { page: number; size: 
 export const tableCls = {
   wrap: "overflow-x-auto",
   table: "w-full min-w-[720px] border-collapse text-left text-sm",
-  th: "sticky top-0 z-[1] border-b border-white/[0.07] bg-ink-850/90 px-5 py-3 text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500 backdrop-blur",
-  tr: "group border-b border-white/[0.05] transition hover:bg-white/[0.025]",
-  td: "px-5 py-3.5 align-middle text-slate-300",
+  th: "sticky top-0 z-[1] border-b border-slate-200 bg-white px-5 py-3 text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500 backdrop-blur",
+  tr: "group border-b border-slate-200 transition hover:bg-slate-50",
+  td: "px-5 py-3.5 align-middle text-slate-700",
 };
 
 export function TableSkeleton({ rows = 6, cols = 5 }: { rows?: number; cols?: number }) {

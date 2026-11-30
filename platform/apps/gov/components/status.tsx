@@ -74,8 +74,8 @@ export function CertificateStatusBadge({ status }: { status: Certificate["status
 
 export function LanguageBadge({ language }: { language: Language }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[11.5px] text-slate-300">
-      <span className="font-medium text-white">{LANGUAGE_NATIVE[language]}</span>
+    <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11.5px] text-slate-700">
+      <span className="font-medium text-slate-900">{LANGUAGE_NATIVE[language]}</span>
       <span className="text-slate-500">{LANGUAGE_LABEL[language]}</span>
     </span>
   );
@@ -116,14 +116,14 @@ export function ScoreBar({ label, value, threshold, hint, compact }: { label: st
   return (
     <div className={cn("group", compact ? "space-y-1" : "space-y-1.5")}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className={cn("text-slate-300", compact ? "text-xs" : "text-[13px] font-medium")} title={hint}>
+        <span className={cn("text-slate-700", compact ? "text-xs" : "text-[13px] font-medium")} title={hint}>
           {label}
         </span>
-        <span className={cn("num", compact ? "text-xs" : "text-sm", v === null ? "text-slate-600" : v >= threshold ? "text-emerald-300" : v >= threshold - 0.15 ? "text-amber-300" : "text-rose-300")}>
+        <span className={cn("num", compact ? "text-xs" : "text-sm", v === null ? "text-slate-400" : v >= threshold ? "text-emerald-700" : v >= threshold - 0.15 ? "text-amber-700" : "text-rose-700")}>
           {v === null ? "n/a" : (v * 100).toFixed(0)}
         </span>
       </div>
-      <div className={cn("relative w-full overflow-visible rounded-full bg-white/[0.06]", compact ? "h-1.5" : "h-2")}>
+      <div className={cn("relative w-full overflow-visible rounded-full bg-slate-100", compact ? "h-1.5" : "h-2")}>
         {v !== null && (
           <motion.div
             initial={{ width: 0 }}
@@ -132,7 +132,7 @@ export function ScoreBar({ label, value, threshold, hint, compact }: { label: st
             className={cn("h-full rounded-full bg-gradient-to-r", scoreTone(v, threshold))}
           />
         )}
-        <div className="absolute -top-1 bottom-[-4px] w-px bg-white/50" style={{ left: `${threshold * 100}%` }} title={`Threshold ${(threshold * 100).toFixed(0)}`} />
+        <div className="absolute -top-1 bottom-[-4px] w-px bg-slate-200" style={{ left: `${threshold * 100}%` }} title={`Threshold ${(threshold * 100).toFixed(0)}`} />
       </div>
       {!compact && hint && <p className="text-[11.5px] text-slate-500 opacity-0 transition group-hover:opacity-100">{hint}</p>}
     </div>
@@ -157,7 +157,7 @@ export function ScoreRing({ value, size = 140, label = "Quality" }: { value: num
   return (
     <div className="relative" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.07)" strokeWidth={stroke} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(15, 23, 42, 0.07)" strokeWidth={stroke} fill="none" />
         <motion.circle
           cx={size / 2}
           cy={size / 2}
@@ -173,14 +173,14 @@ export function ScoreRing({ value, size = 140, label = "Quality" }: { value: num
         />
         <defs>
           <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#6366F1" />
-            <stop offset="100%" stopColor="#22D3EE" />
+            <stop offset="0%" stopColor="#1F4E9A" />
+            <stop offset="100%" stopColor="#E07B24" />
           </linearGradient>
         </defs>
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
-          <div className="num text-3xl font-semibold text-white">{Math.round(v * 100)}</div>
+          <div className="num text-3xl font-semibold text-slate-900">{Math.round(v * 100)}</div>
           <div className="label mt-0.5">{label}</div>
         </div>
       </div>

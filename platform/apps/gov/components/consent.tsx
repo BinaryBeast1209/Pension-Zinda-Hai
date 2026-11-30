@@ -46,18 +46,18 @@ export function ConsentPanel({ pensioner, onDone, compact }: { pensioner: Pensio
     <div className="space-y-5">
       <div className="rounded-2xl border border-indigo-400/20 bg-gradient-to-br from-indigo-500/10 to-transparent p-5">
         <div className="mb-3 flex items-center justify-between">
-          <p className="label text-indigo-200/80">Read aloud to the pensioner · {LANGUAGE_LABEL[lang]}</p>
+          <p className="label text-indigo-800">Read aloud to the pensioner · {LANGUAGE_LABEL[lang]}</p>
           {pensioner.language !== "en" && (
-            <button onClick={() => setShowEn((s) => !s)} className="text-xs text-indigo-300 hover:text-indigo-200">
+            <button onClick={() => setShowEn((s) => !s)} className="text-xs text-indigo-700 hover:text-indigo-800">
               {showEn ? `Show ${LANGUAGE_LABEL[pensioner.language]}` : "Show English"}
             </button>
           )}
         </div>
-        <p className={cn("leading-relaxed text-slate-100", compact ? "text-[15px]" : "text-[17px]")}>{CONSENT_SCRIPT[lang]}</p>
+        <p className={cn("leading-relaxed text-slate-900", compact ? "text-[15px]" : "text-[17px]")}>{CONSENT_SCRIPT[lang]}</p>
       </div>
 
       <div>
-        <p className="mb-2 text-[13px] font-medium text-slate-300">How was consent given?</p>
+        <p className="mb-2 text-[13px] font-medium text-slate-700">How was consent given?</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {(
             [
@@ -71,13 +71,13 @@ export function ConsentPanel({ pensioner, onDone, compact }: { pensioner: Pensio
               onClick={() => setMethod(o.v)}
               className={cn(
                 "flex gap-3 rounded-2xl border p-4 text-left transition",
-                method === o.v ? "border-indigo-400/50 bg-indigo-500/10" : "border-white/10 bg-white/[0.02] hover:border-white/20"
+                method === o.v ? "border-indigo-400/50 bg-indigo-500/10" : "border-slate-200 bg-slate-50 hover:border-slate-300"
               )}
             >
-              <o.icon className={cn("mt-0.5 h-5 w-5 shrink-0", method === o.v ? "text-indigo-300" : "text-slate-500")} />
+              <o.icon className={cn("mt-0.5 h-5 w-5 shrink-0", method === o.v ? "text-indigo-700" : "text-slate-500")} />
               <div>
-                <p className="text-sm font-medium text-white">{o.t}</p>
-                <p className="mt-0.5 text-xs text-slate-400">{o.d}</p>
+                <p className="text-sm font-medium text-slate-900">{o.t}</p>
+                <p className="mt-0.5 text-xs text-slate-600">{o.d}</p>
               </div>
             </button>
           ))}
@@ -90,7 +90,7 @@ export function ConsentPanel({ pensioner, onDone, compact }: { pensioner: Pensio
 
       <div className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-xs text-slate-500">
-          <ShieldCheck className="h-4 w-4 text-cyan-300" /> Recorded under DPDP Act 2023 with your officer ID.
+          <ShieldCheck className="h-4 w-4 text-cyan-700" /> Recorded under DPDP Act 2023 with your officer ID.
         </p>
         <Button variant="primary" onClick={save} loading={saving}>
           Pensioner agrees — record consent

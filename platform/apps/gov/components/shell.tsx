@@ -91,9 +91,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <motion.aside
         animate={{ width: collapsed ? 76 : 256 }}
         transition={{ type: "spring", stiffness: 300, damping: 32 }}
-        className="sticky top-0 flex h-screen shrink-0 flex-col border-r border-white/[0.06] bg-ink-900/70 backdrop-blur-xl"
+        className="sticky top-0 flex h-screen shrink-0 flex-col border-r border-slate-200 bg-white"
       >
-        <div className={cn("flex h-16 items-center border-b border-white/[0.06]", collapsed ? "justify-center px-2" : "px-5")}>
+        <div className={cn("flex h-16 items-center border-b border-slate-200", collapsed ? "justify-center px-2" : "px-5")}>
           <Link href="/dashboard">
             <BrandLockup collapsed={collapsed} />
           </Link>
@@ -105,7 +105,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             if (!secItems.length) return null;
             return (
               <div key={sec} className="mb-5">
-                {!collapsed && <p className="label mb-2 px-3 text-[10px] text-slate-600">{sec}</p>}
+                {!collapsed && <p className="label mb-2 px-3 text-[10px] text-slate-400">{sec}</p>}
                 <ul className="space-y-0.5">
                   {secItems.map((item) => {
                     const active = pathname === item.href || pathname.startsWith(item.href + "/");
@@ -116,20 +116,20 @@ export function AppShell({ children }: { children: ReactNode }) {
                           href={item.href}
                           title={collapsed ? item.label : undefined}
                           className={cn(
-                            "relative flex h-10 items-center gap-3 rounded-xl text-[13.5px] font-medium transition",
+                            "relative flex h-10 items-center gap-3 rounded-lg text-[13.5px] font-medium transition",
                             collapsed ? "justify-center" : "px-3",
-                            active ? "text-white" : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-100"
+                            active ? "font-semibold text-indigo-800" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                           )}
                         >
                           {active && (
                             <motion.span
                               layoutId="nav-active"
-                              className="absolute inset-0 rounded-xl border border-indigo-400/25 bg-gradient-to-r from-indigo-500/20 via-violet-500/10 to-transparent"
+                              className="absolute inset-0 rounded-lg border border-indigo-200 bg-indigo-50"
                               transition={{ type: "spring", stiffness: 420, damping: 34 }}
                             />
                           )}
                           {active && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-brand-gradient" />}
-                          <Icon className={cn("relative h-[18px] w-[18px] shrink-0", active && "text-indigo-200")} />
+                          <Icon className={cn("relative h-[18px] w-[18px] shrink-0", active && "text-indigo-800")} />
                           {!collapsed && <span className="relative truncate">{item.label}</span>}
                         </Link>
                       </li>
@@ -142,8 +142,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
 
         {!collapsed && (
-          <div className="mx-3 mb-3 rounded-xl border border-white/[0.07] bg-gradient-to-br from-indigo-500/10 to-cyan-500/5 p-3.5">
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-200">
+          <div className="mx-3 mb-3 rounded-xl border border-slate-200 bg-gradient-to-br from-indigo-500/10 to-cyan-500/5 p-3.5">
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-800">
               <StatusDot tone="emerald" pulse /> All systems operational
             </div>
             <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-500">Data resident in India · AES-256 at rest · Audit chain sealed</p>
@@ -152,7 +152,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <button
           onClick={toggle}
-          className="flex h-12 items-center justify-center gap-2 border-t border-white/[0.06] text-xs text-slate-500 transition hover:text-white"
+          className="flex h-12 items-center justify-center gap-2 border-t border-slate-200 text-xs text-slate-500 transition hover:text-slate-900"
         >
           {collapsed ? <ChevronsRight className="h-4 w-4" /> : <><ChevronsLeft className="h-4 w-4" /> Collapse</>}
         </button>
@@ -160,16 +160,24 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-white/[0.06] bg-ink-900/60 px-6 backdrop-blur-xl">
+        {/* Official band, as on government MIS portals */}
+        <div className="flex h-9 items-center justify-between gap-4 bg-[#0B2E5C] px-6 pt-1 text-[12px] text-white">
+          <span className="truncate font-semibold tracking-wide">Pension Department · Life Certificate Monitoring System · National pilot</span>
+          <span className="hidden shrink-0 text-white/80 md:inline">
+            Demonstration console · not an official Government website ·{" "}
+            {new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+          </span>
+        </div>
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-slate-200 bg-white px-6">
           <div className="hidden min-w-0 items-center gap-2 text-[13px] text-slate-500 lg:flex">
             <span>Pension Department</span>
-            <span className="text-slate-700">/</span>
-            <span className="truncate font-medium text-slate-200">{crumb?.label ?? "Console"}</span>
+            <span className="text-slate-300">/</span>
+            <span className="truncate font-medium text-slate-800">{crumb?.label ?? "Console"}</span>
           </div>
 
           <button
             onClick={() => setPaletteOpen(true)}
-            className="group ml-auto flex h-10 w-full max-w-md items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 text-[13px] text-slate-500 transition hover:border-white/20 hover:bg-white/[0.05] lg:ml-6"
+            className="group ml-auto flex h-10 w-full max-w-md items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-[13px] text-slate-500 transition hover:border-slate-300 hover:bg-slate-50 lg:ml-6"
           >
             <Search className="h-4 w-4" />
             <span className="flex-1 text-left">Search pensioners by name, PPO or phone…</span>
@@ -181,7 +189,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <Link
             href="/pensioners/new"
-            className="hidden h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-[13px] font-medium text-slate-200 transition hover:border-indigo-400/40 hover:text-white xl:flex"
+            className="hidden h-10 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-[13px] font-medium text-slate-800 transition hover:border-indigo-400/40 hover:text-slate-900 xl:flex"
           >
             <UserPlus className="h-4 w-4" /> Register
           </Link>
@@ -189,12 +197,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="relative">
             <button
               onClick={() => setMenuOpen((o) => !o)}
-              className="flex items-center gap-3 rounded-xl border border-transparent py-1 pl-1 pr-3 transition hover:border-white/10 hover:bg-white/[0.04]"
+              className="flex items-center gap-3 rounded-xl border border-transparent py-1 pl-1 pr-3 transition hover:border-slate-200 hover:bg-slate-50"
             >
               <Avatar name={officer?.name ?? "Officer"} size={34} />
               <div className="hidden text-left leading-tight md:block">
-                <p className="text-[13px] font-medium text-white">{officer?.name}</p>
-                <p className="text-[11px] text-indigo-300/80">{officer ? ROLE_LABEL[officer.role] : ""}</p>
+                <p className="text-[13px] font-medium text-slate-900">{officer?.name}</p>
+                <p className="text-[11px] text-indigo-700">{officer ? ROLE_LABEL[officer.role] : ""}</p>
               </div>
             </button>
             <AnimatePresence>
@@ -207,15 +215,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                     exit={{ opacity: 0, y: -6, scale: 0.98 }}
                     className="glass-strong absolute right-0 top-12 z-50 w-72 p-2"
                   >
-                    <div className="border-b border-white/[0.06] px-3 py-3">
-                      <p className="text-sm font-medium text-white">{officer?.name}</p>
-                      <p className="text-xs text-slate-400">{officer?.email}</p>
+                    <div className="border-b border-slate-200 px-3 py-3">
+                      <p className="text-sm font-medium text-slate-900">{officer?.name}</p>
+                      <p className="text-xs text-slate-600">{officer?.email}</p>
                       <p className="mt-2 text-xs text-slate-500">{officer?.org}</p>
                       {officer?.district && <p className="text-xs text-slate-500">District: {officer.district}</p>}
                     </div>
                     <button
                       onClick={logout}
-                      className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-rose-300 transition hover:bg-rose-500/10"
+                      className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-rose-700 transition hover:bg-rose-500/10"
                     >
                       <LogOut className="h-4 w-4" /> Sign out
                     </button>
@@ -234,7 +242,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </motion.div>
         </main>
 
-        <footer className="border-t border-white/[0.05] px-6 py-4 text-[11.5px] text-slate-600 xl:px-10">
+        <footer className="border-t border-slate-200 px-6 py-4 text-[11.5px] text-slate-400 xl:px-10">
           Pension Zinda Hai · Pilot deployment · All actions are recorded in a tamper-evident audit trail.
         </footer>
       </div>
@@ -313,7 +321,7 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-[90] flex items-start justify-center px-4 pt-[12vh]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-ink-950/70 backdrop-blur-sm" onClick={onClose} />
+          <div className="absolute inset-0 bg-[#EEF2F7] backdrop-blur-sm" onClick={onClose} />
           <motion.div
             initial={{ opacity: 0, y: -12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -321,8 +329,8 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
             transition={{ type: "spring", stiffness: 400, damping: 32 }}
             className="glass-strong relative w-full max-w-2xl overflow-hidden"
           >
-            <div className="flex items-center gap-3 border-b border-white/[0.07] px-5">
-              <Search className="h-5 w-5 text-indigo-300" />
+            <div className="flex items-center gap-3 border-b border-slate-200 px-5">
+              <Search className="h-5 w-5 text-indigo-700" />
               <input
                 ref={inputRef}
                 value={q}
@@ -332,9 +340,9 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
                 }}
                 onKeyDown={onKeyDown}
                 placeholder="Search pensioners, PPO numbers, phone — or jump to a page"
-                className="h-14 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-slate-500"
+                className="h-14 flex-1 bg-transparent text-[15px] text-slate-900 outline-none placeholder:text-slate-500"
               />
-              {loading && <Activity className="h-4 w-4 animate-pulse text-cyan-300" />}
+              {loading && <Activity className="h-4 w-4 animate-pulse text-cyan-700" />}
               <Kbd>esc</Kbd>
             </div>
             <div className="max-h-[56vh] overflow-y-auto p-2">
@@ -344,11 +352,11 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
                   key={p.id}
                   onMouseEnter={() => setActive(i)}
                   onClick={() => go(`/pensioners/${p.id}`)}
-                  className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition", active === i ? "bg-white/[0.07]" : "hover:bg-white/[0.04]")}
+                  className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition", active === i ? "bg-slate-100" : "hover:bg-slate-50")}
                 >
                   <Avatar name={p.full_name} size={32} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-white">
+                    <p className="truncate text-sm font-medium text-slate-900">
                       {p.full_name} {p.full_name_native && <span className="ml-1 text-slate-500">{p.full_name_native}</span>}
                     </p>
                     <p className="truncate font-mono text-[11.5px] text-slate-500">
@@ -371,16 +379,16 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
                     key={n.href + n.label}
                     onMouseEnter={() => setActive(idx)}
                     onClick={() => go(n.href)}
-                    className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition", active === idx ? "bg-white/[0.07] text-white" : "text-slate-300 hover:bg-white/[0.04]")}
+                    className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition", active === idx ? "bg-slate-100 text-slate-900" : "text-slate-700 hover:bg-slate-50")}
                   >
-                    <Icon className="h-4 w-4 text-indigo-300" />
+                    <Icon className="h-4 w-4 text-indigo-700" />
                     <span className="flex-1">{n.label}</span>
                     {active === idx && <CornerDownLeft className="h-4 w-4 text-slate-500" />}
                   </button>
                 );
               })}
             </div>
-            <div className="flex items-center gap-4 border-t border-white/[0.06] px-5 py-2.5 text-[11px] text-slate-500">
+            <div className="flex items-center gap-4 border-t border-slate-200 px-5 py-2.5 text-[11px] text-slate-500">
               <span className="flex items-center gap-1">
                 <Kbd>↑</Kbd>
                 <Kbd>↓</Kbd> navigate
@@ -389,7 +397,7 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
                 <Kbd>↵</Kbd> open
               </span>
               <span className="ml-auto flex items-center gap-1.5">
-                <BadgeCheck className="h-3.5 w-3.5 text-cyan-300" /> Searches are audit-logged
+                <BadgeCheck className="h-3.5 w-3.5 text-cyan-700" /> Searches are audit-logged
               </span>
             </div>
           </motion.div>

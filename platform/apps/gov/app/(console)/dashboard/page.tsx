@@ -27,7 +27,7 @@ import { Badge, Card, ErrorState, PageHeader, ProgressBar, Skeleton, StatusDot, 
 import { DecisionBadge } from "@/components/status";
 import { useToast } from "@/components/toast";
 
-const LANG_COLORS = ["#6366F1", "#22D3EE", "#A78BFA", "#34D399"];
+const LANG_COLORS = ["#1F4E9A", "#E07B24", "#6E8FC9", "#138A4F"];
 
 function Kpi({
   label,
@@ -56,12 +56,12 @@ function Kpi({
     rose: "from-rose-500/25",
   };
   const ic: Record<string, string> = {
-    indigo: "text-indigo-300",
-    cyan: "text-cyan-300",
-    emerald: "text-emerald-300",
-    amber: "text-amber-300",
-    violet: "text-violet-300",
-    rose: "text-rose-300",
+    indigo: "text-indigo-700",
+    cyan: "text-cyan-700",
+    emerald: "text-emerald-700",
+    amber: "text-amber-700",
+    violet: "text-violet-700",
+    rose: "text-rose-700",
   };
   return (
     <motion.div
@@ -75,7 +75,7 @@ function Kpi({
         <p className="label">{label}</p>
         <Icon className={cn("h-4 w-4", ic[accent])} />
       </div>
-      <p className="num relative mt-4 text-[34px] font-semibold leading-none text-white">{format(v)}</p>
+      <p className="num relative mt-4 text-[34px] font-semibold leading-none text-slate-900">{format(v)}</p>
       {hint && <p className="relative mt-2 text-xs text-slate-500">{hint}</p>}
     </motion.div>
   );
@@ -85,12 +85,12 @@ function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: 
   if (!active || !payload?.length) return null;
   return (
     <div className="glass-strong px-3 py-2 text-xs">
-      {label && <p className="mb-1 font-medium text-white">{label}</p>}
+      {label && <p className="mb-1 font-medium text-slate-900">{label}</p>}
       {payload.map((p) => (
-        <p key={p.name} className="flex items-center gap-2 text-slate-300">
+        <p key={p.name} className="flex items-center gap-2 text-slate-700">
           <span className="h-2 w-2 rounded-full" style={{ background: p.color }} />
           <span className="capitalize">{p.name}</span>
-          <span className="num ml-auto pl-4 text-white">{fmtNum(p.value)}</span>
+          <span className="num ml-auto pl-4 text-slate-900">{fmtNum(p.value)}</span>
         </p>
       ))}
     </div>
@@ -205,7 +205,7 @@ export default function DashboardPage() {
           subtitle="Daily outcomes over the current cycle"
           icon={<Activity className="h-4 w-4" />}
           action={
-            <div className="flex items-center gap-3 text-xs text-slate-400">
+            <div className="flex items-center gap-3 text-xs text-slate-600">
               <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-400" />Verified</span>
               <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-amber-400" />Review</span>
               <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-rose-400" />Failed</span>
@@ -218,25 +218,25 @@ export default function DashboardPage() {
                 <AreaChart data={daily} margin={{ top: 10, right: 8, left: -18, bottom: 0 }}>
                   <defs>
                     <linearGradient id="gV" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#34D399" stopOpacity={0.45} />
-                      <stop offset="100%" stopColor="#34D399" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#138A4F" stopOpacity={0.45} />
+                      <stop offset="100%" stopColor="#138A4F" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="gR" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#FBBF24" stopOpacity={0.35} />
-                      <stop offset="100%" stopColor="#FBBF24" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#C98A0B" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#C98A0B" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="gF" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#FB7185" stopOpacity={0.3} />
-                      <stop offset="100%" stopColor="#FB7185" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#C8323F" stopOpacity={0.3} />
+                      <stop offset="100%" stopColor="#C8323F" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
+                  <CartesianGrid stroke="rgba(15, 23, 42, 0.05)" vertical={false} />
                   <XAxis dataKey="label" tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={20} />
                   <YAxis tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <Tooltip content={<ChartTooltip />} cursor={{ stroke: "rgba(255,255,255,0.15)" }} />
-                  <Area type="monotone" dataKey="verified" stroke="#34D399" strokeWidth={2} fill="url(#gV)" />
-                  <Area type="monotone" dataKey="review" stroke="#FBBF24" strokeWidth={2} fill="url(#gR)" />
-                  <Area type="monotone" dataKey="failed" stroke="#FB7185" strokeWidth={2} fill="url(#gF)" />
+                  <Tooltip content={<ChartTooltip />} cursor={{ stroke: "rgba(15, 23, 42, 0.15)" }} />
+                  <Area type="monotone" dataKey="verified" stroke="#138A4F" strokeWidth={2} fill="url(#gV)" />
+                  <Area type="monotone" dataKey="review" stroke="#C98A0B" strokeWidth={2} fill="url(#gR)" />
+                  <Area type="monotone" dataKey="failed" stroke="#C8323F" strokeWidth={2} fill="url(#gF)" />
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
@@ -261,7 +261,7 @@ export default function DashboardPage() {
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
                   <div>
-                    <p className="num text-2xl font-semibold text-white">{d.by_language.length}</p>
+                    <p className="num text-2xl font-semibold text-slate-900">{d.by_language.length}</p>
                     <p className="label">languages</p>
                   </div>
                 </div>
@@ -270,9 +270,9 @@ export default function DashboardPage() {
                 {d.by_language.map((l, i) => (
                   <div key={l.language} className="flex items-center gap-3">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ background: LANG_COLORS[i % LANG_COLORS.length] }} />
-                    <span className="w-20 text-[13px] text-slate-300">{LANGUAGE_LABEL[l.language]}</span>
+                    <span className="w-20 text-[13px] text-slate-700">{LANGUAGE_LABEL[l.language]}</span>
                     <ProgressBar value={l.count ? l.verified / l.count : 0} className="flex-1" />
-                    <span className="num w-20 text-right text-xs text-slate-400">
+                    <span className="num w-20 text-right text-xs text-slate-600">
                       {fmtNum(l.verified)}/{fmtNum(l.count)}
                     </span>
                   </div>
@@ -294,9 +294,9 @@ export default function DashboardPage() {
                 return (
                   <div key={x.district}>
                     <div className="mb-1.5 flex items-baseline justify-between text-[13px]">
-                      <span className="text-slate-200">{x.district}</span>
-                      <span className="num text-slate-400">
-                        {(r * 100).toFixed(0)}% <span className="text-slate-600">· {fmtNum(x.total)}</span>
+                      <span className="text-slate-800">{x.district}</span>
+                      <span className="num text-slate-600">
+                        {(r * 100).toFixed(0)}% <span className="text-slate-400">· {fmtNum(x.total)}</span>
                       </span>
                     </div>
                     <ProgressBar value={r} tone={r > 0.7 ? "emerald" : r > 0.4 ? "brand" : "amber"} />
@@ -318,13 +318,13 @@ export default function DashboardPage() {
                   <BarChart data={reasons} layout="vertical" margin={{ top: 0, right: 16, left: 0, bottom: 0 }}>
                     <defs>
                       <linearGradient id="gBar" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stopColor="#6366F1" />
-                        <stop offset="100%" stopColor="#22D3EE" />
+                        <stop offset="0%" stopColor="#1F4E9A" />
+                        <stop offset="100%" stopColor="#E07B24" />
                       </linearGradient>
                     </defs>
                     <XAxis type="number" hide />
                     <YAxis type="category" dataKey="name" width={150} tick={{ fill: "#94A3B8", fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
+                    <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(15, 23, 42, 0.03)" }} />
                     <Bar dataKey="count" fill="url(#gBar)" radius={[0, 6, 6, 0]} barSize={14} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -341,13 +341,13 @@ export default function DashboardPage() {
           title="Live verifications"
           subtitle="Most recent calls"
           action={
-            <Link href="/calls" className="flex items-center gap-1 text-xs text-indigo-300 hover:text-indigo-200">
+            <Link href="/calls" className="flex items-center gap-1 text-xs text-indigo-700 hover:text-indigo-800">
               All <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           }
           bodyClassName="p-0"
         >
-          <ul className="max-h-[330px] divide-y divide-white/[0.05] overflow-y-auto">
+          <ul className="max-h-[330px] divide-y divide-slate-200 overflow-y-auto">
             {(d?.recent ?? []).map((s, i) => (
               <motion.li
                 key={s.id}
@@ -361,7 +361,7 @@ export default function DashboardPage() {
                   pulse={s.status === "in_progress"}
                 />
                 <div className="min-w-0 flex-1">
-                  <Link href={`/pensioners/${s.pensioner_id}`} className="block truncate text-[13px] font-medium text-white hover:text-indigo-200">
+                  <Link href={`/pensioners/${s.pensioner_id}`} className="block truncate text-[13px] font-medium text-slate-900 hover:text-indigo-800">
                     {s.pensioner_name}
                   </Link>
                   <p className="text-[11.5px] text-slate-500">

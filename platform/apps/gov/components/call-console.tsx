@@ -150,7 +150,7 @@ export function CallConsole({ initial, pensionerName, onEnd }: { initial: IvrSte
             <Badge tone={phase === "done" ? "slate" : "emerald"} dot pulse={phase !== "done"}>
               {phase === "done" ? "Call ended" : "Connected"}
             </Badge>
-            <span className="num text-sm text-slate-300">
+            <span className="num text-sm text-slate-700">
               {mm}:{ss}
             </span>
           </div>
@@ -159,8 +159,8 @@ export function CallConsole({ initial, pensionerName, onEnd }: { initial: IvrSte
 
         <div className="relative mt-8 text-center">
           <p className="label">Verifying</p>
-          <p className="mt-1 font-display text-2xl font-semibold text-white">{pensionerName}</p>
-          <div className="mx-auto mt-4 h-1 max-w-xs overflow-hidden rounded-full bg-white/[0.06]">
+          <p className="mt-1 font-display text-2xl font-semibold text-slate-900">{pensionerName}</p>
+          <div className="mx-auto mt-4 h-1 max-w-xs overflow-hidden rounded-full bg-slate-100">
             <motion.div className="h-full bg-brand-gradient" animate={{ width: `${Math.round((step.progress ?? 0) * 100)}%` }} />
           </div>
         </div>
@@ -171,10 +171,10 @@ export function CallConsole({ initial, pensionerName, onEnd }: { initial: IvrSte
             <div
               className={cn(
                 "relative grid h-28 w-28 place-items-center rounded-full border transition",
-                phase === "listening" && "border-cyan-300/40 bg-cyan-500/15 text-cyan-200",
-                phase === "speaking" && "border-indigo-300/40 bg-indigo-500/20 text-indigo-200",
-                phase === "uploading" && "border-violet-300/40 bg-violet-500/15 text-violet-200",
-                (phase === "done" || phase === "idle") && "border-white/10 bg-white/[0.04] text-slate-400"
+                phase === "listening" && "border-cyan-300/40 bg-cyan-500/15 text-cyan-800",
+                phase === "speaking" && "border-indigo-300/40 bg-indigo-500/20 text-indigo-800",
+                phase === "uploading" && "border-violet-300/40 bg-violet-500/15 text-violet-800",
+                (phase === "done" || phase === "idle") && "border-slate-200 bg-slate-50 text-slate-600"
               )}
             >
               {phase === "listening" && <Mic className="h-10 w-10" />}
@@ -184,7 +184,7 @@ export function CallConsole({ initial, pensionerName, onEnd }: { initial: IvrSte
               {phase === "idle" && <CircleAlert className="h-10 w-10" />}
             </div>
           </div>
-          <p className="mt-4 text-sm text-slate-300">
+          <p className="mt-4 text-sm text-slate-700">
             {phase === "speaking" && "System is speaking…"}
             {phase === "listening" && "Listening — pensioner speaks now"}
             {phase === "uploading" && "Analysing voice, liveness and spoofing…"}
@@ -197,16 +197,16 @@ export function CallConsole({ initial, pensionerName, onEnd }: { initial: IvrSte
         <AnimatePresence>
           {step.challenge && phase !== "done" && (
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="relative mt-6 rounded-2xl border border-cyan-400/25 bg-cyan-500/[0.07] p-4 text-center">
-              <p className="label flex items-center justify-center gap-1.5 text-cyan-200/80">
+              <p className="label flex items-center justify-center gap-1.5 text-cyan-800">
                 <Hash className="h-3.5 w-3.5" /> Liveness challenge
               </p>
-              <p className="num mt-2 text-4xl font-semibold tracking-[0.35em] text-white">{step.challenge.replace(/\s+/g, "")}</p>
+              <p className="num mt-2 text-4xl font-semibold tracking-[0.35em] text-slate-900">{step.challenge.replace(/\s+/g, "")}</p>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {error && <p className="relative mt-5 rounded-xl border border-rose-400/25 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">{error}</p>}
-        {rec.error && <p className="relative mt-3 text-sm text-rose-300">{rec.error}</p>}
+        {error && <p className="relative mt-5 rounded-xl border border-rose-400/25 bg-rose-500/10 px-3 py-2 text-sm text-rose-800">{error}</p>}
+        {rec.error && <p className="relative mt-3 text-sm text-rose-700">{rec.error}</p>}
 
         <div className="relative mt-8 flex flex-wrap items-center justify-center gap-2">
           {phase === "listening" && (
@@ -244,13 +244,13 @@ export function CallConsole({ initial, pensionerName, onEnd }: { initial: IvrSte
                   <span
                     className={cn(
                       "grid h-8 w-8 shrink-0 place-items-center rounded-full",
-                      l.role === "system" ? "bg-indigo-500/20 text-indigo-200" : "bg-cyan-500/20 text-cyan-200"
+                      l.role === "system" ? "bg-indigo-500/20 text-indigo-800" : "bg-cyan-500/20 text-cyan-800"
                     )}
                   >
                     {l.role === "system" ? <Bot className="h-4 w-4" /> : <User className="h-4 w-4" />}
                   </span>
-                  <div className={cn("max-w-[85%] rounded-2xl border px-3.5 py-2.5", l.role === "system" ? "border-white/10 bg-white/[0.03]" : "border-cyan-400/20 bg-cyan-500/[0.07]")}>
-                    <p className="text-[13.5px] leading-relaxed text-slate-100">{l.text}</p>
+                  <div className={cn("max-w-[85%] rounded-2xl border px-3.5 py-2.5", l.role === "system" ? "border-slate-200 bg-slate-50" : "border-cyan-400/20 bg-cyan-500/[0.07]")}>
+                    <p className="text-[13.5px] leading-relaxed text-slate-900">{l.text}</p>
                     {l.sub && <p className="mt-1 text-[11.5px] text-slate-500">{l.sub}</p>}
                   </div>
                 </motion.li>
@@ -272,9 +272,9 @@ export function CallConsole({ initial, pensionerName, onEnd }: { initial: IvrSte
                 <p className="label">Outcome</p>
                 <DecisionBadge decision={step.outcome.decision} />
               </div>
-              <p className="relative mt-3 text-[15px] text-white">{step.outcome.message_en}</p>
+              <p className="relative mt-3 text-[15px] text-slate-900">{step.outcome.message_en}</p>
               {step.outcome.certificate_number && (
-                <p className="relative mt-2 font-mono text-sm text-emerald-300">Certificate {step.outcome.certificate_number}</p>
+                <p className="relative mt-2 font-mono text-sm text-emerald-700">Certificate {step.outcome.certificate_number}</p>
               )}
               {session ? (
                 <div className="relative mt-5 space-y-4">

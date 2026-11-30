@@ -8,19 +8,19 @@ export function Emblem({ size = 36, className }: { size?: number; className?: st
     <svg width={size} height={size} viewBox="0 0 64 64" className={cn("shrink-0", className)} aria-hidden>
       <defs>
         <linearGradient id="em-g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#818CF8" />
-          <stop offset="0.55" stopColor="#8B5CF6" />
-          <stop offset="1" stopColor="#22D3EE" />
+          <stop stopColor="#4F79BE" />
+          <stop offset="0.55" stopColor="#3F6FB5" />
+          <stop offset="1" stopColor="#E07B24" />
         </linearGradient>
         <radialGradient id="em-r" cx="32" cy="32" r="32" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#6366F1" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#6366F1" stopOpacity="0" />
+          <stop stopColor="#1F4E9A" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#1F4E9A" stopOpacity="0" />
         </radialGradient>
       </defs>
       <circle cx="32" cy="32" r="31" fill="url(#em-r)" />
       <circle cx="32" cy="32" r="29" fill="none" stroke="url(#em-g)" strokeWidth="1.5" strokeOpacity="0.9" />
       <circle cx="32" cy="32" r="8" fill="none" stroke="url(#em-g)" strokeWidth="1.6" />
-      <circle cx="32" cy="32" r="2.6" fill="#E0E7FF" />
+      <circle cx="32" cy="32" r="2.6" fill="#1F4E9A" />
       {spokes.map((_, i) => {
         const a = (i / spokes.length) * Math.PI * 2;
         const inner = 11;
@@ -48,7 +48,7 @@ export function BrandLockup({ collapsed }: { collapsed?: boolean }) {
       <Emblem size={36} />
       {!collapsed && (
         <div className="min-w-0 leading-tight">
-          <p className="truncate font-display text-[15px] font-semibold tracking-tight text-white">Pension Zinda Hai</p>
+          <p className="truncate font-display text-[15px] font-semibold tracking-tight text-slate-900">Pension Zinda Hai</p>
           <p className="truncate text-[10.5px] uppercase tracking-[0.16em] text-slate-500">Pension Department · National pilot</p>
         </div>
       )}

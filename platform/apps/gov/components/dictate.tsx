@@ -73,8 +73,8 @@ export function DictateButton({
         className={cn(
           "inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition",
           rec.recording
-            ? "border-rose-400/40 bg-rose-500/15 text-rose-200"
-            : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-indigo-400/40 hover:text-white",
+            ? "border-rose-400/40 bg-rose-500/15 text-rose-800"
+            : "border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-400/40 hover:text-slate-900",
           busy && "opacity-70"
         )}
       >
@@ -94,7 +94,7 @@ export function DictateButton({
           </span>
         )}
       </button>
-      {(error || rec.error) && <span className="text-[10.5px] text-rose-300">{error ?? rec.error}</span>}
+      {(error || rec.error) && <span className="text-[10.5px] text-rose-700">{error ?? rec.error}</span>}
       {!error && !rec.error && engine && <span className="text-[10px] uppercase tracking-wider text-slate-500">via {engine}</span>}
     </div>
   );
