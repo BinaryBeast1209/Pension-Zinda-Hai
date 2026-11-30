@@ -9,12 +9,11 @@ const roles = [
     icon: UserRound,
     tone: "from-accent to-[#E06A0E]",
     who: "Pensioner",
-    name: "Lakshmi Ammal · 80 · Chennai",
-    what: "Sees her status, takes the voice verification call, downloads her signed life certificate. Prefer someone already verified? Use Suresh Patil below.",
-    href: `${PORTALS.citizen}/login?demo=1&next=%2Fhome`,
-    extra: { label: "Start the verification call", href: `${PORTALS.citizen}/login?demo=1&next=%2Fcall` },
-    extra2: { label: "Suresh Patil · Pune · already verified", href: `${PORTALS.citizen}/login?demo=2&next=%2Fcertificates` },
-    cred: "Demo mobile · OTP filled in automatically",
+    name: "Use your own mobile number",
+    what: "Register yourself as a pensioner in the government console (Register → enrol voice), then log in here with your number. You get a real OTP by SMS, a real verification call and a result SMS.",
+    href: `${PORTALS.citizen}/login`,
+    extra: { label: "Register yourself (government console)", href: `${PORTALS.gov}/login?demo=1&next=%2Fpensioners%2Fnew` },
+    cred: "Your mobile · real OTP by SMS",
   },
   {
     icon: Landmark,
@@ -38,9 +37,9 @@ const roles = [
 
 const tour = [
   ["See the state at a glance", "Government → Dashboard", `${PORTALS.gov}/login?demo=1&next=%2Fdashboard`],
-  ["Enrol a pensioner's voice", "Government → Pensioners → Lakshmi Ammal", `${PORTALS.gov}/login?demo=1&next=%2Fpensioners`],
-  ["Verify by voice", "Pensioner → Verify by voice (speak in the browser)", `${PORTALS.citizen}/login?demo=1&next=%2Fcall`],
-  ["Get the signed certificate", "Pensioner (Suresh Patil) → My certificates → Download PDF", `${PORTALS.citizen}/login?demo=2&next=%2Fcertificates`],
+  ["Register yourself and enrol your voice", "Government → Register → your own mobile number → Enrol voice (Phone channel)", `${PORTALS.gov}/login?demo=1&next=%2Fpensioners%2Fnew`],
+  ["Verify by voice", "Government → your record → Call pensioner's phone (your phone rings), or Pensioner portal → Verify by voice", `${PORTALS.gov}/login?demo=1&next=%2Fpensioners`],
+  ["Get the signed certificate", "Pensioner portal → log in with your number → My certificates → Download PDF", `${PORTALS.citizen}/login?next=%2Fcertificates`],
   ["Bank checks it", "Bank → Verify → paste the certificate link or scan the QR", `${PORTALS.bank}/login?demo=1&next=%2Fverify`],
   ["Humans decide the hard cases", "Government → Review queue", `${PORTALS.gov}/login?demo=1&next=%2Fcases`],
 ] as const;
@@ -99,12 +98,6 @@ export default function DemoLauncher() {
               <a href={r.extra.href} target="_blank" rel="noopener" className="mt-2 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border-2 border-navy-200 font-bold text-navy-800 transition hover:border-navy-400">
                 <PhoneCall className="h-4 w-4" aria-hidden />
                 {r.extra.label}
-              </a>
-            )}
-            {"extra2" in r && r.extra2 && (
-              <a href={r.extra2.href} target="_blank" rel="noopener" className="mt-2 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border-2 border-line font-bold text-leaf-700 transition hover:border-leaf-500">
-                <UserRound className="h-4 w-4" aria-hidden />
-                {r.extra2.label}
               </a>
             )}
           </div>

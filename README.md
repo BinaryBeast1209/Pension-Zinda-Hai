@@ -27,7 +27,8 @@ Running live on the demo server (AWS EC2, Mumbai):
 - **Speaker verification with ECAPA-TDNN** (open-weights SpeechBrain model) on the recorded voice.
 - **Liveness:** 4 random digits that must be **spoken** (keypad entry is not accepted).
 - **Bank live feed:** a verified pensioner appears on the bank dashboard within seconds and joins the next pay run automatically.
-- 240+ demo pensioners across 9 states. **Gov portal → System & integrations** shows what is live and what is a mock.
+- 240+ demo pensioners across 9 states. To try the pensioner side,
+  **register your own mobile** in the government console. **Gov portal → System & integrations** shows what is live and what is a mock.
 
 ## ▶️ Run it locally (no keys, no .env)
 
@@ -40,7 +41,7 @@ Open **http://localhost:3000**, the pensioner portal (main screen). The first bu
 
 | Portal | URL | Login |
 |---|---|---|
-| **Pensioner** (and family) | http://localhost:3000 | phone `+91 98765 43210` (not yet verified) or `+91 98765 43211` (already verified); OTP `123456` in dev mode, also shown on the login screen |
+| **Pensioner** (and family) | http://localhost:3000 | your own mobile number, after registering yourself in the government console (Register → enrol voice). A random 6-digit OTP is sent by SMS when Twilio is set; without keys it is shown on the login screen |
 | **Government** command centre | http://localhost:3001 | `officer@pzh.gov.in` / `Demo@1234` (also `checker@`, `manager@`, `operator@`) |
 | **Bank** (pension disbursing agency) | http://localhost:3002 | `bank@sbi.pzh.in` / `Demo@1234` |
 | **API** (OpenAPI docs) | http://localhost:8000/docs | n/a |
@@ -124,12 +125,12 @@ is written as code, ready to provision. See the map in [`docs/ARCHITECTURE_TRACE
 
 ## 🏗️ What's inside
 
-| Real, production-style | Mocked behind adapters (swap in when accounts exist) |
+| Real, production-style (live on the demo server) | Still a mock, or a fallback when you run locally without keys |
 |---|---|
-| IVR state machine over real Twilio calls, retries, multi-factor decision, review SLA | Aadhaar, death registry, CPAO/PFMS feeds |
-| ECAPA-TDNN speaker verification (`WITH_ML=1`), phone-channel enrollment with quality checks | Anti-spoofing: heuristic until an AASIST ONNX model is supplied |
-| Ed25519-signed certificates (PDF + QR), revocation, public verify | Telephony and SMS without Twilio keys (browser simulator, OTP shown on screen) |
-| Bank live verification feed, monthly pay runs with holds | Speaker model without `WITH_ML=1`: lightweight demo engine |
+| Real phone calls and SMS through Twilio, IVR state machine, retries, multi-factor decision, review SLA | **Mock:** Aadhaar, death registry, CPAO/PFMS feeds (need a government partner) |
+| ECAPA-TDNN speaker verification (`WITH_ML=1`), phone-channel enrollment with quality checks | **Mock:** anti-spoofing is a heuristic until an AASIST ONNX model is supplied |
+| Ed25519-signed certificates (PDF + QR), revocation, public verify | **Local fallback:** with no Twilio keys, the call runs in the browser and every OTP is shown on screen |
+| Bank live verification feed, monthly pay runs with holds | **Local fallback:** built without `WITH_ML=1`, a lightweight demo speaker engine is used |
 | Maker–checker review, hash-chained audit log, AES-GCM encrypted audio | |
 | Role-based access, lockout, rate limits, signed media URLs, metrics | |
 
