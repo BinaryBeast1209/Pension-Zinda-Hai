@@ -17,7 +17,9 @@ RUN if [ "$WITH_OPS" = "1" ]; then pip install -r requirements-ops.txt || echo "
 COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini ./
-RUN useradd -r -u 1001 pzh && mkdir -p /app/data && chown -R pzh /app/data
+RUN useradd -r -m -u 1001 pzh && mkdir -p /app/data && chown -R pzh /app/data
+# Model caches (ECAPA-TDNN, Hugging Face, torch) live on the persistent data volume, writable by the app user.
+ENV HF_HOME=/app/data/cache/hf XDG_CACHE_HOME=/app/data/cache TORCH_HOME=/app/data/cache/torch
 USER pzh
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=3s --retries=5 --start-period=600s CMD curl -fsS http://localhost:8000/healthz || exit 1
