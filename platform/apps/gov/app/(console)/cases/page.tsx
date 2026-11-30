@@ -64,7 +64,7 @@ export default function CasesPage() {
             }}
             className={cn(
               "flex h-10 items-center gap-2 rounded-xl border px-3.5 text-[13px] transition",
-              mine ? "border-indigo-400/40 bg-indigo-500/15 text-white" : "border-white/10 text-slate-400 hover:text-white"
+              mine ? "border-indigo-400/40 bg-indigo-500/15 text-slate-900" : "border-slate-200 text-slate-600 hover:text-slate-900"
             )}
           >
             <Hand className="h-4 w-4" /> Assigned to me
@@ -72,8 +72,8 @@ export default function CasesPage() {
         }
       />
 
-      <div className="mb-5 flex items-start gap-3 rounded-2xl border border-emerald-400/15 bg-emerald-500/[0.05] p-4 text-[13px] text-emerald-100/90">
-        <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
+      <div className="mb-5 flex items-start gap-3 rounded-2xl border border-emerald-400/15 bg-emerald-500/[0.05] p-4 text-[13px] text-emerald-800">
+        <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
         <p>
           A review never stops a pension on its own. Rejections trigger a callback or field visit, so a genuine pensioner with a cold, a weak line or a new phone is never
           cut off.
@@ -81,7 +81,7 @@ export default function CasesPage() {
       </div>
 
       <Card bodyClassName="p-0">
-        <div className="border-b border-white/[0.06] p-4">
+        <div className="border-b border-slate-200 p-4">
           <Tabs
             layoutId="case-tabs"
             tabs={tabs}
@@ -102,7 +102,7 @@ export default function CasesPage() {
         ) : data && data.items.length === 0 ? (
           <EmptyState title="Queue is clear" description={status === "open" ? "No verifications are waiting for review. Nice work." : "Nothing in this state right now."} icon={<ClipboardCheck className="h-3.5 w-3.5" />} />
         ) : (
-          <ul className="divide-y divide-white/[0.05]">
+          <ul className="divide-y divide-slate-200">
             {data?.items.map((c, i) => {
               const makerId = c.decisions.find((d) => d.stage === "maker")?.officer_id;
               const canClaim = (c.status === "open" || (c.status === "in_review" && !c.assigned_to)) && officer;
@@ -112,12 +112,12 @@ export default function CasesPage() {
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.025 }}
-                  className="group flex flex-col gap-4 px-5 py-4 transition hover:bg-white/[0.02] lg:flex-row lg:items-center"
+                  className="group flex flex-col gap-4 px-5 py-4 transition hover:bg-slate-50 lg:flex-row lg:items-center"
                 >
                   <div className="flex min-w-0 items-center gap-3 lg:w-[280px]">
                     <Avatar name={c.pensioner.full_name} size={40} />
                     <div className="min-w-0">
-                      <Link href={`/cases/${c.id}`} className="block truncate font-medium text-white hover:text-indigo-200">
+                      <Link href={`/cases/${c.id}`} className="block truncate font-medium text-slate-900 hover:text-indigo-800">
                         {c.pensioner.full_name}
                       </Link>
                       <p className="truncate text-xs text-slate-500">
@@ -134,7 +134,7 @@ export default function CasesPage() {
                       <span>Voice {c.scores.voice !== null ? (c.scores.voice * 100).toFixed(0) : "—"}</span>
                       <span>Raised {ago(c.created_at)}</span>
                       {c.assigned_to && <span>· with {c.assigned_to.name}</span>}
-                      {c.status === "awaiting_checker" && makerId === officer?.id && <span className="text-violet-300">· you were maker</span>}
+                      {c.status === "awaiting_checker" && makerId === officer?.id && <span className="text-violet-700">· you were maker</span>}
                     </div>
                   </div>
 

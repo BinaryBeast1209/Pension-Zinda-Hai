@@ -106,7 +106,7 @@ export default function PensionerPage() {
 
   return (
     <div>
-      <Link href="/pensioners" className="mb-5 inline-flex items-center gap-1.5 text-[13px] text-slate-400 transition hover:text-white">
+      <Link href="/pensioners" className="mb-5 inline-flex items-center gap-1.5 text-[13px] text-slate-600 transition hover:text-slate-900">
         <ArrowLeft className="h-4 w-4" /> Registry
       </Link>
 
@@ -118,18 +118,18 @@ export default function PensionerPage() {
             <div className="relative">
               <Avatar name={p.full_name} size={76} />
               {p.voiceprint_active && (
-                <span className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full border-2 border-ink-900 bg-violet-500 text-white" title="Voiceprint active">
+                <span className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full border-2 border-slate-200 bg-violet-500 text-white" title="Voiceprint active">
                   <Mic2 className="h-3.5 w-3.5" />
                 </span>
               )}
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-3">
-                <h1 className="font-display text-2xl font-semibold text-white">{p.full_name}</h1>
+                <h1 className="font-display text-2xl font-semibold text-slate-900">{p.full_name}</h1>
                 <PensionerStatusBadge status={p.status} />
               </div>
-              {p.full_name_native && <p className="mt-0.5 text-lg text-slate-300">{p.full_name_native}</p>}
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-slate-400">
+              {p.full_name_native && <p className="mt-0.5 text-lg text-slate-700">{p.full_name_native}</p>}
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-slate-600">
                 <span className="font-mono">{p.ppo_number}</span>
                 <span>
                   {p.age} yrs · {p.gender === "F" ? "Female" : p.gender === "M" ? "Male" : "Other"}
@@ -167,7 +167,7 @@ export default function PensionerPage() {
               </Button>
             )}
             {canL2 && !deceased && (
-              <Button variant="ghost" className="text-rose-300 hover:bg-rose-500/10 hover:text-rose-200" icon={<Skull className="h-4 w-4" />} onClick={() => setDeathOpen(true)}>
+              <Button variant="ghost" className="text-rose-700 hover:bg-rose-500/10 hover:text-rose-800" icon={<Skull className="h-4 w-4" />} onClick={() => setDeathOpen(true)}>
                 Report death
               </Button>
             )}
@@ -234,14 +234,14 @@ export default function PensionerPage() {
                 }
               />
             ) : (
-              <ul className="divide-y divide-white/[0.05]">
+              <ul className="divide-y divide-slate-200">
                 {p.voiceprints.map((v) => (
                   <li key={v.id} className="flex flex-wrap items-center gap-5 px-5 py-4">
-                    <div className={cn("grid h-11 w-11 place-items-center rounded-xl border", v.active ? "border-violet-400/30 bg-violet-500/15 text-violet-200" : "border-white/10 text-slate-500")}>
+                    <div className={cn("grid h-11 w-11 place-items-center rounded-xl border", v.active ? "border-violet-400/30 bg-violet-500/15 text-violet-800" : "border-slate-200 text-slate-500")}>
                       <Mic2 className="h-5 w-5" />
                     </div>
                     <div className="min-w-[180px] flex-1">
-                      <p className="text-sm font-medium text-white">
+                      <p className="text-sm font-medium text-slate-900">
                         {v.kind === "enrollment" ? "Enrollment voiceprint" : "Adapted voiceprint"}{" "}
                         {v.active ? <Badge tone="emerald" dot className="ml-2">Active</Badge> : <Badge tone="slate" className="ml-2">Retired</Badge>}
                       </p>
@@ -251,10 +251,10 @@ export default function PensionerPage() {
                     </div>
                     <div className="w-48">
                       <div className="mb-1 flex justify-between text-xs">
-                        <span className="text-slate-400">Quality</span>
-                        <span className="num text-white">{Math.round(v.quality_score * 100)}</span>
+                        <span className="text-slate-600">Quality</span>
+                        <span className="num text-slate-900">{Math.round(v.quality_score * 100)}</span>
                       </div>
-                      <div className="h-1.5 rounded-full bg-white/[0.06]">
+                      <div className="h-1.5 rounded-full bg-slate-100">
                         <div className="h-full rounded-full bg-brand-gradient" style={{ width: `${v.quality_score * 100}%` }} />
                       </div>
                     </div>
@@ -271,21 +271,21 @@ export default function PensionerPage() {
               <EmptyState title="No verification history" description="Calls will appear here once a campaign reaches this pensioner." />
             ) : (
               <ol className="relative px-6 py-6">
-                <span className="absolute bottom-6 left-[39px] top-6 w-px bg-gradient-to-b from-indigo-400/40 via-white/10 to-transparent" />
+                <span className="absolute bottom-6 left-[39px] top-6 w-px bg-gradient-to-b from-indigo-400/40 via-slate-200 to-transparent" />
                 {p.sessions.map((s, i) => (
                   <motion.li key={s.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }} className="relative mb-6 flex gap-5 last:mb-0">
                     <span
                       className={cn(
-                        "relative z-[1] mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink-900",
+                        "relative z-[1] mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-slate-200",
                         s.decision === "verified" ? "bg-emerald-500" : s.decision === "review" ? "bg-amber-500" : s.decision ? "bg-rose-500" : "bg-cyan-500"
                       )}
                     >
-                      <PhoneCall className="h-3.5 w-3.5 text-ink-950" />
+                      <PhoneCall className="h-3.5 w-3.5 text-slate-900" />
                     </span>
                     <div className="glass flex-1 p-4">
                       <div className="flex flex-wrap items-center gap-3">
                         <DecisionBadge decision={s.decision} />
-                        <span className="text-[13px] text-white">
+                        <span className="text-[13px] text-slate-900">
                           {s.channel.replace("_", " ")} · attempt {s.attempt}
                         </span>
                         <span className="text-xs text-slate-500">
@@ -312,14 +312,14 @@ export default function PensionerPage() {
             {p.certificates.length === 0 ? (
               <EmptyState title="No certificates issued" description="A signed life certificate is issued automatically after a successful verification." />
             ) : (
-              <ul className="divide-y divide-white/[0.05]">
+              <ul className="divide-y divide-slate-200">
                 {p.certificates.map((c) => (
                   <li key={c.id} className="flex flex-wrap items-center gap-5 px-5 py-4">
-                    <div className="grid h-11 w-11 place-items-center rounded-xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-200">
+                    <div className="grid h-11 w-11 place-items-center rounded-xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-800">
                       <FileText className="h-5 w-5" />
                     </div>
                     <div className="min-w-[200px] flex-1">
-                      <p className="font-mono text-sm text-white">{c.certificate_number}</p>
+                      <p className="font-mono text-sm text-slate-900">{c.certificate_number}</p>
                       <p className="mt-0.5 text-xs text-slate-500">
                         Cycle {c.cycle} · {c.method.replace("_", " ")} · issued {fmtDate(c.issued_at)} · valid to {fmtDate(c.valid_until)}
                       </p>
@@ -347,14 +347,14 @@ export default function PensionerPage() {
             {p.passive_signals.length === 0 ? (
               <EmptyState title="No passive signals" description="Connect bank, Aadhaar-authentication and health-record adapters to see signals here." />
             ) : (
-              <ul className="divide-y divide-white/[0.05]">
+              <ul className="divide-y divide-slate-200">
                 {p.passive_signals.map((s, i) => (
                   <li key={i} className="flex items-center gap-4 px-5 py-3.5">
-                    <span className="grid h-9 w-9 place-items-center rounded-lg border border-cyan-400/20 bg-cyan-500/10 text-cyan-300">
+                    <span className="grid h-9 w-9 place-items-center rounded-lg border border-cyan-400/20 bg-cyan-500/10 text-cyan-700">
                       <HeartPulse className="h-4 w-4" />
                     </span>
                     <div className="flex-1">
-                      <p className="text-sm text-white">{s.source}</p>
+                      <p className="text-sm text-slate-900">{s.source}</p>
                       <p className="text-xs text-slate-500">{s.detail}</p>
                     </div>
                     <span className="text-xs text-slate-500">{ago(s.observed_at)}</span>
@@ -385,8 +385,8 @@ export default function PensionerPage() {
         }
       >
         <div className="space-y-4">
-          <div className="flex gap-3 rounded-xl border border-rose-400/25 bg-rose-500/10 p-4 text-sm text-rose-100">
-            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-300" />
+          <div className="flex gap-3 rounded-xl border border-rose-400/25 bg-rose-500/10 p-4 text-sm text-rose-800">
+            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" />
             <p>
               You are reporting <b>{p.full_name}</b> ({p.ppo_number}) as deceased. Family pension, if applicable, must be initiated separately.
             </p>
@@ -409,21 +409,21 @@ export default function PensionerPage() {
 
 function MiniStat({ icon: Icon, label, value, tone = "neutral" }: { icon: typeof Phone; label: string; value: string; tone?: "neutral" | "emerald" | "amber" | "slate" }) {
   return (
-    <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
+    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
       <div className="flex items-center gap-2">
-        <Icon className={cn("h-3.5 w-3.5", tone === "emerald" ? "text-emerald-300" : tone === "amber" ? "text-amber-300" : "text-slate-500")} />
+        <Icon className={cn("h-3.5 w-3.5", tone === "emerald" ? "text-emerald-700" : tone === "amber" ? "text-amber-700" : "text-slate-500")} />
         <p className="label text-[10px]">{label}</p>
       </div>
-      <p className={cn("mt-1.5 truncate text-sm font-medium", tone === "emerald" ? "text-emerald-200" : tone === "amber" ? "text-amber-200" : "text-white")}>{value}</p>
+      <p className={cn("mt-1.5 truncate text-sm font-medium", tone === "emerald" ? "text-emerald-800" : tone === "amber" ? "text-amber-800" : "text-slate-900")}>{value}</p>
     </div>
   );
 }
 
 function Detail({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
-    <div className="flex justify-between gap-4 border-b border-white/[0.05] py-2.5 text-[13px] last:border-0">
+    <div className="flex justify-between gap-4 border-b border-slate-200 py-2.5 text-[13px] last:border-0">
       <span className="text-slate-500">{label}</span>
-      <span className={cn("text-right capitalize text-slate-200", mono && "font-mono normal-case")}>{value}</span>
+      <span className={cn("text-right capitalize text-slate-800", mono && "font-mono normal-case")}>{value}</span>
     </div>
   );
 }

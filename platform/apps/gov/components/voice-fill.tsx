@@ -101,7 +101,7 @@ export function VoiceFill({ onFill }: { onFill: (fields: VoiceFillResult["fields
           disabled={busy}
           aria-label={rec.recording ? "Stop recording" : "Register by voice"}
           className={cn(
-            "relative grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-white shadow-lg transition",
+            "relative grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-slate-900 shadow-lg transition",
             rec.recording ? "bg-rose-500 shadow-rose-500/40" : "bg-gradient-to-br from-indigo-500 to-fuchsia-500 shadow-indigo-500/40 hover:scale-105"
           )}
         >
@@ -111,12 +111,12 @@ export function VoiceFill({ onFill }: { onFill: (fields: VoiceFillResult["fields
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-display text-lg font-semibold text-white">Register by voice</p>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-100">
+            <p className="font-display text-lg font-semibold text-slate-900">Register by voice</p>
+            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-800">
               <Sparkles className="h-3 w-3" /> Wispr Flow
             </span>
           </div>
-          <p className="mt-1 text-sm text-slate-300">
+          <p className="mt-1 text-sm text-slate-700">
             {rec.recording
               ? `Listening… ${Math.round(rec.elapsed)}s — speak all the details, then tap stop.`
               : busy
@@ -133,8 +133,8 @@ export function VoiceFill({ onFill }: { onFill: (fields: VoiceFillResult["fields
           )}
 
           {!rec.recording && !busy && !result && (
-            <p className="mt-3 rounded-xl border border-white/[0.06] bg-black/20 p-3 text-xs leading-relaxed text-slate-400">
-              <span className="font-semibold text-slate-300">Try saying:</span> “{SAMPLE}”
+            <p className="mt-3 rounded-xl border border-slate-200 bg-black/20 p-3 text-xs leading-relaxed text-slate-600">
+              <span className="font-semibold text-slate-700">Try saying:</span> “{SAMPLE}”
             </p>
           )}
 
@@ -142,7 +142,7 @@ export function VoiceFill({ onFill }: { onFill: (fields: VoiceFillResult["fields
             {result && (
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-3 space-y-3">
                 {result.transcript && (
-                  <p className="rounded-xl border border-white/[0.06] bg-black/25 p-3 text-sm leading-relaxed text-slate-200">
+                  <p className="rounded-xl border border-slate-200 bg-black/25 p-3 text-sm leading-relaxed text-slate-800">
                     “{typed}
                     {typed.length < result.transcript.length && <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-indigo-300 align-middle" />}”
                   </p>
@@ -159,17 +159,17 @@ export function VoiceFill({ onFill }: { onFill: (fields: VoiceFillResult["fields
                       initial={{ opacity: 0, scale: 0.9 }}
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ delay: 0.15 + i * 0.05 }}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-100"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-800"
                     >
-                      <Check className="h-3 w-3 text-emerald-300" />
-                      <span className="text-emerald-300/80">{FIELD_LABEL[k] ?? k}:</span> {String(v)}
+                      <Check className="h-3 w-3 text-emerald-700" />
+                      <span className="text-emerald-700">{FIELD_LABEL[k] ?? k}:</span> {String(v)}
                     </motion.span>
                   ))}
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-          {(error || rec.error) && <p className="mt-2 text-xs text-rose-300">{error ?? rec.error}</p>}
+          {(error || rec.error) && <p className="mt-2 text-xs text-rose-700">{error ?? rec.error}</p>}
         </div>
       </div>
     </div>

@@ -51,13 +51,13 @@ export default function AuditPage() {
           <div className="relative flex items-center gap-4 overflow-x-auto pb-1">
             {(data?.items.slice(0, 5) ?? []).map((e, i) => (
               <div key={e.id} className="flex shrink-0 items-center gap-4">
-                <div className="w-44 rounded-xl border border-white/10 bg-ink-900/60 p-3">
+                <div className="w-44 rounded-xl border border-slate-200 bg-[#F3F5F9] p-3">
                   <p className="label text-[10px]">Block #{e.id}</p>
-                  <p className="mt-1 truncate text-[12px] text-white">{e.action}</p>
-                  <p className="mt-2 font-mono text-[10.5px] text-cyan-300/80">{truncHash(e.hash, 6)}</p>
-                  <p className="font-mono text-[10.5px] text-slate-600">← {truncHash(e.prev_hash, 6)}</p>
+                  <p className="mt-1 truncate text-[12px] text-slate-900">{e.action}</p>
+                  <p className="mt-2 font-mono text-[10.5px] text-cyan-700">{truncHash(e.hash, 6)}</p>
+                  <p className="font-mono text-[10.5px] text-slate-400">← {truncHash(e.prev_hash, 6)}</p>
                 </div>
-                {i < 4 && <Link2 className="h-4 w-4 shrink-0 text-indigo-300/60" />}
+                {i < 4 && <Link2 className="h-4 w-4 shrink-0 text-indigo-700" />}
               </div>
             ))}
             {!data && <p className="text-sm text-slate-500">Loading chain…</p>}
@@ -70,17 +70,17 @@ export default function AuditPage() {
               <motion.div key="v" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center">
                 <div className="relative h-20 w-20">
                   <motion.span className="absolute inset-0 rounded-full border-2 border-indigo-400/30 border-t-cyan-300" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: "linear" }} />
-                  <ShieldCheck className="absolute inset-0 m-auto h-8 w-8 text-indigo-200" />
+                  <ShieldCheck className="absolute inset-0 m-auto h-8 w-8 text-indigo-800" />
                 </div>
-                <p className="mt-4 text-sm text-slate-300">Recomputing every hash…</p>
+                <p className="mt-4 text-sm text-slate-700">Recomputing every hash…</p>
               </motion.div>
             ) : result ? (
               <motion.div key="r" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 260, damping: 18 }} className="flex flex-col items-center">
-                <div className={cn("grid h-20 w-20 place-items-center rounded-full", result.valid ? "bg-emerald-500/20 text-emerald-300 shadow-[0_0_60px_-10px_rgba(16,185,129,0.8)]" : "bg-rose-500/20 text-rose-300 shadow-[0_0_60px_-10px_rgba(244,63,94,0.8)]")}>
+                <div className={cn("grid h-20 w-20 place-items-center rounded-full", result.valid ? "bg-emerald-500/20 text-emerald-700 shadow-[0_0_60px_-10px_rgba(16,185,129,0.8)]" : "bg-rose-500/20 text-rose-700 shadow-[0_0_60px_-10px_rgba(244,63,94,0.8)]")}>
                   {result.valid ? <ShieldCheck className="h-10 w-10" /> : <ShieldAlert className="h-10 w-10" />}
                 </div>
-                <p className={cn("mt-4 font-display text-xl font-semibold", result.valid ? "text-emerald-200" : "text-rose-200")}>{result.valid ? "Chain intact" : "Tampering detected"}</p>
-                <p className="mt-1 text-sm text-slate-400">
+                <p className={cn("mt-4 font-display text-xl font-semibold", result.valid ? "text-emerald-800" : "text-rose-800")}>{result.valid ? "Chain intact" : "Tampering detected"}</p>
+                <p className="mt-1 text-sm text-slate-600">
                   {fmtNum(result.entries_checked)} entries verified
                   {!result.valid && result.broken_at ? ` · broken at #${result.broken_at}` : ""}
                 </p>
@@ -90,10 +90,10 @@ export default function AuditPage() {
               </motion.div>
             ) : (
               <motion.div key="i" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center">
-                <div className="grid h-20 w-20 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-indigo-300">
+                <div className="grid h-20 w-20 place-items-center rounded-full border border-slate-200 bg-slate-50 text-indigo-700">
                   <ShieldCheck className="h-9 w-9" />
                 </div>
-                <p className="mt-4 text-sm text-slate-400">Prove nobody has edited history.</p>
+                <p className="mt-4 text-sm text-slate-600">Prove nobody has edited history.</p>
                 <Button variant="primary" className="mt-4" onClick={verify}>
                   Verify chain integrity
                 </Button>
@@ -104,7 +104,7 @@ export default function AuditPage() {
       </div>
 
       <Card bodyClassName="p-0">
-        <div className="flex items-center gap-3 border-b border-white/[0.06] p-4">
+        <div className="flex items-center gap-3 border-b border-slate-200 p-4">
           <Input
             className="max-w-sm"
             placeholder="Filter by action, e.g. case.decision"
@@ -160,14 +160,14 @@ export default function AuditPage() {
                         {e.resource_type}
                         {e.resource_id && <span className="font-mono text-slate-500"> · {e.resource_id.slice(0, 8)}</span>}
                       </td>
-                      <td className={`${tableCls.td} font-mono text-[11.5px] text-cyan-300/80`}>{truncHash(e.hash)}</td>
+                      <td className={`${tableCls.td} font-mono text-[11.5px] text-cyan-700`}>{truncHash(e.hash)}</td>
                       <td className={tableCls.td}>
                         <button
                           onClick={(ev) => {
                             ev.stopPropagation();
                             setHighlight(e.prev_hash);
                           }}
-                          className="font-mono text-[11.5px] text-slate-500 underline-offset-2 hover:text-indigo-200 hover:underline"
+                          className="font-mono text-[11.5px] text-slate-500 underline-offset-2 hover:text-indigo-800 hover:underline"
                           title="Highlight previous block"
                         >
                           {truncHash(e.prev_hash)}
@@ -196,7 +196,7 @@ export default function AuditPage() {
             <KV k="Previous hash" v={detail.prev_hash} mono />
             <div>
               <p className="label mb-2">Detail</p>
-              <pre className="max-h-72 overflow-auto rounded-xl border border-white/10 bg-ink-950/70 p-4 font-mono text-[12px] leading-relaxed text-slate-300">
+              <pre className="max-h-72 overflow-auto rounded-xl border border-slate-200 bg-[#EEF2F7] p-4 font-mono text-[12px] leading-relaxed text-slate-700">
                 {JSON.stringify(detail.detail, null, 2)}
               </pre>
             </div>
@@ -209,9 +209,9 @@ export default function AuditPage() {
 
 function KV({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
   return (
-    <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
+    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
       <p className="label text-[10px]">{k}</p>
-      <p className={cn("mt-1 break-all text-[13px] text-slate-200", mono && "font-mono text-[12px]")}>{v}</p>
+      <p className={cn("mt-1 break-all text-[13px] text-slate-800", mono && "font-mono text-[12px]")}>{v}</p>
     </div>
   );
 }

@@ -138,8 +138,8 @@ export default function EnrollPage() {
             <Badge tone="emerald" dot className="mt-6">
               Voiceprint active
             </Badge>
-            <h2 className="mt-4 font-display text-3xl font-semibold text-white">{p.full_name} is enrolled</h2>
-            <p className="mx-auto mt-3 max-w-lg text-sm text-slate-400">
+            <h2 className="mt-4 font-display text-3xl font-semibold text-slate-900">{p.full_name} is enrolled</h2>
+            <p className="mx-auto mt-3 max-w-lg text-sm text-slate-600">
               {done.voiceprint.samples} samples · {done.voiceprint.engine} · {done.voiceprint.channel} channel. The pensioner can now prove life with a short phone
               call in {LANGUAGE_LABEL[p.language]} — no travel, no fingerprints.
             </p>
@@ -161,22 +161,22 @@ export default function EnrollPage() {
 
   return (
     <div>
-      <Link href={`/pensioners/${p.id}`} className="mb-5 inline-flex items-center gap-1.5 text-[13px] text-slate-400 transition hover:text-white">
+      <Link href={`/pensioners/${p.id}`} className="mb-5 inline-flex items-center gap-1.5 text-[13px] text-slate-600 transition hover:text-slate-900">
         <ArrowLeft className="h-4 w-4" /> {p.full_name}
       </Link>
 
       <div className="mb-7 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <p className="label mb-2 flex items-center gap-2 text-violet-300/80">
+          <p className="label mb-2 flex items-center gap-2 text-violet-700">
             <Sparkles className="h-3.5 w-3.5" /> Voice enrolment studio
           </p>
-          <h1 className="font-display text-[28px] font-semibold tracking-tight text-white">Capture voiceprint</h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-slate-400">Three short, natural samples on different prompts create a robust voiceprint. Each sample is quality-checked instantly.</p>
+          <h1 className="font-display text-[28px] font-semibold tracking-tight text-slate-900">Capture voiceprint</h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-slate-600">Three short, natural samples on different prompts create a robust voiceprint. Each sample is quality-checked instantly.</p>
         </div>
-        <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-2 pr-4">
+        <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-2 pr-4">
           <Avatar name={p.full_name} size={40} />
           <div>
-            <p className="text-sm font-medium text-white">{p.full_name}</p>
+            <p className="text-sm font-medium text-slate-900">{p.full_name}</p>
             <p className="font-mono text-[11px] text-slate-500">
               {p.ppo_number} · {LANGUAGE_LABEL[p.language]}
             </p>
@@ -189,7 +189,7 @@ export default function EnrollPage() {
           {/* Step 1 — consent */}
           <StepCard n={1} title="Informed consent" done={p.consent_recorded}>
             {p.consent_recorded ? (
-              <p className="flex items-center gap-2 text-sm text-emerald-200">
+              <p className="flex items-center gap-2 text-sm text-emerald-800">
                 <ShieldCheck className="h-4 w-4" /> Consent recorded. Biometric processing permitted.
               </p>
             ) : (
@@ -240,26 +240,26 @@ export default function EnrollPage() {
                         onClick={() => !rec.recording && setIdx(i)}
                         className={cn(
                           "flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs transition",
-                          i === idx ? "border-indigo-400/50 bg-indigo-500/15 text-white" : "border-white/10 text-slate-400 hover:border-white/20",
-                          r?.quality.ok && "border-emerald-400/30 text-emerald-200"
+                          i === idx ? "border-indigo-400/50 bg-indigo-500/15 text-slate-900" : "border-slate-200 text-slate-600 hover:border-slate-300",
+                          r?.quality.ok && "border-emerald-400/30 text-emerald-800"
                         )}
                       >
-                        {r?.quality.ok ? <CheckCircle2 className="h-3.5 w-3.5" /> : r ? <XCircle className="h-3.5 w-3.5 text-amber-300" /> : <Circle className="h-3.5 w-3.5" />}
+                        {r?.quality.ok ? <CheckCircle2 className="h-3.5 w-3.5" /> : r ? <XCircle className="h-3.5 w-3.5 text-amber-700" /> : <Circle className="h-3.5 w-3.5" />}
                         Prompt {i + 1}
                       </button>
                     );
                   })}
-                  <span className="ml-auto text-xs text-slate-400">
-                    <span className="num text-white">{passed}</span> / {required} accepted
+                  <span className="ml-auto text-xs text-slate-600">
+                    <span className="num text-slate-900">{passed}</span> / {required} accepted
                   </span>
                 </div>
 
                 <AnimatePresence mode="wait">
                   <motion.div key={prompt.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.25 }}>
-                    <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-indigo-500/[0.12] via-violet-500/[0.06] to-cyan-500/[0.08] p-8">
+                    <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-indigo-500/[0.12] via-violet-500/[0.06] to-cyan-500/[0.08] p-8">
                       <p className="label mb-4">Ask the pensioner to say</p>
-                      <p className="font-display text-[28px] font-medium leading-snug text-white md:text-[32px]">{prompt.text}</p>
-                      {prompt.text_en !== prompt.text && <p className="mt-3 text-[15px] text-slate-400">“{prompt.text_en}”</p>}
+                      <p className="font-display text-[28px] font-medium leading-snug text-slate-900 md:text-[32px]">{prompt.text}</p>
+                      {prompt.text_en !== prompt.text && <p className="mt-3 text-[15px] text-slate-600">“{prompt.text_en}”</p>}
                       <p className="mt-4 text-xs text-slate-500">Minimum {prompt.min_seconds}s of natural speech · free speech is fine if they add their own words</p>
                     </div>
 
@@ -268,7 +268,7 @@ export default function EnrollPage() {
                         <button
                           onClick={() => (rec.recording ? rec.stop() : void rec.start())}
                           className={cn(
-                            "relative grid h-28 w-28 place-items-center rounded-full text-white transition",
+                            "relative grid h-28 w-28 place-items-center rounded-full text-slate-900 transition",
                             rec.recording ? "bg-rose-500 shadow-[0_0_60px_-10px_rgba(244,63,94,0.8)]" : "bg-brand-gradient shadow-glow hover:scale-[1.03]"
                           )}
                           aria-label={rec.recording ? "Stop recording" : "Start recording"}
@@ -276,32 +276,32 @@ export default function EnrollPage() {
                           <LevelRing level={rec.level} active={rec.recording} />
                           {rec.recording ? <Square className="relative h-8 w-8 fill-white" /> : <Mic className="relative h-10 w-10" />}
                         </button>
-                        <p className="mt-3 text-xs text-slate-400">{rec.recording ? "Tap to stop" : rec.blob ? "Tap to re-record" : "Tap to record"}</p>
+                        <p className="mt-3 text-xs text-slate-600">{rec.recording ? "Tap to stop" : rec.blob ? "Tap to re-record" : "Tap to record"}</p>
                       </div>
 
                       <div>
                         <LiveWaveform levels={rec.levels} active={rec.recording} />
                         <div className="mt-2 flex items-center justify-between text-xs">
-                          <span className="num text-slate-300">{rec.elapsed.toFixed(1)}s</span>
+                          <span className="num text-slate-700">{rec.elapsed.toFixed(1)}s</span>
                           {rec.recording && rec.elapsed < prompt.min_seconds ? (
-                            <span className="text-amber-300">Keep speaking · {Math.ceil(prompt.min_seconds - rec.elapsed)}s more</span>
+                            <span className="text-amber-700">Keep speaking · {Math.ceil(prompt.min_seconds - rec.elapsed)}s more</span>
                           ) : rec.recording ? (
-                            <span className="text-emerald-300">Minimum reached — stop when they finish</span>
+                            <span className="text-emerald-700">Minimum reached — stop when they finish</span>
                           ) : null}
                         </div>
-                        <div className="mt-2 h-1 rounded-full bg-white/[0.06]">
+                        <div className="mt-2 h-1 rounded-full bg-slate-100">
                           <div
                             className="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all"
                             style={{ width: `${Math.min(100, (rec.elapsed / prompt.min_seconds) * 100)}%` }}
                           />
                         </div>
-                        {rec.error && <p className="mt-3 text-sm text-rose-300">{rec.error}</p>}
+                        {rec.error && <p className="mt-3 text-sm text-rose-700">{rec.error}</p>}
                       </div>
                     </div>
 
                     {rec.url && !rec.recording && (
-                      <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-6 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.02] p-4 md:flex-row md:items-center">
-                        <Headphones className="h-5 w-5 shrink-0 text-indigo-300" />
+                      <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:flex-row md:items-center">
+                        <Headphones className="h-5 w-5 shrink-0 text-indigo-700" />
                         <audio controls src={rec.url} className="flex-1" />
                         <div className="flex gap-2">
                           <Button variant="ghost" size="sm" icon={<RotateCcw className="h-3.5 w-3.5" />} onClick={() => rec.reset()}>
@@ -347,17 +347,17 @@ export default function EnrollPage() {
                 <li key={c}>
                   <button
                     onClick={() => setChecked((xs) => xs.map((x, j) => (j === i ? !x : x)))}
-                    className="flex w-full items-start gap-3 rounded-xl p-2 text-left transition hover:bg-white/[0.03]"
+                    className="flex w-full items-start gap-3 rounded-xl p-2 text-left transition hover:bg-slate-50"
                   >
                     <span
                       className={cn(
                         "mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border transition",
-                        checked[i] ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-200" : "border-white/20"
+                        checked[i] ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-800" : "border-slate-300"
                       )}
                     >
                       {checked[i] && <CheckCircle2 className="h-3.5 w-3.5" />}
                     </span>
-                    <span className={cn("text-[13px] leading-snug", checked[i] ? "text-slate-300" : "text-slate-400")}>{c}</span>
+                    <span className={cn("text-[13px] leading-snug", checked[i] ? "text-slate-700" : "text-slate-600")}>{c}</span>
                   </button>
                 </li>
               ))}
@@ -369,18 +369,18 @@ export default function EnrollPage() {
                   {checked.filter(Boolean).length}/{CHECKLIST.length}
                 </span>
               </div>
-              <div className="h-1.5 rounded-full bg-white/[0.06]">
+              <div className="h-1.5 rounded-full bg-slate-100">
                 <motion.div className="h-full rounded-full bg-brand-gradient" animate={{ width: `${(checked.filter(Boolean).length / CHECKLIST.length) * 100}%` }} />
               </div>
             </div>
           </Card>
 
           <Card title="What makes a good sample" icon={<Info className="h-4 w-4" />}>
-            <ul className="space-y-3 text-[13px] text-slate-400">
-              <li><span className="text-white">Speech ratio ≥ 50%</span> — most of the clip is the pensioner talking.</li>
-              <li><span className="text-white">SNR ≥ 15 dB</span> — voice clearly louder than background noise.</li>
-              <li><span className="text-white">Clipping &lt; 1%</span> — not too close to the mic or shouting.</li>
-              <li><span className="text-white">Different prompts</span> — varied phonetics make matching robust to colds and ageing.</li>
+            <ul className="space-y-3 text-[13px] text-slate-600">
+              <li><span className="text-slate-900">Speech ratio ≥ 50%</span> — most of the clip is the pensioner talking.</li>
+              <li><span className="text-slate-900">SNR ≥ 15 dB</span> — voice clearly louder than background noise.</li>
+              <li><span className="text-slate-900">Clipping &lt; 1%</span> — not too close to the mic or shouting.</li>
+              <li><span className="text-slate-900">Different prompts</span> — varied phonetics make matching robust to colds and ageing.</li>
             </ul>
           </Card>
         </aside>
@@ -392,16 +392,16 @@ export default function EnrollPage() {
 function StepCard({ n, title, done, disabled, children }: { n: number; title: string; done?: boolean; disabled?: boolean; children: React.ReactNode }) {
   return (
     <section className={cn("glass relative overflow-hidden transition", disabled && "pointer-events-none opacity-40")}>
-      <header className="flex items-center gap-3 border-b border-white/[0.06] px-6 py-4">
+      <header className="flex items-center gap-3 border-b border-slate-200 px-6 py-4">
         <span
           className={cn(
             "grid h-7 w-7 place-items-center rounded-full text-xs font-semibold",
-            done ? "bg-emerald-500 text-ink-950" : "border border-indigo-400/40 bg-indigo-500/15 text-indigo-200"
+            done ? "bg-emerald-500 text-white" : "border border-indigo-400/40 bg-indigo-500/15 text-indigo-800"
           )}
         >
           {done ? <CheckCircle2 className="h-4 w-4" /> : n}
         </span>
-        <h3 className="text-[15px] font-semibold text-white">{title}</h3>
+        <h3 className="text-[15px] font-semibold text-slate-900">{title}</h3>
       </header>
       <div className="p-6">{children}</div>
     </section>
@@ -432,17 +432,17 @@ function ChannelOption({
       onClick={onClick}
       className={cn(
         "flex gap-4 rounded-2xl border p-5 text-left transition disabled:cursor-not-allowed",
-        active ? "border-indigo-400/50 bg-gradient-to-br from-indigo-500/15 to-transparent shadow-glow" : "border-white/10 bg-white/[0.02] hover:border-white/20"
+        active ? "border-indigo-400/50 bg-gradient-to-br from-indigo-500/15 to-transparent shadow-glow" : "border-slate-200 bg-slate-50 hover:border-slate-300"
       )}
     >
-      <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl border", active ? "border-indigo-400/40 text-indigo-200" : "border-white/10 text-slate-500")}>
+      <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl border", active ? "border-indigo-400/40 text-indigo-800" : "border-slate-200 text-slate-500")}>
         {icon}
       </span>
       <div>
-        <p className="flex items-center gap-2 text-sm font-semibold text-white">
+        <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
           {title} {badge && <Badge tone="cyan">{badge}</Badge>}
         </p>
-        <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{text}</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-slate-600">{text}</p>
       </div>
     </button>
   );
@@ -462,22 +462,22 @@ function QualityReport({ q }: { q: AudioQuality }) {
       className={cn("mt-5 rounded-2xl border p-5", q.ok ? "border-emerald-400/25 bg-emerald-500/[0.06]" : "border-amber-400/25 bg-amber-500/[0.06]")}
     >
       <div className="mb-4 flex items-center gap-2">
-        {q.ok ? <CheckCircle2 className="h-5 w-5 text-emerald-300" /> : <XCircle className="h-5 w-5 text-amber-300" />}
-        <p className="text-sm font-semibold text-white">{q.ok ? "Sample accepted" : "Please re-record this sample"}</p>
+        {q.ok ? <CheckCircle2 className="h-5 w-5 text-emerald-700" /> : <XCircle className="h-5 w-5 text-amber-700" />}
+        <p className="text-sm font-semibold text-slate-900">{q.ok ? "Sample accepted" : "Please re-record this sample"}</p>
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {checks.map((c) => (
-          <div key={c.label} className="rounded-xl border border-white/[0.07] bg-ink-900/40 p-3">
+          <div key={c.label} className="rounded-xl border border-slate-200 bg-[#F3F5F9] p-3">
             <div className="flex items-center justify-between">
               <p className="label text-[10px]">{c.label}</p>
-              {c.ok ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" /> : <XCircle className="h-3.5 w-3.5 text-amber-300" />}
+              {c.ok ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" /> : <XCircle className="h-3.5 w-3.5 text-amber-700" />}
             </div>
-            <p className="num mt-1.5 text-lg text-white">{c.value}</p>
+            <p className="num mt-1.5 text-lg text-slate-900">{c.value}</p>
           </div>
         ))}
       </div>
       {q.issues.length > 0 && (
-        <ul className="mt-4 space-y-1 text-[13px] text-amber-100/90">
+        <ul className="mt-4 space-y-1 text-[13px] text-amber-800">
           {q.issues.map((i) => (
             <li key={i}>• {i}</li>
           ))}

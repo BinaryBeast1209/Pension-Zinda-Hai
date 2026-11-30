@@ -31,8 +31,8 @@ export default function OfficersPage() {
     return (
       <div className="glass mx-auto mt-10 max-w-lg p-10 text-center">
         <Lock className="mx-auto h-8 w-8 text-slate-500" />
-        <p className="mt-4 text-lg font-semibold text-white">Managers only</p>
-        <p className="mt-1 text-sm text-slate-400">Officer administration requires the L3 Manager role.</p>
+        <p className="mt-4 text-lg font-semibold text-slate-900">Managers only</p>
+        <p className="mt-1 text-sm text-slate-600">Officer administration requires the L3 Manager role.</p>
       </div>
     );
   }
@@ -95,7 +95,7 @@ export default function OfficersPage() {
                 <Avatar name={o.name} size={46} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <p className="truncate font-semibold text-white">{o.name}</p>
+                    <p className="truncate font-semibold text-slate-900">{o.name}</p>
                     {o.id === officer?.id && <Badge tone="neutral">You</Badge>}
                   </div>
                   <p className="truncate font-mono text-xs text-slate-500">{o.email}</p>
@@ -107,7 +107,7 @@ export default function OfficersPage() {
                   </div>
                 </div>
               </div>
-              <div className="mt-4 border-t border-white/[0.06] pt-3 text-xs text-slate-500">
+              <div className="mt-4 border-t border-slate-200 pt-3 text-xs text-slate-500">
                 <p className="truncate">{o.org}</p>
                 <p className="mt-0.5">
                   {o.district ? `${o.district} · ` : ""}since {fmtDate(o.created_at)}

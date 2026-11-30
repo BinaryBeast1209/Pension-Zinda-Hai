@@ -15,7 +15,7 @@ export function LiveWaveform({ levels, active, className, bars = 48 }: { levels:
             key={i}
             animate={{ height: h }}
             transition={{ type: "spring", stiffness: 500, damping: 30 }}
-            className={cn("w-[4px] rounded-full", active ? "bg-gradient-to-t from-indigo-500 via-violet-400 to-cyan-300" : "bg-white/15")}
+            className={cn("w-[4px] rounded-full", active ? "bg-gradient-to-t from-indigo-500 via-violet-400 to-cyan-300" : "bg-slate-200")}
             style={{ opacity: active ? 0.55 + (i / data.length) * 0.45 : 0.6 }}
           />
         );

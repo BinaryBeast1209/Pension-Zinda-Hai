@@ -89,7 +89,7 @@ function CallsInner() {
             <div className="flex items-center gap-3">
               <Avatar name={selected.full_name} size={36} />
               <div>
-                <p className="text-sm font-medium text-white">{selected.full_name}</p>
+                <p className="text-sm font-medium text-slate-900">{selected.full_name}</p>
                 <p className="font-mono text-[11px] text-slate-500">{selected.ppo_number}</p>
               </div>
             </div>
@@ -114,8 +114,8 @@ function CallsInner() {
                 <div className="flex items-center gap-4">
                   <Avatar name={selected.full_name} size={52} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-lg font-semibold text-white">{selected.full_name}</p>
-                    <p className="font-mono text-xs text-slate-400">
+                    <p className="text-lg font-semibold text-slate-900">{selected.full_name}</p>
+                    <p className="font-mono text-xs text-slate-600">
                       {selected.ppo_number} · {selected.phone}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -123,12 +123,12 @@ function CallsInner() {
                       <LanguageBadge language={selected.language} />
                     </div>
                   </div>
-                  <button onClick={() => setSelected(null)} className="text-slate-500 hover:text-white" aria-label="Clear">
+                  <button onClick={() => setSelected(null)} className="text-slate-500 hover:text-slate-900" aria-label="Clear">
                     <X className="h-5 w-5" />
                   </button>
                 </div>
                 {!selected.voiceprint_active ? (
-                  <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-amber-400/25 bg-amber-500/10 p-3.5 text-sm text-amber-100">
+                  <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-amber-400/25 bg-amber-500/10 p-3.5 text-sm text-amber-800">
                     <span>No active voiceprint — enrol before verifying.</span>
                     <Link href={`/pensioners/${selected.id}/enroll`}>
                       <Button size="sm" variant="secondary" icon={<Mic2 className="h-3.5 w-3.5" />}>
@@ -138,8 +138,8 @@ function CallsInner() {
                   </div>
                 ) : (
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-                    <p className="flex items-center gap-2 text-xs text-slate-400">
-                      <ShieldCheck className="h-4 w-4 text-cyan-300" /> The pensioner speaks into this device’s microphone.
+                    <p className="flex items-center gap-2 text-xs text-slate-600">
+                      <ShieldCheck className="h-4 w-4 text-cyan-700" /> The pensioner speaks into this device’s microphone.
                     </p>
                     <Button variant="primary" size="lg" loading={starting} onClick={startCall} icon={<PhoneCall className="h-4 w-4" />}>
                       Start call
@@ -155,11 +155,11 @@ function CallsInner() {
                     <li key={p.id}>
                       <button
                         onClick={() => setSelected(p)}
-                        className="flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left transition hover:border-white/10 hover:bg-white/[0.04]"
+                        className="flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left transition hover:border-slate-200 hover:bg-slate-50"
                       >
                         <Avatar name={p.full_name} size={34} />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium text-white">{p.full_name}</p>
+                          <p className="truncate text-sm font-medium text-slate-900">{p.full_name}</p>
                           <p className="truncate font-mono text-[11px] text-slate-500">
                             {p.ppo_number} · {p.district}
                           </p>
@@ -171,9 +171,9 @@ function CallsInner() {
                 </ul>
                 {dq.trim().length >= 2 && !searching && results.length === 0 && <p className="mt-3 px-1 text-sm text-slate-500">No matches.</p>}
                 {dq.trim().length < 2 && (
-                  <div className="mt-6 overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02] p-6">
+                  <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-6">
                     <AmbientWave className="h-16 justify-center opacity-70" bars={56} />
-                    <p className="mt-4 text-center text-sm text-slate-400">Search for an enrolled pensioner to begin.</p>
+                    <p className="mt-4 text-center text-sm text-slate-600">Search for an enrolled pensioner to begin.</p>
                   </div>
                 )}
               </div>
@@ -190,10 +190,10 @@ function CallsInner() {
                 ["Certificate", "On success, a signed life certificate is issued and the bank is notified instantly."],
               ].map(([t, d], i) => (
                 <li key={t} className="flex gap-3">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-indigo-400/30 bg-indigo-500/10 text-xs font-semibold text-indigo-200">{i + 1}</span>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-indigo-400/30 bg-indigo-500/10 text-xs font-semibold text-indigo-800">{i + 1}</span>
                   <div>
-                    <p className="text-sm font-medium text-white">{t}</p>
-                    <p className="text-[13px] text-slate-400">{d}</p>
+                    <p className="text-sm font-medium text-slate-900">{t}</p>
+                    <p className="text-[13px] text-slate-600">{d}</p>
                   </div>
                 </li>
               ))}
@@ -225,12 +225,12 @@ function CallsInner() {
                 {sessions.data?.items.map((s) => (
                   <tr key={s.id} className={tableCls.tr}>
                     <td className={tableCls.td}>
-                      <Link href={`/pensioners/${s.pensioner_id}`} className="font-medium text-white hover:text-indigo-200">
+                      <Link href={`/pensioners/${s.pensioner_id}`} className="font-medium text-slate-900 hover:text-indigo-800">
                         {s.pensioner_name}
                       </Link>
                     </td>
                     <td className={cn(tableCls.td, "capitalize")}>
-                      {s.channel.replace("_", " ")} <span className="text-slate-600">· {s.direction}</span>
+                      {s.channel.replace("_", " ")} <span className="text-slate-400">· {s.direction}</span>
                     </td>
                     <td className={tableCls.td}>
                       <span className="flex items-center gap-2 text-[13px] capitalize">

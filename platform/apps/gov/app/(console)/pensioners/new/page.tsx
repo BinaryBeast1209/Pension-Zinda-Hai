@@ -193,13 +193,13 @@ export default function NewPensionerPage() {
             initial={{ scale: 0, rotate: -20 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.1 }}
-            className="relative mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-emerald-400 to-cyan-400 text-ink-950"
+            className="relative mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-emerald-400 to-cyan-400 text-white"
           >
             <PartyPopper className="h-8 w-8" />
           </motion.div>
-          <h2 className="relative mt-6 font-display text-2xl font-semibold text-white">{created.full_name} is registered</h2>
-          <p className="relative mt-2 font-mono text-sm text-slate-400">{created.ppo_number}</p>
-          <p className="relative mx-auto mt-4 max-w-md text-sm text-slate-400">
+          <h2 className="relative mt-6 font-display text-2xl font-semibold text-slate-900">{created.full_name} is registered</h2>
+          <p className="relative mt-2 font-mono text-sm text-slate-600">{created.ppo_number}</p>
+          <p className="relative mx-auto mt-4 max-w-md text-sm text-slate-600">
             Next, record the pensioner’s consent and capture their voiceprint. Enrolment takes about three minutes with the pensioner present.
           </p>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
@@ -258,22 +258,22 @@ export default function NewPensionerPage() {
                 onClick={() => i < step && (setDir(-1), setStep(i))}
                 className={cn(
                   "relative flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition",
-                  active ? "bg-white/[0.06]" : i < step ? "hover:bg-white/[0.03]" : "cursor-default"
+                  active ? "bg-slate-100" : i < step ? "hover:bg-slate-50" : "cursor-default"
                 )}
               >
                 <span
                   className={cn(
                     "grid h-9 w-9 shrink-0 place-items-center rounded-xl border text-sm transition",
-                    done && "border-emerald-400/30 bg-emerald-500/15 text-emerald-300",
-                    active && "border-indigo-400/40 bg-indigo-500/20 text-indigo-200 shadow-glow",
-                    !done && !active && "border-white/10 text-slate-500"
+                    done && "border-emerald-400/30 bg-emerald-500/15 text-emerald-700",
+                    active && "border-indigo-400/40 bg-indigo-500/20 text-indigo-800 shadow-glow",
+                    !done && !active && "border-slate-200 text-slate-500"
                   )}
                 >
                   {done ? <Check className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
                 </span>
                 <div>
                   <p className="text-[11px] text-slate-500">Step {i + 1}</p>
-                  <p className={cn("text-sm font-medium", active ? "text-white" : "text-slate-400")}>{s.label}</p>
+                  <p className={cn("text-sm font-medium", active ? "text-slate-900" : "text-slate-600")}>{s.label}</p>
                 </div>
               </button>
             );
@@ -281,7 +281,7 @@ export default function NewPensionerPage() {
         </div>
 
         <Card bodyClassName="p-0" className="min-h-[520px]">
-          <div className="h-1 w-full bg-white/[0.04]">
+          <div className="h-1 w-full bg-slate-50">
             <motion.div className="h-full bg-brand-gradient" animate={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
           </div>
           <div className="overflow-hidden p-7">
@@ -327,7 +327,7 @@ export default function NewPensionerPage() {
                             onClick={() => set("gender", v)}
                             className={cn(
                               "h-10 rounded-xl border text-sm transition",
-                              form.gender === v ? "border-indigo-400/50 bg-indigo-500/15 text-white" : "border-white/10 bg-white/[0.02] text-slate-400 hover:border-white/20"
+                              form.gender === v ? "border-indigo-400/50 bg-indigo-500/15 text-slate-900" : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300"
                             )}
                           >
                             {l}
@@ -348,7 +348,7 @@ export default function NewPensionerPage() {
                       <Input value={form.alt_phone} onChange={(e) => set("alt_phone", e.target.value)} invalid={!!errors.alt_phone} placeholder="044 2345 6789" leading={<Phone className="h-4 w-4" />} inputMode="tel" />
                     </Field>
                     <div className="md:col-span-2">
-                      <p className="mb-2 text-[13px] font-medium text-slate-300">Call language</p>
+                      <p className="mb-2 text-[13px] font-medium text-slate-700">Call language</p>
                       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                         {CALL_LANGUAGES.map((l) => (
                           <button
@@ -357,11 +357,11 @@ export default function NewPensionerPage() {
                             onClick={() => set("language", l)}
                             className={cn(
                               "rounded-2xl border p-4 text-left transition",
-                              form.language === l ? "border-indigo-400/50 bg-gradient-to-br from-indigo-500/20 to-cyan-500/5 shadow-glow" : "border-white/10 bg-white/[0.02] hover:border-white/20"
+                              form.language === l ? "border-indigo-400/50 bg-gradient-to-br from-indigo-500/20 to-cyan-500/5 shadow-glow" : "border-slate-200 bg-slate-50 hover:border-slate-300"
                             )}
                           >
-                            <p className="font-display text-xl text-white">{LANGUAGE_NATIVE[l]}</p>
-                            <p className="mt-1 text-xs text-slate-400">{LANGUAGE_LABEL[l]}</p>
+                            <p className="font-display text-xl text-slate-900">{LANGUAGE_NATIVE[l]}</p>
+                            <p className="mt-1 text-xs text-slate-600">{LANGUAGE_LABEL[l]}</p>
                           </button>
                         ))}
                       </div>
@@ -468,7 +468,7 @@ export default function NewPensionerPage() {
               </motion.div>
             </AnimatePresence>
           </div>
-          <div className="flex items-center justify-between border-t border-white/[0.06] px-7 py-4">
+          <div className="flex items-center justify-between border-t border-slate-200 px-7 py-4">
             <Button variant="ghost" onClick={back} disabled={step === 0} icon={<ArrowLeft className="h-4 w-4" />}>
               Back
             </Button>
@@ -491,18 +491,18 @@ export default function NewPensionerPage() {
 function StepTitle({ title, text }: { title: string; text: string }) {
   return (
     <div className="md:col-span-2">
-      <h2 className="font-display text-xl font-semibold text-white">{title}</h2>
-      <p className="mt-1 text-sm text-slate-400">{text}</p>
+      <h2 className="font-display text-xl font-semibold text-slate-900">{title}</h2>
+      <p className="mt-1 text-sm text-slate-600">{text}</p>
     </div>
   );
 }
 
 function ReviewBlock({ title, rows, onEdit }: { title: string; rows: [string, string][]; onEdit: () => void }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
       <div className="mb-3 flex items-center justify-between">
         <p className="label">{title}</p>
-        <button onClick={onEdit} className="text-xs text-indigo-300 hover:text-indigo-200">
+        <button onClick={onEdit} className="text-xs text-indigo-700 hover:text-indigo-800">
           Edit
         </button>
       </div>
@@ -510,7 +510,7 @@ function ReviewBlock({ title, rows, onEdit }: { title: string; rows: [string, st
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-3 text-[13px]">
             <dt className="text-slate-500">{k}</dt>
-            <dd className="truncate text-right text-slate-200">{v}</dd>
+            <dd className="truncate text-right text-slate-800">{v}</dd>
           </div>
         ))}
       </dl>
