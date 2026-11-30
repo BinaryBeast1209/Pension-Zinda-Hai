@@ -67,7 +67,6 @@ class Settings:
     # Ed25519 private key (PEM, or path to PEM). Generated in dev if not set.
     certificate_signing_key: str | None = field(default_factory=lambda: os.getenv("CERTIFICATE_SIGNING_KEY"))
     cors_origins: list[str] = field(default_factory=lambda: _list("CORS_ORIGINS", "http://localhost:3000,http://localhost:3001,http://localhost:3002"))
-    otp_dev_code: str = field(default_factory=lambda: os.getenv("OTP_DEV_CODE", "123456"))
 
     # Public URLs (used in certificate QR codes)
     citizen_portal_url: str = field(default_factory=lambda: os.getenv("CITIZEN_PORTAL_URL", "http://localhost:3000"))

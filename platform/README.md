@@ -37,7 +37,7 @@ Logins (password `Demo@1234`): `officer@pzh.gov.in` (L2 maker), `checker@pzh.gov
 
 1. **Gov portal → Dashboard:** this cycle's progress across ~240 seeded pensioners, by district and language.
 2. **Pensioners → Lakshmi Ammal** (registered, not yet enrolled) → **Record consent** → **Enroll voice**: read 3 prompts aloud, watching the live quality checks, then create the voiceprint.
-3. **Citizen portal** → login `+91 98765 43210`, OTP `123456` → **Verify now by voice**: answer the call, say your name, then repeat the 4 digits. The certificate is issued and the QR works. (Use Chrome: the demo uses the browser's speech recognition for the digits.)
+3. **Citizen portal** → login `+91 98765 43210`, enter the 6-digit code (sent by SMS; shown on the login screen when no SMS key is set) → **Verify now by voice**: answer the call, say your name, then repeat the 4 digits. The certificate is issued and the QR works. (Use Chrome: the demo uses the browser's speech recognition for the digits.)
 4. **Bank portal → Verify:** paste the certificate link or scan the QR. The signature checks out, and the pensioner shows as *valid* in the monthly run.
 5. **Gov → Review queue:** open a flagged case, listen to the call next to the enrollment audio, and approve it. Then sign in as `checker@` to confirm (maker–checker).
 6. **Gov → Audit:** click **Verify chain integrity**.
@@ -49,7 +49,7 @@ Logins (password `Demo@1234`): `officer@pzh.gov.in` (L2 maker), `checker@pzh.gov
 | Real (production-grade) | Mocked until you get the accounts (see [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)) |
 |---|---|
 | Call state machine, multi-factor decision, retries, review SLA | Telephony (web simulator instead of Exotel calls) |
-| Enrollment with quality control and phone-channel matching | SMS (OTP printed in the API log, `123456` in dev) |
+| Enrollment with quality control and phone-channel matching | SMS (OTP printed in the API log, shown on the login screen in dev) |
 | Ed25519-signed certificates, PDF + QR, revocation, public verify | Aadhaar, death registry and passive-signal feeds |
 | Maker–checker review, hash-chained audit log, encrypted audio | Speaker model: *spectral-lite* demo engine unless ML extras are installed |
 | Role-based access, lockout, rate limits, signed media URLs | Anti-spoofing: heuristic unless an AASIST ONNX model is supplied |

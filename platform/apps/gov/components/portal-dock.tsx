@@ -35,7 +35,7 @@ const PORTAL_META: Record<PortalKey, { label: string; sub: string; href: string;
 const TOUR: { n: number; portal: PortalKey; title: string; body: string; path: string; hint?: string }[] = [
   { n: 1, portal: "gov", title: "See the state at a glance", body: "Live dashboard of every verification in the cycle.", path: "/dashboard", hint: "officer@pzh.gov.in · Demo@1234" },
   { n: 2, portal: "gov", title: "Enrol a voice", body: "Lakshmi Ammal → Record consent → Enroll voice (3 short prompts).", path: "/pensioners" },
-  { n: 3, portal: "citizen", title: "Verify by voice", body: "Log in as the pensioner and take the verification call.", path: "/login?next=%2Fcall", hint: "Demo mobile · OTP 123456" },
+  { n: 3, portal: "citizen", title: "Verify by voice", body: "Log in as the pensioner and take the verification call.", path: "/login?next=%2Fcall", hint: "Demo mobile +91 98765 43210 · code sent by SMS" },
   { n: 4, portal: "gov", title: "Or ring a real phone", body: "Pensioner page → “Call pensioner’s phone” (Twilio).", path: "/pensioners" },
   { n: 5, portal: "bank", title: "Bank checks the certificate", body: "Paste the certificate link or scan its QR — signature verified.", path: "/verify", hint: "bank@sbi.pzh.in · Demo@1234" },
   { n: 6, portal: "gov", title: "Humans decide the hard cases", body: "Review queue: maker approves, a second officer confirms.", path: "/cases" },

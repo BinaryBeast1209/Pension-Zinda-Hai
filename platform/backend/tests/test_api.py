@@ -66,8 +66,8 @@ def test_full_journey(client):
     assert r.json()["pensioner"]["voiceprint_active"]
 
     # pensioner logs in and runs the call
-    client.post("/api/v1/auth/pensioner/otp", json={"phone": "9000000001"})
-    tok = client.post("/api/v1/auth/pensioner/verify", json={"phone": "9000000001", "code": "123456"}).json()["access_token"]
+    code = client.post("/api/v1/auth/pensioner/otp", json={"phone": "9000000001"}).json()["dev_code"]
+    tok = client.post("/api/v1/auth/pensioner/verify", json={"phone": "9000000001", "code": code}).json()["access_token"]
     me = {"Authorization": f"Bearer {tok}"}
     step = client.post("/api/v1/ivr/sessions", headers=me, json={}).json()
     assert step["step_id"] == "greet"
@@ -201,8 +201,8 @@ def test_realtime_events_websocket(client):
             ws.receive_json()
     gov = login(client, "officer@pzh.gov.in")["Authorization"].split()[1]
     with client.websocket_connect(f"/api/v1/events/ws?token={gov}") as ws:
-        client.post("/api/v1/auth/pensioner/otp", json={"phone": "9000000001"})
-        tok = client.post("/api/v1/auth/pensioner/verify", json={"phone": "9000000001", "code": "123456"}).json()["access_token"]
+        code = client.post("/api/v1/auth/pensioner/otp", json={"phone": "9000000001"}).json()["dev_code"]
+        tok = client.post("/api/v1/auth/pensioner/verify", json={"phone": "9000000001", "code": code}).json()["access_token"]
         me = {"Authorization": f"Bearer {tok}"}
         r = client.post("/api/v1/ivr/sessions", headers=me, json={})
         assert r.status_code == 200
@@ -283,8 +283,8 @@ def test_wispr_transcribes_call_turns(client, fake_wispr):
     from app.db import SessionLocal
     from app.models import VerificationSession
 
-    client.post("/api/v1/auth/pensioner/otp", json={"phone": "9000000001"})
-    tok = client.post("/api/v1/auth/pensioner/verify", json={"phone": "9000000001", "code": "123456"}).json()["access_token"]
+    code = client.post("/api/v1/auth/pensioner/otp", json={"phone": "9000000001"}).json()["dev_code"]
+    tok = client.post("/api/v1/auth/pensioner/verify", json={"phone": "9000000001", "code": code}).json()["access_token"]
     me = {"Authorization": f"Bearer {tok}"}
     step = client.post("/api/v1/ivr/sessions", headers=me, json={}).json()
     step = client.post(f"/api/v1/ivr/sessions/{step['session_id']}/turn", headers=me, files={"audio": wav(600)},
@@ -305,3 +305,22 @@ def test_system_status_lists_wispr(client, fake_wispr):
     gov = login(client, "officer@pzh.gov.in")
     items = {i["key"]: i for i in client.get("/api/v1/gov/system?refresh=true", headers=gov).json()["integrations"]}
     assert items["wispr"]["status"] == "live" and "Connected" in items["wispr"]["detail"]
+
+
+def test_otp_goes_by_sms_and_is_not_returned_with_a_real_provider(client, monkeypatch):
+    from app.routers import auth
+
+    sent = []
+
+    class FakeSMS:
+        name = "twilio"
+
+        def send(self, to, template, variables):
+            sent.append(variables["otp"])
+            return True
+
+    monkeypatch.setattr(auth, "get_sms", lambda: FakeSMS())
+    phone = {"phone": "9876543210"}
+    assert client.post("/api/v1/auth/pensioner/otp", json=phone).json() == {"sent": True, "dev_code": None}
+    assert len(sent[0]) == 6 and sent[0].isdigit()
+    assert client.post("/api/v1/auth/pensioner/verify", json={**phone, "code": sent[0]}).status_code == 200

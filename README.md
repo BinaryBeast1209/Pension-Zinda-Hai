@@ -21,7 +21,7 @@ Open **http://localhost:3000**, the citizen portal (main screen). The first buil
 
 | Portal | URL | Login |
 |---|---|---|
-| **Citizen** (pensioner and family) | http://localhost:3000 | phone `+91 98765 43210` (not yet verified) or `+91 98765 43211` (verified), OTP `123456` in dev mode |
+| **Citizen** (pensioner and family) | http://localhost:3000 | phone `+91 98765 43210` (not yet verified) or `+91 98765 43211` (verified), OTP: random 6-digit code (sent by SMS; shown on the login screen when no SMS key is set) in dev mode |
 | **Government** command centre | http://localhost:3001 | `officer@pzh.gov.in` / `Demo@1234` (also `checker@`, `manager@`, `operator@`) |
 | **Bank** (pension disbursing agency) | http://localhost:3002 | `bank@sbi.pzh.in` / `Demo@1234` |
 | **API** (OpenAPI docs) | http://localhost:8000/docs | n/a |
@@ -84,7 +84,7 @@ The 9 diagrams in [`architecture/`](architecture) are implemented as code. See t
 | Real, production-style | Mocked behind adapters (swap in when accounts exist) |
 |---|---|
 | IVR state machine, retries, multi-factor decision, review SLA | Aadhaar, death registry, CPAO/bank feeds |
-| Voice enrollment with quality checks and phone-channel matching | Telephony and SMS (browser simulator / OTP `123456` when no Twilio key) |
+| Voice enrollment with quality checks and phone-channel matching | Telephony and SMS (browser simulator / console OTP shown on the login screen, when no Twilio key) |
 | Ed25519-signed certificates (PDF + QR), revocation, public verify | Speaker model: lightweight demo engine unless ECAPA-TDNN extras are installed |
 | Maker–checker review, hash-chained audit log, AES-GCM encrypted audio | Anti-spoofing: heuristic unless an AASIST ONNX model is supplied |
 | Role-based access, lockout, rate limits, signed media URLs, metrics | |

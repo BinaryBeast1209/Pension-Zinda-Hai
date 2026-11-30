@@ -4,7 +4,7 @@ Demo logins (password for all officers: Demo@1234)
   manager@pzh.gov.in   L3 manager      | officer@pzh.gov.in  L2 officer (maker)
   checker@pzh.gov.in   L2 officer      | operator@pzh.gov.in L1 operator
   bank@sbi.pzh.in      SBI pension cell (PDA)
-Pensioner portal: +91 98765 43210 (OTP 123456 in dev) — "Lakshmi Ammal", registered but not yet
+Pensioner portal: +91 98765 43210 (random OTP, shown on screen in dev) — "Lakshmi Ammal", registered but not yet
 enrolled, so you can run the full journey live: consent → voice enrollment → verification call.
 +91 98765 43211 — "Suresh Patil" (Pune), already enrolled and verified this cycle, with a live certificate.
 """

@@ -78,15 +78,17 @@ def pensioner_otp(body: OtpIn, request: Request, db: Session = Depends(get_db)):
     if recent >= 5:
         raise HTTPException(429, "Too many codes requested. Please wait 15 minutes.")
     known = db.execute(select(Pensioner).where((Pensioner.phone == phone) | (Pensioner.alt_phone == phone))).scalars().first()
+    sms = get_sms()
     # Always respond the same way, so the endpoint can't be used to discover registered numbers.
-    code = s.otp_dev_code if s.is_dev else f"{secrets.randbelow(10**6):06d}"
+    code = f"{secrets.randbelow(10**6):06d}"
     if known:
         db.add(OtpCode(phone=phone, code_hash=hash_otp(phone, code), expires_at=now_utc() + timedelta(minutes=5)))
-        get_sms().send(phone, "otp", {"otp": code})
+        sms.send(phone, "otp", {"otp": code})
         audit.log(db, actor_type="pensioner", actor_id=known.id, action="auth.otp_sent", resource_type="pensioner",
                   resource_id=known.id, ip=client_ip(request))
     db.commit()
-    return {"sent": True, "dev_code": code if s.is_dev else None}
+    # The code is only returned when there is no real SMS provider (dev with no keys).
+    return {"sent": True, "dev_code": code if s.is_dev and sms.name == "console" else None}
 
 
 class VerifyIn(BaseModel):

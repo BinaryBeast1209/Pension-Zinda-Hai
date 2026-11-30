@@ -10,9 +10,9 @@ import { errorMessage, maskPhone, toE164 } from "@/lib/utils";
 import { Button, Card, Container, Spinner } from "@/components/ui";
 import { VoiceOrb } from "@/components/VoiceOrb";
 
-const DEMO_PHONE = "+919876543210";
+const OTP_LENGTH = 6;
 /** ?demo=1 → Lakshmi Ammal (not yet verified) · ?demo=2 → Suresh Patil (verified, has a certificate). */
-const DEMO_PHONES: Record<string, string> = { "1": DEMO_PHONE, "2": "+919876543211" };
+const DEMO_PHONES: Record<string, string> = { "1": "+919876543210", "2": "+919876543211" };
 
 export default function LoginPage() {
   return (
@@ -33,7 +33,7 @@ function LoginInner() {
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [phone, setPhone] = useState("");
   const [e164, setE164] = useState<string | null>(null);
-  const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
+  const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(""));
   const [devCode, setDevCode] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -57,7 +57,7 @@ function LoginInner() {
       const r = await api.auth.pensionerOtp(n);
       setE164(n);
       setDevCode(r.dev_code ?? null);
-      setDigits(Array(6).fill(""));
+      setDigits(Array(OTP_LENGTH).fill(""));
       setStep("code");
       setTimeout(() => boxes.current[0]?.focus(), 250);
     } catch (err) {
@@ -68,7 +68,7 @@ function LoginInner() {
   };
 
   const verify = async (code: string) => {
-    if (!e164 || code.length !== 6) return;
+    if (!e164 || code.length !== OTP_LENGTH) return;
     setBusy(true);
     setError(null);
     try {
@@ -78,7 +78,7 @@ function LoginInner() {
       router.replace(safeNext);
     } catch {
       setError(t("login.errorCode"));
-      setDigits(Array(6).fill(""));
+      setDigits(Array(OTP_LENGTH).fill(""));
       boxes.current[0]?.focus();
     } finally {
       setBusy(false);
@@ -111,9 +111,9 @@ function LoginInner() {
 
   const setDigit = (i: number, v: string) => {
     const all = v.replace(/\D/g, "");
-    if (all.length >= 6) {
+    if (all.length >= OTP_LENGTH) {
       // SMS autofill delivered the whole code into one box.
-      const code = all.slice(0, 6);
+      const code = all.slice(0, OTP_LENGTH);
       setDigits(code.split(""));
       void verify(code);
       return;
@@ -122,27 +122,27 @@ function LoginInner() {
     const nextDigits = [...digits];
     nextDigits[i] = d;
     setDigits(nextDigits);
-    if (d && i < 5) boxes.current[i + 1]?.focus();
+    if (d && i < OTP_LENGTH - 1) boxes.current[i + 1]?.focus();
     const code = nextDigits.join("");
-    if (code.length === 6 && nextDigits.every(Boolean)) void verify(code);
+    if (code.length === OTP_LENGTH && nextDigits.every(Boolean)) void verify(code);
   };
 
   const onKey = (i: number, e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Backspace" && !digits[i] && i > 0) boxes.current[i - 1]?.focus();
     if (e.key === "ArrowLeft" && i > 0) boxes.current[i - 1]?.focus();
-    if (e.key === "ArrowRight" && i < 5) boxes.current[i + 1]?.focus();
+    if (e.key === "ArrowRight" && i < OTP_LENGTH - 1) boxes.current[i + 1]?.focus();
   };
 
   const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
-    const text = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    const text = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, OTP_LENGTH);
     if (!text) return;
     e.preventDefault();
-    const arr = Array(6)
+    const arr = Array(OTP_LENGTH)
       .fill("")
       .map((_, i) => text[i] ?? "");
     setDigits(arr);
-    boxes.current[Math.min(text.length, 5)]?.focus();
-    if (text.length === 6) void verify(text);
+    boxes.current[Math.min(text.length, OTP_LENGTH - 1)]?.focus();
+    if (text.length === OTP_LENGTH) void verify(text);
   };
 
   return (
@@ -198,15 +198,6 @@ function LoginInner() {
                 {t("login.sendCode")}
                 <ArrowRight className="h-6 w-6" aria-hidden />
               </Button>
-
-              <button
-                type="button"
-                onClick={() => setPhone(DEMO_PHONE.slice(3))}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-base text-ink-mute transition hover:bg-marigold-50"
-              >
-                <Lightbulb className="h-5 w-5 text-marigold-600" aria-hidden />
-                {t("login.demoPhone", { phone: "+91 98765 43210" })}
-              </button>
             </motion.form>
           ) : (
             <motion.div
@@ -246,7 +237,7 @@ function LoginInner() {
                     value={d}
                     inputMode="numeric"
                     autoComplete={i === 0 ? "one-time-code" : "off"}
-                    maxLength={i === 0 ? 6 : 1}
+                    maxLength={i === 0 ? OTP_LENGTH : 1}
                     aria-label={`Digit ${i + 1}`}
                     onChange={(e) => setDigit(i, e.target.value)}
                     onKeyDown={(e) => onKey(i, e)}
@@ -260,7 +251,7 @@ function LoginInner() {
                 <button
                   type="button"
                   onClick={() => {
-                    setDigits(devCode.split("").slice(0, 6));
+                    setDigits(devCode.split(""));
                     void verify(devCode);
                   }}
                   className="mt-5 inline-flex items-center gap-2 rounded-full bg-marigold-50 px-4 py-2 text-base font-medium text-marigold-800 ring-1 ring-marigold-200"
@@ -280,7 +271,7 @@ function LoginInner() {
                 type="button"
                 size="xl"
                 loading={busy}
-                disabled={digits.join("").length !== 6}
+                disabled={digits.join("").length !== OTP_LENGTH}
                 onClick={() => void verify(digits.join(""))}
                 className="mt-8 w-full"
               >

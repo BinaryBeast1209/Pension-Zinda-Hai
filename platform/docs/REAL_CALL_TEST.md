@@ -35,7 +35,7 @@ Login `officer@pzh.gov.in` / `Demo@1234` → Pensioners → **Lakshmi Ammal** �
 ## 4. Ring your phone
 Either:
 - Gov portal → Lakshmi Ammal → **Call pensioner's phone**, or
-- Citizen portal (http://localhost:3000) → login with your mobile, OTP `123456` → **Request a call back**.
+- Citizen portal (http://localhost:3000) → login with your mobile, enter the 6-digit code (sent by SMS; shown on the login screen when no SMS key is set) → **Request a call back**.
 
 ## 5. Answer
 1. Twilio trial: you'll hear a short trial notice — **press any key**.
