@@ -79,8 +79,9 @@ def pensioner_otp(body: OtpIn, request: Request, db: Session = Depends(get_db)):
     if recent >= 5:
         raise HTTPException(429, "Too many codes requested. Please wait 15 minutes.")
     known = db.execute(select(Pensioner).where((Pensioner.phone == phone) | (Pensioner.alt_phone == phone))).scalars().first()
+    if not known:
+        raise HTTPException(404, "This mobile number is not registered. Please check the number, or ask your pension office to register you.")
     sms = get_sms()
-    # Always respond the same way, so the endpoint can't be used to discover registered numbers.
     code = f"{secrets.randbelow(10**6):06d}"
     if known:
         db.add(OtpCode(phone=phone, code_hash=hash_otp(phone, code), expires_at=now_utc() + timedelta(minutes=5)))

@@ -324,3 +324,9 @@ def test_otp_goes_by_sms_and_is_not_returned_with_a_real_provider(client, monkey
     assert client.post("/api/v1/auth/pensioner/otp", json=phone).json() == {"sent": True, "dev_code": None}
     assert len(sent[0]) == 6 and sent[0].isdigit()
     assert client.post("/api/v1/auth/pensioner/verify", json={**phone, "code": sent[0]}).status_code == 200
+
+
+def test_otp_for_unregistered_number_is_refused(client):
+    r = client.post("/api/v1/auth/pensioner/otp", json={"phone": "9111111111"})
+    assert r.status_code == 404
+    assert "not registered" in r.json()["detail"]
