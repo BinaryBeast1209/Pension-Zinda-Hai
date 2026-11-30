@@ -25,6 +25,8 @@ echo "==> Public address"
 IP="$(curl -fsS https://checkip.amazonaws.com | tr -d '[:space:]')"
 DOMAIN="${DOMAIN:-$(echo "$IP" | tr . -).sslip.io}"
 echo "DOMAIN=$DOMAIN" > "$DIR/deploy/demo/demo.env"
+# Real speaker verification (ECAPA-TDNN) in the API image. WITH_ML=0 builds the light demo engine instead.
+echo "WITH_ML=${WITH_ML:-1}" >> "$DIR/deploy/demo/demo.env"
 touch "$DIR/platform/.env"   # optional keys (Gemini, Twilio, Wispr Flow) go here
 
 cd "$DIR/platform"
