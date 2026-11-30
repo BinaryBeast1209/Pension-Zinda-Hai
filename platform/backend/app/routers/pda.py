@@ -62,6 +62,29 @@ def dashboard(db: Session = Depends(get_read_db), o: Officer = Depends(pda_offic
             "last_run": serialize.run(last, {last.created_by: db.get(Officer, last.created_by)}) if last else None}
 
 
+@router.get("/recent-verifications")
+def recent_verifications(limit: int = Query(12, ge=1, le=50), db: Session = Depends(get_read_db), o: Officer = Depends(pda_officer)):
+    """Live feed for the bank: life certificates just issued to its pensioners, and what that means for payment.
+
+    A valid certificate puts the pensioner straight into the next disbursement run as "pay" — no manual step —
+    unless the bank has an active hold on them.
+    """
+    bank = _bank(o)
+    holds = {h.pensioner_id: h.reason for h in db.execute(select(PdaHold).where(PdaHold.active.is_(True))).scalars()}
+    rows = db.execute(select(Certificate, Pensioner).join(Pensioner, Pensioner.id == Certificate.pensioner_id)
+                      .where(Pensioner.bank_name == bank, Certificate.status == "valid")
+                      .order_by(Certificate.issued_at.desc()).limit(limit)).all()
+    items = []
+    for c, p in rows:
+        hold = holds.get(p.id)
+        items.append({"certificate_number": c.certificate_number, "issued_at": serialize.iso(c.issued_at),
+                      "valid_until": serialize.iso(c.valid_until), "method": c.method, "pensioner_id": p.id,
+                      "full_name": p.full_name, "ppo_number": p.ppo_number, "district": p.district,
+                      "monthly_amount": p.monthly_amount, "bank_account_last4": p.bank_account_last4,
+                      "next_run": "withhold" if hold else "pay", "hold_reason": hold})
+    return {"bank": bank, "items": items}
+
+
 @router.get("/pensioners")
 def pensioners(status: str | None = None, q: str | None = None, page: int = Query(1, ge=1), size: int = Query(25, ge=1, le=200),
                db: Session = Depends(get_db), o: Officer = Depends(pda_officer)):

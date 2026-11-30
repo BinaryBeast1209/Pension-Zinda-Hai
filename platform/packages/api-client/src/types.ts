@@ -408,3 +408,19 @@ export interface SystemStatus {
   environment: string;
   integrations: IntegrationStatus[];
 }
+
+export interface PdaRecentVerification {
+  certificate_number: string;
+  issued_at: string;
+  valid_until: string;
+  method: string;
+  pensioner_id: string;
+  full_name: string;
+  ppo_number: string;
+  district: string;
+  monthly_amount: number;
+  bank_account_last4: string | null;
+  /** A valid certificate puts the pensioner into the next run automatically, unless the bank holds them. */
+  next_run: "pay" | "withhold";
+  hold_reason: string | null;
+}
