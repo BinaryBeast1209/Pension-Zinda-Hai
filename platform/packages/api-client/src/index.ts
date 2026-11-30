@@ -201,6 +201,8 @@ export function createApi(opts: ApiOptions = {}) {
 
     pda: {
       dashboard: () => get<T.PdaDashboard>("/pda/dashboard"),
+      recentVerifications: (limit = 12) =>
+        get<{ bank: string; items: T.PdaRecentVerification[] }>(`/pda/recent-verifications?limit=${limit}`),
       pensioners: (q?: { status?: T.PdaPensionerRow["life_status"]; q?: string; page?: number; size?: number }) =>
         get<T.Paged<T.PdaPensionerRow>>("/pda/pensioners", q),
       verify: (input: { certificate_number?: string; qr_payload?: string }) =>

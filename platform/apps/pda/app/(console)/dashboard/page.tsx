@@ -25,6 +25,7 @@ import { Badge, LIFE_STATUS, LifeStatusBadge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/empty";
 import { PageHeader } from "@/components/page-header";
+import { LiveVerifications } from "@/components/live-verifications";
 import { compactINR, daysUntil, formatINR, formatNum, lakhCrore, monthLabel, relative } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
@@ -91,6 +92,8 @@ export default function DashboardPage() {
       ) : (
         <>
           <KpiRow data={data} loading={loading && !data} />
+
+          <LiveVerifications />
 
           <div className="mt-6 grid gap-6 lg:grid-cols-[1.15fr_1fr]">
             <Card className="overflow-hidden">
