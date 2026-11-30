@@ -23,6 +23,10 @@ if [ -d "$DIR/.git" ]; then git -C "$DIR" pull --ff-only; else git clone "$REPO"
 
 echo "==> Public address"
 IP="$(curl -fsS https://checkip.amazonaws.com | tr -d '[:space:]')"
+# Keep the domain from the last run (e.g. a custom domain) unless DOMAIN is given explicitly.
+if [ -z "${DOMAIN:-}" ] && [ -f "$DIR/deploy/demo/demo.env" ]; then
+  DOMAIN="$(sed -n 's/^DOMAIN=//p' "$DIR/deploy/demo/demo.env" | head -1)"
+fi
 DOMAIN="${DOMAIN:-$(echo "$IP" | tr . -).sslip.io}"
 echo "DOMAIN=$DOMAIN" > "$DIR/deploy/demo/demo.env"
 # Real speaker verification (ECAPA-TDNN) in the API image. WITH_ML=0 builds the light demo engine instead.
