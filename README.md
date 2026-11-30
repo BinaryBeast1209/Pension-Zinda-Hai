@@ -15,7 +15,6 @@ Built for the Scaler × Wispr Flow hackathon, Round 2 (voice-first prototype) by
 
 | Portal | URL |
 |---|---|
-| **Demo launcher** (one-click sign-in for every role) | https://pzh.bhuvan.dev/demo |
 | **Pensioner** portal | https://pzh.bhuvan.dev |
 | **Government** command centre | https://gov.pzh.bhuvan.dev |
 | **Bank** (pension disbursing agency) | https://bank.pzh.bhuvan.dev |
