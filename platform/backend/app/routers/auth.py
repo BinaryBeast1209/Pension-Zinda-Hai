@@ -17,6 +17,7 @@ from ..deps import client_ip, current_officer
 from ..models import Officer, OtpCode, Pensioner
 from ..security import create_token, hash_otp, verify_password
 from ..services.cycle import now_utc
+from ..verification.sms_texts import otp_text
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -83,7 +84,7 @@ def pensioner_otp(body: OtpIn, request: Request, db: Session = Depends(get_db)):
     code = f"{secrets.randbelow(10**6):06d}"
     if known:
         db.add(OtpCode(phone=phone, code_hash=hash_otp(phone, code), expires_at=now_utc() + timedelta(minutes=5)))
-        sms.send(phone, "otp", {"otp": code})
+        sms.send(phone, "otp", {"otp": code, "text": otp_text(code, known.language)})
         audit.log(db, actor_type="pensioner", actor_id=known.id, action="auth.otp_sent", resource_type="pensioner",
                   resource_id=known.id, ip=client_ip(request))
     db.commit()

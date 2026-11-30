@@ -198,7 +198,7 @@ class TwilioSMS:  # pragma: no cover - needs credentials
         if variables.get("text"):
             body = variables["text"]
         elif template == "otp":
-            body = f"Pension Zinda Hai: Your login OTP is {variables.get('otp', '')}. Valid for 10 minutes."
+            body = f"Pension Zinda Hai: {variables.get('otp', '')} is your login code. Valid 5 minutes. Never share it."
         elif template == "verified":
             body = f"Pension Zinda Hai: Life certificate {variables.get('certificate_number', '')} issued. Your pension will continue."
         else:

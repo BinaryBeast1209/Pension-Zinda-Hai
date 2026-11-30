@@ -306,10 +306,13 @@ def _notify(pensioner: Pensioner, decision: str, cert_no: str | None) -> None:
     try:
         from ..adapters.providers import get_sms
 
-        lang = pensioner.language if pensioner.language in {"en", "hi", "ta", "te", "kn", "ml", "mr", "bn"} else "en"
-        tmpl = SMS_TEXT.get(decision, SMS_TEXT["retry"])[lang]
+        from .sms_texts import result_text
+
+        lang = pensioner.language
+        name = (pensioner.full_name_native if lang != "en" and pensioner.full_name_native else pensioner.full_name) or ""
         url = f"{get_settings().citizen_portal_url}/verify/{cert_no}" if cert_no else ""
-        text = tmpl.format(cert=cert_no or "", url=url)
+        text = result_text(decision, lang, name=name.split()[0] if name else "", cert=cert_no or "",
+                           until=pensioner.certificate_valid_until, url=url)
         get_sms().send(pensioner.phone, decision, {"text": text, "certificate_number": cert_no or ""})
     except Exception:  # pragma: no cover
         import logging
