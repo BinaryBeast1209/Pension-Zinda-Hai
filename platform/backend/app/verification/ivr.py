@@ -169,7 +169,7 @@ def handle_turn(db: Session, session: VerificationSession, audio: bytes, hint: s
             step = _step(session, pensioner, "challenge_retry")
             _turn(session, "system", "prompt", step["prompt_text"])
             return step
-        if s.kba_enabled and pensioner.kba:
+        if s.kba_enabled and pensioner.bank_account_last4:
             session.step = "kba"
             step = _step(session, pensioner, "kba")
             _turn(session, "system", "prompt", step["prompt_text"])
@@ -178,15 +178,14 @@ def handle_turn(db: Session, session: VerificationSession, audio: bytes, hint: s
 
     if key == "kba":
         import difflib
-        import unicodedata
 
         text, engine = transcribe_meta(x, session.language, hint, hint_source=hint_source) if len(x) or hint else (None, "none")
-        expected = (pensioner.kba or {}).get("birth_village", "")
-
-        def norm(t: str) -> str:
-            return "".join(ch for ch in unicodedata.normalize("NFKD", t.lower()) if ch.isalnum())
-
-        k = difflib.SequenceMatcher(None, norm(text or ""), norm(expected)).ratio() if text and expected else None
+        expected = (pensioner.bank_account_last4 or "").strip()
+        heard = extract_digits(text) if text else ""
+        if expected and heard:
+            k = 1.0 if expected in heard else difflib.SequenceMatcher(None, heard[-4:], expected).ratio()
+        else:
+            k = None
         session.scores = {**session.scores, "knowledge": k}
         _turn(session, "pensioner", "kba_answer", text or "", audio_key=original_key,
               duration_s=q.duration_s if q else 0, scores={"match": k, "stt": engine})

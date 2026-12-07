@@ -17,6 +17,7 @@ RUN if [ "$WITH_OPS" = "1" ]; then pip install -r requirements-ops.txt || echo "
 COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini ./
+COPY eval_voice.py ./
 RUN useradd -r -m -u 1001 pzh && mkdir -p /app/data && chown -R pzh /app/data
 # Model caches (ECAPA-TDNN, Hugging Face, torch) live on the persistent data volume, writable by the app user.
 ENV HF_HOME=/app/data/cache/hf XDG_CACHE_HOME=/app/data/cache TORCH_HOME=/app/data/cache/torch

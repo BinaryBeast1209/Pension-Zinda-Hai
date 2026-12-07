@@ -97,7 +97,7 @@ class Settings:
     antispoof_engine: str = field(default_factory=lambda: os.getenv("ANTISPOOF_ENGINE", "heuristic"))  # heuristic | onnx
     antispoof_onnx_path: str | None = field(default_factory=lambda: os.getenv("ANTISPOOF_ONNX_PATH"))
     simulate_phone_channel: bool = field(default_factory=lambda: _bool("SIMULATE_PHONE_CHANNEL", True))
-    kba_enabled: bool = field(default_factory=lambda: _bool("KBA_ENABLED", False))
+    kba_enabled: bool = field(default_factory=lambda: _bool("KBA_ENABLED", True))
 
     # Decision thresholds (calibrated probabilities, 0..1)
     th_voice_auto: float = field(default_factory=lambda: float(os.getenv("TH_VOICE_AUTO", "0.80")))

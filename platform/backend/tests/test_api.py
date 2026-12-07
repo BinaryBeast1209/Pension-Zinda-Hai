@@ -76,6 +76,9 @@ def test_full_journey(client):
     digits = step["challenge"].replace(" ", "")
     step = client.post(f"/api/v1/ivr/sessions/{step['session_id']}/turn", headers=me, files={"audio": wav(201)},
                        data={"transcript_hint": " ".join(digits)}).json()
+    if step["step_id"] == "kba":
+        step = client.post(f"/api/v1/ivr/sessions/{step['session_id']}/turn", headers=me, files={"audio": wav(202)},
+                           data={"transcript_hint": "1234"}).json()
     assert step["kind"] == "done"
     decision = step["outcome"]["decision"]
     assert decision in {"verified", "review"}
@@ -237,6 +240,8 @@ def test_twilio_gather_flow(client, monkeypatch):
     with SessionLocal() as db:
         ch = db.get(VerificationSession, sid).challenge
     r = client.post(f"/api/v1/telephony/twilio/gather?sid={sid}", data={"CallSid": "CA-GATHER-1", "SpeechResult": " ".join(ch)})
+    if "<Gather" in r.text:  # KBA step: speak the bank account last 4
+        r = client.post(f"/api/v1/telephony/twilio/gather?sid={sid}", data={"CallSid": "CA-GATHER-1", "SpeechResult": "1 2 3 4"})
     assert "<Hangup/>" in r.text, r.text
     with SessionLocal() as db:
         s = db.get(VerificationSession, sid)
@@ -294,6 +299,9 @@ def test_wispr_transcribes_call_turns(client, fake_wispr):
         ch = db.get(VerificationSession, step["session_id"]).challenge
     fake_wispr["text"] = " ".join(ch)
     step = client.post(f"/api/v1/ivr/sessions/{step['session_id']}/turn", headers=me, files={"audio": wav(601)}).json()
+    if step["step_id"] == "kba":
+        fake_wispr["text"] = "1234"
+        step = client.post(f"/api/v1/ivr/sessions/{step['session_id']}/turn", headers=me, files={"audio": wav(602)}).json()
     assert step["kind"] == "done"
     with SessionLocal() as db:
         s = db.get(VerificationSession, step["session_id"])

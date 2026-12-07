@@ -100,7 +100,7 @@ export const FACTOR_META: { key: keyof FactorScores; label: string; threshold: n
   { key: "voice", label: "Voice match", threshold: 0.8, hint: "Calibrated speaker-verification score" },
   { key: "antispoof", label: "Live human speech", threshold: 0.5, hint: "Probability the audio is bona fide (not replayed or synthetic)" },
   { key: "liveness", label: "Challenge digits", threshold: 0.75, hint: "Random digits repeated correctly" },
-  { key: "knowledge", label: "Knowledge answer", threshold: 0.6, hint: "Optional — weak against family-member fraud" },
+  { key: "knowledge", label: "Knowledge answer", threshold: 0.6, hint: "Last 4 digits of the registered bank account — an independent second check" },
   { key: "passive", label: "Passive life signals", threshold: 0.5, hint: "Bank activity, Aadhaar auth, hospital visits" },
   { key: "combined", label: "Combined", threshold: 0.8, hint: "Weighted summary — every factor must clear its own bar" },
 ];

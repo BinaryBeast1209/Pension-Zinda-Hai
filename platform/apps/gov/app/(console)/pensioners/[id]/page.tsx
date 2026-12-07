@@ -30,9 +30,10 @@ import { ago, cn, fmtDate, fmtDateTime, fmtINR, hasRole, LANGUAGE_LABEL } from "
 import { Avatar, Badge, Button, Card, EmptyState, ErrorState, Field, Input, Modal, Skeleton, Tabs, Textarea } from "@/components/ui";
 import { CertificateStatusBadge, DecisionBadge, FactorScoreList, LanguageBadge, PensionerStatusBadge, ReasonChips } from "@/components/status";
 import { ConsentModal } from "@/components/consent";
+import { VoiceGraph } from "@/components/voice-graph";
 import { useToast } from "@/components/toast";
 
-type Tab = "overview" | "voiceprints" | "history" | "certificates" | "signals";
+type Tab = "overview" | "voiceprints" | "graph" | "history" | "certificates" | "signals";
 
 export default function PensionerPage() {
   const params = useParams<{ id: string }>();
@@ -99,6 +100,7 @@ export default function PensionerPage() {
   const tabs: { value: Tab; label: string; count?: number }[] = [
     { value: "overview", label: "Overview" },
     { value: "voiceprints", label: "Voiceprints", count: p.voiceprints.length },
+    { value: "graph", label: "Voice graph" },
     { value: "history", label: "Verification history", count: p.sessions.length },
     { value: "certificates", label: "Certificates", count: p.certificates.length },
     { value: "signals", label: "Passive signals", count: p.passive_signals.length },
@@ -262,6 +264,12 @@ export default function PensionerPage() {
                 ))}
               </ul>
             )}
+          </Card>
+        )}
+
+        {tab === "graph" && (
+          <Card title="Voice match graph" subtitle="Each call is linked to the enrolled voiceprint by its voice-match score. Drag nodes to explore; tap one for the factor breakdown." icon={<Activity className="h-4 w-4" />}>
+            <VoiceGraph name={p.full_name} voiceprints={p.voiceprints} sessions={p.sessions} />
           </Card>
         )}
 

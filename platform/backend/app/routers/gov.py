@@ -685,8 +685,10 @@ def system_status(refresh: bool = False, _: Officer = Depends(gov_officer)):
         {"key": "sms", "name": "SMS notifications", "status": "live" if sms.name != "console" else "mock", "detail": sms.name},
         {"key": "speaker", "name": "Voice biometrics", "status": "live" if eng.name == "ecapa-tdnn" else "mock",
          "detail": eng.name + ("" if eng.name == "ecapa-tdnn" else " (demo engine — install requirements-ml.txt for ECAPA-TDNN)")},
-        {"key": "antispoof", "name": "Anti-spoofing", "status": "live" if get_antispoof().name != "heuristic" else "mock",
-         "detail": get_antispoof().name},
+        {"key": "liveness", "name": "Liveness (spoken challenge)", "status": "live",
+         "detail": "Fresh random digits every call, recognised in 8 languages \u2014 a recording cannot answer a challenge it has never heard"},
+        {"key": "antispoof", "name": "Anti-spoofing (deep model)", "status": "live" if get_antispoof().name != "heuristic" else "mock",
+         "detail": (get_antispoof().name + " \u2014 AASIST ONNX slot ready (set ANTISPOOF_ENGINE=onnx)" if get_antispoof().name == "heuristic" else get_antispoof().name)},
         {"key": "storage", "name": "Encrypted recordings", "status": "live", "detail": f"AES-256-GCM · {s.storage_backend}"},
         {"key": "identity", "name": "Aadhaar / death registry", "status": "mock", "detail": "Adapters ready; needs a government partner"},
     ]
