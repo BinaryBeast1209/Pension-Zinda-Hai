@@ -1,6 +1,6 @@
 # Development cluster: auto-deployed by ArgoCD from main.
 image:
-  tag: "sha-87e0e9a"
+  tag: "sha-f46fef7"
 config:
   APP_ENV: staging
   SEED_DEMO: "true"
