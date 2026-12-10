@@ -17,8 +17,21 @@ def test_strong_voice_cannot_override_failed_liveness():
 
 
 def test_spoof_goes_to_human_with_priority():
+    from app.config import get_settings
+
+    settings = get_settings()
+    object.__setattr__(settings, "antispoof_shadow", False)
+    try:
+        out = decide(F(antispoof=0.2), 1)
+        assert out.decision == "review" and out.priority == "high"
+    finally:
+        object.__setattr__(settings, "antispoof_shadow", True)
+
+
+def test_spoof_is_watch_only_by_default():
+    # Default (shadow) mode: a low spoof score is recorded but never blocks or routes to review.
     out = decide(F(antispoof=0.2), 1)
-    assert out.decision == "review" and out.priority == "high"
+    assert out.decision == "verified" and "SPOOF_SUSPECTED" not in out.reasons
 
 
 def test_borderline_voice_goes_to_review_never_rejected():

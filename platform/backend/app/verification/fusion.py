@@ -64,7 +64,10 @@ def decide(f: Factors, attempt: int) -> Outcome:
             reasons.append("VOICE_LOW")
         elif f.voice < s.th_voice_auto:
             reasons.append("VOICE_BORDERLINE")
-    if f.antispoof is not None and f.antispoof < s.th_antispoof:
+    if f.antispoof is not None and f.antispoof < s.th_antispoof and not s.antispoof_shadow:
+        # Watch-only mode (default): the spoof score is still computed, recorded and shown to the
+        # officer, but it never changes the decision — so a mis-scored genuine caller is never
+        # blocked or sent to review by anti-spoofing alone. Turn ANTISPOOF_SHADOW off to enforce it.
         reasons.append("SPOOF_SUSPECTED")
     if f.liveness is None:
         if "NO_SPEECH" not in reasons:

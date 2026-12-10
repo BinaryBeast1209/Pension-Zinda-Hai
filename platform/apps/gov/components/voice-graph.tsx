@@ -442,7 +442,7 @@ function CallDetail({ s }: { s: VerificationSession }) {
   const rows: { k: string; v: number | null }[] = [
     { k: "Voice match", v: s.scores.voice },
     { k: "Liveness", v: s.scores.liveness },
-    { k: "Anti-spoof", v: s.scores.antispoof },
+    { k: "Anti-spoof / deepfake", v: s.scores.antispoof },
     { k: "Knowledge", v: s.scores.knowledge },
     { k: "Combined", v: s.scores.combined },
   ];

@@ -98,7 +98,7 @@ export function ReasonChips({ codes, className }: { codes: string[]; className?:
 
 export const FACTOR_META: { key: keyof FactorScores; label: string; threshold: number; hint: string }[] = [
   { key: "voice", label: "Voice match", threshold: 0.8, hint: "Calibrated speaker-verification score" },
-  { key: "antispoof", label: "Live human speech", threshold: 0.5, hint: "Probability the audio is bona fide (not replayed or synthetic)" },
+  { key: "antispoof", label: "Anti-spoof / deepfake", threshold: 0.5, hint: "Likelihood the voice is a live human, not a replay or AI clone. Watch-only \u2014 a low score flags for an officer, never an automatic fail." },
   { key: "liveness", label: "Challenge digits", threshold: 0.75, hint: "Random digits repeated correctly" },
   { key: "knowledge", label: "Knowledge answer", threshold: 0.6, hint: "Last 4 digits of the registered bank account — an independent second check" },
   { key: "passive", label: "Passive life signals", threshold: 0.5, hint: "Bank activity, Aadhaar auth, hospital visits" },

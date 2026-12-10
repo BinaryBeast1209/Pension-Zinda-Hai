@@ -94,7 +94,8 @@ class Settings:
     google_tts_api_key: str | None = field(default_factory=lambda: os.getenv("GOOGLE_TTS_API_KEY"))
     azure_speech_key: str | None = field(default_factory=lambda: os.getenv("AZURE_SPEECH_KEY"))
     azure_speech_region: str | None = field(default_factory=lambda: os.getenv("AZURE_SPEECH_REGION"))
-    antispoof_engine: str = field(default_factory=lambda: os.getenv("ANTISPOOF_ENGINE", "heuristic"))  # heuristic | onnx
+    antispoof_engine: str = field(default_factory=lambda: os.getenv("ANTISPOOF_ENGINE", "heuristic"))  # heuristic | onnx | dhwani
+    antispoof_shadow: bool = field(default_factory=lambda: _bool("ANTISPOOF_SHADOW", True))  # watch-only: score shown, never blocks
     antispoof_onnx_path: str | None = field(default_factory=lambda: os.getenv("ANTISPOOF_ONNX_PATH"))
     simulate_phone_channel: bool = field(default_factory=lambda: _bool("SIMULATE_PHONE_CHANNEL", True))
     kba_enabled: bool = field(default_factory=lambda: _bool("KBA_ENABLED", True))
