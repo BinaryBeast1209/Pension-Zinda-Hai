@@ -213,6 +213,9 @@ def handle_turn(db: Session, session: VerificationSession, audio: bytes, hint: s
         session.scores = {**session.scores, "knowledge": k}
         _turn(session, "pensioner", "kba_answer", text or "", audio_key=original_key,
               duration_s=q.duration_s if q else 0, scores={"match": k, "stt": engine})
+        if speech_s >= 0.6:
+            sp = voice_service.for_embedding(x, browser)
+            session.speech_audio_keys = [*session.speech_audio_keys, voice_service.store_processed(sp, f"speech/{session.id}")]
 
     return _finish(db, session, ip)
 

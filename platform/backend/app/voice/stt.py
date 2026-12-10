@@ -158,9 +158,9 @@ def transcribe_meta(x: np.ndarray, language: str, hint: str | None = None,
             d = w.transcribe_detail(x, language, dictionary)
             if d and d["text"]:
                 return d["text"], w.name
-    if s.stt_engine == "whisper" and len(x) >= 1600:
+    if s.stt_engine in {"auto", "whisper"} and len(x) >= 1600 and not (hint and hint.strip()):
         try:
-            t = WhisperSTT(s.whisper_model).transcribe(x, language)
+            t = _whisper_stt().transcribe(x, language)
             if t:
                 return t, "faster-whisper"
         except Exception as exc:  # pragma: no cover
@@ -205,8 +205,13 @@ def get_stt() -> STT:
             return HintSTT()
         return WisprFlowSTT(s.wispr_flow_api_key, s.wispr_flow_api_url)
     if s.stt_engine == "whisper":
-        return WhisperSTT(s.whisper_model)
+        return _whisper_stt()
     return HintSTT()
+
+
+@lru_cache(maxsize=1)
+def _whisper_stt() -> "WhisperSTT":
+    return WhisperSTT(get_settings().whisper_model)
 
 
 # ---------------------------------------------------------------- digit normalisation

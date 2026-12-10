@@ -98,6 +98,7 @@ class Settings:
     antispoof_shadow: bool = field(default_factory=lambda: _bool("ANTISPOOF_SHADOW", True))  # watch-only: score shown, never blocks
     reconfirm_voice: bool = field(default_factory=lambda: _bool("RECONFIRM_VOICE", False))  # ask for a 2nd recorded voice sample (phone speaker-change check)
     call_diarization: bool = field(default_factory=lambda: _bool("CALL_DIARIZATION", False))  # diarize the whole recorded call; flag if >1 speaker
+    phone_record_all: bool = field(default_factory=lambda: _bool("PHONE_RECORD_ALL", False))  # record+transcribe digits/bank on phone (needs server Whisper) so every part is voice-checked
     antispoof_onnx_path: str | None = field(default_factory=lambda: os.getenv("ANTISPOOF_ONNX_PATH"))
     simulate_phone_channel: bool = field(default_factory=lambda: _bool("SIMULATE_PHONE_CHANNEL", True))
     kba_enabled: bool = field(default_factory=lambda: _bool("KBA_ENABLED", True))

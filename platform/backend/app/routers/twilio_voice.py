@@ -99,7 +99,7 @@ def _twiml_for(step: dict) -> str:
     prompt = _speak(step["prompt_text"], lang)
     if step["kind"] == "done":
         return prompt + '<Pause length="1"/><Hangup/>'
-    if step["expect"] in {"challenge_digits", "kba_answer"} and wispr() is not None and not step.get("_gather"):
+    if step["expect"] in {"challenge_digits", "kba_answer"} and (wispr() is not None or get_settings().phone_record_all) and not step.get("_gather"):
         # Wispr Flow path: record the spoken digits, transcribe server-side with Wispr Flow
         return (
             prompt
@@ -226,12 +226,17 @@ def _record_sync(sid: str, p: dict[str, str]) -> Response:
             # Spoken digits → Wispr Flow. If Wispr can't make them out, fall back to Twilio speech/keypad
             # for this step only (the turn is not consumed).
             text = _wispr_digits(audio, s.language)
-            if not text:
+            if text:
+                step = ivr.handle_turn(db, s, audio, text, None, hint_source="wispr-flow")
+            elif audio:
+                # No Wispr: server Whisper transcribes the recorded digits inside handle_turn, and the
+                # audio is kept for the per-step voice / speaker-consistency check.
+                step = ivr.handle_turn(db, s, audio, None, None, hint_source="server-stt")
+            else:
                 step = ivr._step(s, s.pensioner, s.step)
                 step["_gather"] = True
-                log.info("Wispr Flow returned no digits — falling back to Twilio <Gather> for this step")
+                log.info("No recording — falling back to Twilio <Gather> for this step")
                 return _xml(_twiml_for(step))
-            step = ivr.handle_turn(db, s, audio, text, None, hint_source="wispr-flow")
         else:
             step = ivr.handle_turn(db, s, audio, None, None, hint_source="twilio")
         db.commit()
