@@ -23,15 +23,16 @@ from ..services import cases, certificates, voice_service
 from ..services.cycle import cycle_for, now_utc
 from ..voice.antispoof import get_antispoof
 from ..voice.audio import SR, AudioError, quality
+from ..voice.diarize import diarize
 from ..voice.engines import calibrate, get_engine, raw_score
 from ..voice.stt import digit_match, extract_digits, get_stt, transcribe_meta
 from .fusion import Factors, decide
 from .prompts import TTS_LANG, ivr_text
 
-MAX_SECONDS = {"greet": 15, "greet_retry": 15, "challenge": 10, "challenge_retry": 10, "kba": 10}
-PROGRESS = {"greet": 0.15, "greet_retry": 0.25, "challenge": 0.55, "challenge_retry": 0.7, "kba": 0.85, "done": 1.0}
+MAX_SECONDS = {"greet": 15, "greet_retry": 15, "challenge": 10, "challenge_retry": 10, "reconfirm": 12, "kba": 10}
+PROGRESS = {"greet": 0.15, "greet_retry": 0.25, "challenge": 0.55, "challenge_retry": 0.7, "reconfirm": 0.78, "kba": 0.85, "done": 1.0}
 EXPECT = {"greet": "free_speech", "greet_retry": "free_speech", "challenge": "challenge_digits",
-          "challenge_retry": "challenge_digits", "kba": "kba_answer"}
+          "challenge_retry": "challenge_digits", "reconfirm": "free_speech", "kba": "kba_answer"}
 
 
 def _digits() -> str:
@@ -169,7 +170,30 @@ def handle_turn(db: Session, session: VerificationSession, audio: bytes, hint: s
             step = _step(session, pensioner, "challenge_retry")
             _turn(session, "system", "prompt", step["prompt_text"])
             return step
+        if s.reconfirm_voice:
+            session.step = "reconfirm"
+            step = _step(session, pensioner, "reconfirm")
+            _turn(session, "system", "prompt", step["prompt_text"])
+            return step
         if s.kba_enabled and pensioner.bank_account_last4:
+            session.step = "kba"
+            step = _step(session, pensioner, "kba")
+            _turn(session, "system", "prompt", step["prompt_text"])
+            return step
+        return _finish(db, session, ip)
+
+    if key == "reconfirm":
+        # Second recorded voice sample, used only for speaker-consistency (a hand-off between the
+        # greeting and here is caught). No transcription is required for the check.
+        rs = get_settings()
+        said, engine = transcribe_meta(x, session.language, hint, dictionary=_name_dictionary(pensioner),
+                                       hint_source=hint_source) if speech_s >= 1.0 or hint else (None, "none")
+        _turn(session, "pensioner", "free_speech", said or "", audio_key=original_key,
+              duration_s=q.duration_s if q else 0, scores={"speech_s": round(speech_s, 2), "stt": engine, "sample": "reconfirm"})
+        if speech_s >= 0.6:
+            sp = voice_service.for_embedding(x, browser)
+            session.speech_audio_keys = [*session.speech_audio_keys, voice_service.store_processed(sp, f"speech/{session.id}")]
+        if rs.kba_enabled and pensioner.bank_account_last4:
             session.step = "kba"
             step = _step(session, pensioner, "kba")
             _turn(session, "system", "prompt", step["prompt_text"])
@@ -239,6 +263,16 @@ def _finish(db: Session, session: VerificationSession, ip: str | None) -> dict:
                  for _i in range(len(seg_embs)) for _j in range(_i + 1, len(seg_embs))]
         if _pair and min(_pair) < 0.5:
             speaker_inconsistent = True
+    # Whole-call diarization (optional): window the entire recorded audio and flag if more than one
+    # distinct speaker is present anywhere in the call, not just across the fixed steps.
+    diar = None
+    if s.call_diarization and speech_s >= 3.0:
+        try:
+            diar = diarize(speech, engine)
+            if diar.get("multi_speaker"):
+                speaker_inconsistent = True
+        except Exception:
+            diar = None
     signals = db.execute(select(PassiveSignal).where(PassiveSignal.pensioner_id == pensioner.id)).scalars().all()
     hit = get_death_registry().lookup(pensioner.full_name, pensioner.dob.isoformat(), pensioner.district)
     liveness = session.scores.get("liveness") if session.scores.get("liveness_available") else None
@@ -256,7 +290,8 @@ def _finish(db: Session, session: VerificationSession, ip: str | None) -> dict:
     session.scores = {**session.scores, "voice": voice_p, "voice_raw": raw, "antispoof": spoof, "liveness": liveness,
                       "knowledge": f.knowledge, "passive": f.passive, "combined": out.combined, "engine": engine.name,
                       "speech_s": round(speech_s, 2), "voice_segments": seg_scores,
-                      "voice_min": (min(seg_scores) if seg_scores else None), "speaker_consistent": not speaker_inconsistent}
+                      "voice_min": (min(seg_scores) if seg_scores else None), "speaker_consistent": not speaker_inconsistent,
+                      "diarization": diar}
     cert_no = None
     if out.decision == "verified":
         method = "assisted" if session.channel == "assisted" else "voice_auto"

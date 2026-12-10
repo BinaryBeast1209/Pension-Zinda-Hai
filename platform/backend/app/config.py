@@ -96,6 +96,8 @@ class Settings:
     azure_speech_region: str | None = field(default_factory=lambda: os.getenv("AZURE_SPEECH_REGION"))
     antispoof_engine: str = field(default_factory=lambda: os.getenv("ANTISPOOF_ENGINE", "heuristic"))  # heuristic | onnx | dhwani
     antispoof_shadow: bool = field(default_factory=lambda: _bool("ANTISPOOF_SHADOW", True))  # watch-only: score shown, never blocks
+    reconfirm_voice: bool = field(default_factory=lambda: _bool("RECONFIRM_VOICE", False))  # ask for a 2nd recorded voice sample (phone speaker-change check)
+    call_diarization: bool = field(default_factory=lambda: _bool("CALL_DIARIZATION", False))  # diarize the whole recorded call; flag if >1 speaker
     antispoof_onnx_path: str | None = field(default_factory=lambda: os.getenv("ANTISPOOF_ONNX_PATH"))
     simulate_phone_channel: bool = field(default_factory=lambda: _bool("SIMULATE_PHONE_CHANNEL", True))
     kba_enabled: bool = field(default_factory=lambda: _bool("KBA_ENABLED", True))
