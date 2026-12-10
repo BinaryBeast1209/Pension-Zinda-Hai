@@ -211,7 +211,7 @@ export default function PensionerPage() {
                     <DecisionBadge decision={p.sessions[0].decision} />
                     <span className="text-xs text-slate-500">{fmtDateTime(p.sessions[0].started_at)}</span>
                   </div>
-                  <FactorScoreList scores={p.sessions[0].scores} compact />
+                  <FactorScoreList scores={p.sessions[0].scores} reasons={p.sessions[0].reason_codes} compact />
                   <ReasonChips codes={p.sessions[0].reason_codes} className="mt-4" />
                 </div>
               ) : (
@@ -301,7 +301,7 @@ export default function PensionerPage() {
                         </span>
                       </div>
                       <div className="mt-4 grid gap-5 md:grid-cols-[1fr_1fr]">
-                        <FactorScoreList scores={s.scores} compact />
+                        <FactorScoreList scores={s.scores} reasons={s.reason_codes} compact />
                         <div>
                           <p className="label mb-2">Reason codes</p>
                           <ReasonChips codes={s.reason_codes} />

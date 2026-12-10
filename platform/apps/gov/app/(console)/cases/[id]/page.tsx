@@ -170,7 +170,7 @@ export default function CaseWorkspace() {
           </Card>
 
           <Card title="Factor scores" subtitle="White tick = threshold" icon={<Fingerprint className="h-4 w-4" />}>
-            <FactorScoreList scores={c.scores} />
+            <FactorScoreList scores={c.scores} reasons={c.reason_codes} />
           </Card>
 
           <Card title="Why it’s here" icon={<Scale className="h-4 w-4" />}>

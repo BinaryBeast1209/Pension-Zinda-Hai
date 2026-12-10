@@ -111,17 +111,26 @@ function scoreTone(v: number, t: number) {
   return "from-rose-500 to-rose-400";
 }
 
-export function ScoreBar({ label, value, threshold, hint, compact }: { label: string; value: number | null; threshold: number; hint?: string; compact?: boolean }) {
+export function ScoreBar({ label, value, threshold, hint, compact, alert }: { label: string; value: number | null; threshold: number; hint?: string; compact?: boolean; alert?: string | null }) {
   const v = value === null || value === undefined ? null : Math.max(0, Math.min(1, value));
+  const flagged = Boolean(alert);
   return (
     <div className={cn("group", compact ? "space-y-1" : "space-y-1.5")}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className={cn("text-slate-700", compact ? "text-xs" : "text-[13px] font-medium")} title={hint}>
+        <span className={cn(compact ? "text-xs" : "text-[13px] font-medium", flagged ? "text-rose-700" : "text-slate-700")} title={hint}>
           {label}
+          {flagged && <span className="ml-1 align-middle text-rose-500" aria-hidden>⚠</span>}
         </span>
-        <span className={cn("num", compact ? "text-xs" : "text-sm", v === null ? "text-slate-400" : v >= threshold ? "text-emerald-700" : v >= threshold - 0.15 ? "text-amber-700" : "text-rose-700")}>
-          {v === null ? "n/a" : (v * 100).toFixed(0)}
-        </span>
+        {flagged ? (
+          <span className="num flex items-baseline gap-1.5">
+            <span className={cn("text-slate-400 line-through", compact ? "text-xs" : "text-sm")}>{v === null ? "n/a" : (v * 100).toFixed(0)}</span>
+            <span className="rounded bg-rose-100 px-1 py-px text-[10px] font-semibold text-rose-700">not trusted</span>
+          </span>
+        ) : (
+          <span className={cn("num", compact ? "text-xs" : "text-sm", v === null ? "text-slate-400" : v >= threshold ? "text-emerald-700" : v >= threshold - 0.15 ? "text-amber-700" : "text-rose-700")}>
+            {v === null ? "n/a" : (v * 100).toFixed(0)}
+          </span>
+        )}
       </div>
       <div className={cn("relative w-full overflow-visible rounded-full bg-slate-100", compact ? "h-1.5" : "h-2")}>
         {v !== null && (
@@ -129,22 +138,59 @@ export function ScoreBar({ label, value, threshold, hint, compact }: { label: st
             initial={{ width: 0 }}
             animate={{ width: `${v * 100}%` }}
             transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }}
-            className={cn("h-full rounded-full bg-gradient-to-r", scoreTone(v, threshold))}
+            className={cn("h-full rounded-full bg-gradient-to-r", flagged ? "from-rose-400 to-rose-300" : scoreTone(v, threshold))}
           />
         )}
         <div className="absolute -top-1 bottom-[-4px] w-px bg-slate-200" style={{ left: `${threshold * 100}%` }} title={`Threshold ${(threshold * 100).toFixed(0)}`} />
       </div>
-      {!compact && hint && <p className="text-[11.5px] text-slate-500 opacity-0 transition group-hover:opacity-100">{hint}</p>}
+      {flagged ? (
+        <p className={cn("text-rose-600", compact ? "text-[11px]" : "text-[11.5px]")}>{alert}</p>
+      ) : (
+        !compact && hint && <p className="text-[11.5px] text-slate-500 opacity-0 transition group-hover:opacity-100">{hint}</p>
+      )}
     </div>
   );
 }
 
-export function FactorScoreList({ scores, compact }: { scores: FactorScores; compact?: boolean }) {
+function SpeakerConsistencyRow({ handoff, compact }: { handoff: boolean; compact?: boolean }) {
+  return (
+    <div className={cn("flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2", handoff ? "border-rose-200 bg-rose-50/70" : "border-slate-200 bg-slate-50/60")}>
+      <span className="flex items-center gap-2">
+        <span className={cn("grid h-5 w-5 place-items-center rounded-full text-[11px] font-bold text-white", handoff ? "bg-rose-500" : "bg-emerald-500")} aria-hidden>
+          {handoff ? "!" : "✓"}
+        </span>
+        <span className={cn(compact ? "text-xs" : "text-[13px] font-medium", handoff ? "text-rose-800" : "text-slate-700")}>Speaker consistency</span>
+      </span>
+      <span className={cn("font-medium", compact ? "text-[11px]" : "text-xs", handoff ? "text-rose-700" : "text-emerald-700")}>
+        {handoff ? "Different voices — possible hand-off" : "One voice throughout"}
+      </span>
+    </div>
+  );
+}
+
+export function FactorScoreList({ scores, compact, reasons }: { scores: FactorScores; compact?: boolean; reasons?: string[] }) {
+  const handoff = reasons?.includes("SPEAKER_CHANGED") ?? false;
+  const spoof = reasons?.includes("SPOOF_SUSPECTED") ?? false;
   return (
     <div className={compact ? "space-y-2.5" : "space-y-4"}>
       {FACTOR_META.map((f) => (
-        <ScoreBar key={f.key} label={f.label} value={scores?.[f.key] ?? null} threshold={f.threshold} hint={f.hint} compact={compact} />
+        <ScoreBar
+          key={f.key}
+          label={f.label}
+          value={scores?.[f.key] ?? null}
+          threshold={f.threshold}
+          hint={f.hint}
+          compact={compact}
+          alert={
+            f.key === "voice" && handoff
+              ? "A different voice was detected during the call — this is the enrolled segment only, so it can’t confirm the caller."
+              : f.key === "antispoof" && spoof
+                ? "This voice may be a replay or AI clone — flagged for an officer to review."
+                : null
+          }
+        />
       ))}
+      {reasons !== undefined && <SpeakerConsistencyRow handoff={handoff} compact={compact} />}
     </div>
   );
 }

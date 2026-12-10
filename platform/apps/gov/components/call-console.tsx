@@ -278,7 +278,7 @@ export function CallConsole({ initial, pensionerName, onEnd }: { initial: IvrSte
               )}
               {session ? (
                 <div className="relative mt-5 space-y-4">
-                  <FactorScoreList scores={session.scores} compact />
+                  <FactorScoreList scores={session.scores} reasons={session.reason_codes} compact />
                   <ReasonChips codes={session.reason_codes} />
                 </div>
               ) : (
