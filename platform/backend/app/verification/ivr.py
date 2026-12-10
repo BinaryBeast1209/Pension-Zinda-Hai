@@ -23,7 +23,7 @@ from ..services import cases, certificates, voice_service
 from ..services.cycle import cycle_for, now_utc
 from ..voice.antispoof import get_antispoof
 from ..voice.audio import SR, AudioError, quality
-from ..voice.engines import get_engine
+from ..voice.engines import calibrate, get_engine, raw_score
 from ..voice.stt import digit_match, extract_digits, get_stt, transcribe_meta
 from .fusion import Factors, decide
 from .prompts import TTS_LANG, ivr_text
@@ -139,7 +139,7 @@ def handle_turn(db: Session, session: VerificationSession, audio: bytes, hint: s
         if speech_s < 1.0 and key == "greet":
             session.step = "greet_retry"
         else:
-            if speech_s >= 1.0:
+            if speech_s >= 0.6:
                 sp = voice_service.for_embedding(x, browser)
                 session.speech_audio_keys = [*session.speech_audio_keys, voice_service.store_processed(sp, f"speech/{session.id}")]
             session.challenge = _digits()
@@ -159,7 +159,7 @@ def handle_turn(db: Session, session: VerificationSession, audio: bytes, hint: s
         _turn(session, "pensioner", "challenge_digits", text or "", audio_key=original_key,
               duration_s=q.duration_s if q else 0,
               scores={"digit_match": match, "expected": session.challenge, "heard": heard, "stt": engine})
-        if speech_s >= 1.0:
+        if speech_s >= 0.6:
             sp = voice_service.for_embedding(x, browser)
             session.speech_audio_keys = [*session.speech_audio_keys, voice_service.store_processed(sp, f"speech/{session.id}")]
         s = get_settings()
@@ -214,20 +214,31 @@ def _finish(db: Session, session: VerificationSession, ip: str | None) -> dict:
     # (the enrolled person speaks one part, someone else another) is caught even when the blended
     # audio still matches. A large gap with one failing segment => a different speaker took over.
     seg_scores: list[float] = []
+    seg_embs: list = []
     for _k in session.speech_audio_keys:
         try:
             _seg = voice_service.load_processed(_k)
         except Exception:
             continue
-        if len(_seg) / SR < 1.0:
+        if len(_seg) / SR < 0.6:
             continue
-        _sp, _, _ = voice_service.score(db, pensioner, engine.embed(_seg))
+        _emb = engine.embed(_seg)
+        seg_embs.append(_emb)
+        _sp, _, _ = voice_service.score(db, pensioner, _emb)
         if _sp is not None:
             seg_scores.append(round(_sp, 4))
     speaker_inconsistent = False
     if len(seg_scores) >= 2:
         _lo, _hi = min(seg_scores), max(seg_scores)
-        speaker_inconsistent = _lo < s.th_voice_review and (_hi - _lo) >= 0.3
+        if _lo < s.th_voice_review and (_hi - _lo) >= 0.3:
+            speaker_inconsistent = True
+    # Pairwise: do the segments sound like the SAME speaker? Catches a hand-off even when each
+    # segment scores only middling against enrollment.
+    if not speaker_inconsistent and len(seg_embs) >= 2:
+        _pair = [calibrate(engine, raw_score(engine, seg_embs[_i], seg_embs[_j]))
+                 for _i in range(len(seg_embs)) for _j in range(_i + 1, len(seg_embs))]
+        if _pair and min(_pair) < 0.5:
+            speaker_inconsistent = True
     signals = db.execute(select(PassiveSignal).where(PassiveSignal.pensioner_id == pensioner.id)).scalars().all()
     hit = get_death_registry().lookup(pensioner.full_name, pensioner.dob.isoformat(), pensioner.district)
     liveness = session.scores.get("liveness") if session.scores.get("liveness_available") else None
