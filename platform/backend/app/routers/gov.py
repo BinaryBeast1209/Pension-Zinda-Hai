@@ -660,6 +660,63 @@ def dictate_pensioner(request: Request, audio: UploadFile = File(...), db: Sessi
     return {"transcript": text or "", "engine": engine, "extractor": extractor, "fields": fields}
 
 
+@router.get("/fraud-risk")
+def fraud_risk(db: Session = Depends(get_read_db), _: Officer = Depends(gov_officer)):
+    """Risk radar: completed verifications carrying one or more fraud indicators, ranked by risk.
+
+    Read-only analytics over signals the pipeline already produces (reason codes + the watch-only
+    deepfake score). It never changes a decision; it only helps officers see where to look.
+    """
+    WEIGHTS = {
+        "DEATH_REGISTRY_HIT": 0.97,
+        "SPOOF_SUSPECTED": 0.88,
+        "VOICE_LOW": 0.72,
+        "CHANNEL_CHANGE": 0.62,
+        "KBA_MISMATCH": 0.52,
+        "VOICE_BORDERLINE": 0.45,
+    }
+    sessions = db.execute(
+        select(VerificationSession).options(selectinload(VerificationSession.pensioner))
+        .where(VerificationSession.status == "completed")
+        .order_by(VerificationSession.started_at.desc()).limit(600)
+    ).scalars().all()
+    items = []
+    counts: Counter = Counter()
+    for ss in sessions:
+        sc = ss.scores or {}
+        spoof = sc.get("antispoof")
+        deepfake_risk = round(1.0 - float(spoof), 3) if isinstance(spoof, (int, float)) else None
+        flags = [c for c in (ss.reason_codes or []) if c in WEIGHTS]
+        risk = max([WEIGHTS[c] for c in flags], default=0.0)
+        if deepfake_risk is not None:
+            risk = max(risk, round(deepfake_risk * 0.85, 3))
+            if deepfake_risk >= 0.5:
+                flags = [*flags, "DEEPFAKE_SUSPECTED"]
+        if risk < 0.4 and not flags:
+            continue
+        for c in flags:
+            counts[c] += 1
+        p = ss.pensioner
+        voice = sc.get("voice")
+        items.append({
+            "session_id": ss.id,
+            "pensioner_id": p.id if p else None,
+            "pensioner_name": p.full_name if p else ss.pensioner_name,
+            "district": p.district if p else "",
+            "decision": ss.decision,
+            "risk": round(risk, 3),
+            "flags": flags,
+            "voice": float(voice) if isinstance(voice, (int, float)) else None,
+            "deepfake_risk": deepfake_risk,
+            "started_at": ss.started_at.isoformat() if ss.started_at else None,
+        })
+    items.sort(key=lambda x: x["risk"], reverse=True)
+    return {
+        "items": items[:120],
+        "summary": {"flagged": len(items), "high": sum(1 for i in items if i["risk"] >= 0.8), "by_flag": dict(counts)},
+    }
+
+
 @router.get("/system")
 def system_status(refresh: bool = False, _: Officer = Depends(gov_officer)):
     """Live status of every integration — Wispr Flow is probed for real."""

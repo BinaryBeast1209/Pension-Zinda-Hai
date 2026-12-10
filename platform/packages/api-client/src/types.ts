@@ -424,3 +424,21 @@ export interface PdaRecentVerification {
   next_run: "pay" | "withhold";
   hold_reason: string | null;
 }
+
+export interface FraudRiskItem {
+  session_id: string;
+  pensioner_id: string | null;
+  pensioner_name: string;
+  district: string;
+  decision: Decision | null;
+  risk: number; // 0..1
+  flags: string[];
+  voice: number | null;
+  deepfake_risk: number | null; // 0..1, higher = more likely a clone
+  started_at: string | null;
+}
+
+export interface FraudRiskResult {
+  items: FraudRiskItem[];
+  summary: { flagged: number; high: number; by_flag: Record<string, number> };
+}

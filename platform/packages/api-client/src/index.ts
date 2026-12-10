@@ -172,6 +172,7 @@ export function createApi(opts: ApiOptions = {}) {
 
       audit: (q?: { page?: number; size?: number; action?: string }) => get<T.Paged<T.AuditEntry>>("/gov/audit", q),
       verifyAudit: () => get<T.AuditVerifyResult>("/gov/audit/verify"),
+      fraudRisk: () => get<T.FraudRiskResult>("/gov/fraud-risk"),
 
       officers: () => get<T.Officer[]>("/gov/officers"),
       createOfficer: (body: { name: string; email: string; password: string; role: T.Role; org: string; district?: string }) =>
