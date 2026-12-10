@@ -57,3 +57,8 @@ def test_death_registry_hit_always_reviews():
 def test_missing_liveness_transcript_goes_to_review():
     out = decide(F(liveness=None), 1)
     assert out.decision == "review" and "LIVENESS_UNAVAILABLE" in out.reasons
+
+
+def test_speaker_change_goes_to_human_with_priority():
+    out = decide(F(speaker_inconsistent=True), 1)
+    assert out.decision == "review" and "SPEAKER_CHANGED" in out.reasons and out.priority == "high"

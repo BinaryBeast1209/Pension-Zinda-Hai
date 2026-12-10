@@ -24,6 +24,7 @@ class Factors:
     audio_ok: bool = True
     death_registry_hit: bool = False
     channel_changed: bool = False
+    speaker_inconsistent: bool = False
     engine: str = ""
 
 
@@ -78,12 +79,14 @@ def decide(f: Factors, attempt: int) -> Outcome:
         reasons.append("KBA_MISMATCH")
     if f.channel_changed:
         reasons.append("CHANNEL_CHANGE")
+    if f.speaker_inconsistent:
+        reasons.append("SPEAKER_CHANGED")
 
     if not reasons:
         return Outcome("verified", combined, [])
 
     # Security signals always go to a human, immediately and with priority.
-    if "SPOOF_SUSPECTED" in reasons:
+    if "SPOOF_SUSPECTED" in reasons or "SPEAKER_CHANGED" in reasons:
         return Outcome("review", combined, reasons, "high")
 
     # Recoverable problems: let the pensioner try again (another day) before involving a human.

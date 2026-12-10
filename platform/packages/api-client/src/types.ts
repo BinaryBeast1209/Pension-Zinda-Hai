@@ -364,6 +364,7 @@ export const REASON_LABELS: Record<string, string> = {
   REPEATED_ATTEMPTS: "Multiple attempts this cycle",
   DEATH_REGISTRY_HIT: "Possible match in death registry",
   AGE_GENDER_MISMATCH: "Voice characteristics differ from records",
+  SPEAKER_CHANGED: "Voice changed during the call (possible hand-off)",
 };
 
 

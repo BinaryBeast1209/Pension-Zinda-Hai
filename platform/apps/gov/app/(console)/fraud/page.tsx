@@ -13,6 +13,7 @@ import { DecisionBadge } from "@/components/status";
 const FLAG_LABEL: Record<string, string> = {
   DEATH_REGISTRY_HIT: "Death registry hit",
   SPOOF_SUSPECTED: "Spoof suspected",
+  SPEAKER_CHANGED: "Voice changed mid-call",
   DEEPFAKE_SUSPECTED: "Deepfake suspected",
   VOICE_LOW: "Low voice match",
   VOICE_BORDERLINE: "Borderline voice",

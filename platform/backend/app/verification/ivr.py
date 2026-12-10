@@ -209,6 +209,25 @@ def _finish(db: Session, session: VerificationSession, ip: str | None) -> dict:
         emb = engine.embed(speech)
         voice_p, raw, _ = voice_service.score(db, pensioner, emb)
     spoof = get_antispoof().bona_fide(speech) if speech_s >= 1.0 else None
+
+    # Per-segment speaker consistency: score each utterance on its own, so a mid-call hand-off
+    # (the enrolled person speaks one part, someone else another) is caught even when the blended
+    # audio still matches. A large gap with one failing segment => a different speaker took over.
+    seg_scores: list[float] = []
+    for _k in session.speech_audio_keys:
+        try:
+            _seg = voice_service.load_processed(_k)
+        except Exception:
+            continue
+        if len(_seg) / SR < 1.0:
+            continue
+        _sp, _, _ = voice_service.score(db, pensioner, engine.embed(_seg))
+        if _sp is not None:
+            seg_scores.append(round(_sp, 4))
+    speaker_inconsistent = False
+    if len(seg_scores) >= 2:
+        _lo, _hi = min(seg_scores), max(seg_scores)
+        speaker_inconsistent = _lo < s.th_voice_review and (_hi - _lo) >= 0.3
     signals = db.execute(select(PassiveSignal).where(PassiveSignal.pensioner_id == pensioner.id)).scalars().all()
     hit = get_death_registry().lookup(pensioner.full_name, pensioner.dob.isoformat(), pensioner.district)
     liveness = session.scores.get("liveness") if session.scores.get("liveness_available") else None
@@ -217,6 +236,7 @@ def _finish(db: Session, session: VerificationSession, ip: str | None) -> dict:
                 knowledge=session.scores.get("knowledge"),
                 speech_seconds=speech_s, audio_ok=speech_s >= 2.0, death_registry_hit=bool(hit),
                 channel_changed=_number_changed(session, pensioner),
+                speaker_inconsistent=speaker_inconsistent,
                 engine=engine.name)
     out = decide(f, session.attempt)
     session.decision = out.decision
@@ -224,7 +244,8 @@ def _finish(db: Session, session: VerificationSession, ip: str | None) -> dict:
     session.status = "completed"
     session.scores = {**session.scores, "voice": voice_p, "voice_raw": raw, "antispoof": spoof, "liveness": liveness,
                       "knowledge": f.knowledge, "passive": f.passive, "combined": out.combined, "engine": engine.name,
-                      "speech_s": round(speech_s, 2)}
+                      "speech_s": round(speech_s, 2), "voice_segments": seg_scores,
+                      "voice_min": (min(seg_scores) if seg_scores else None), "speaker_consistent": not speaker_inconsistent}
     cert_no = None
     if out.decision == "verified":
         method = "assisted" if session.channel == "assisted" else "voice_auto"

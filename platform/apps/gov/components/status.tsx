@@ -86,7 +86,7 @@ export function ReasonChips({ codes, className }: { codes: string[]; className?:
   return (
     <div className={cn("flex flex-wrap gap-1.5", className)}>
       {codes.map((c) => (
-        <Badge key={c} tone={c === "DEATH_REGISTRY_HIT" || c === "SPOOF_SUSPECTED" ? "rose" : "amber"} className="font-normal">
+        <Badge key={c} tone={c === "DEATH_REGISTRY_HIT" || c === "SPOOF_SUSPECTED" || c === "SPEAKER_CHANGED" ? "rose" : "amber"} className="font-normal">
           {REASON_LABELS[c] ?? c}
         </Badge>
       ))}

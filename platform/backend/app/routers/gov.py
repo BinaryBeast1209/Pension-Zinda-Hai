@@ -670,6 +670,7 @@ def fraud_risk(db: Session = Depends(get_read_db), _: Officer = Depends(gov_offi
     WEIGHTS = {
         "DEATH_REGISTRY_HIT": 0.97,
         "SPOOF_SUSPECTED": 0.88,
+        "SPEAKER_CHANGED": 0.90,
         "VOICE_LOW": 0.72,
         "CHANNEL_CHANGE": 0.62,
         "KBA_MISMATCH": 0.52,
